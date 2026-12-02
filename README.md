@@ -4,13 +4,13 @@
 
 **A comprehensive, evidence-based medical calculator for perfusionists**
 
-[![Version](https://img.shields.io/badge/version-0.4.40-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.41-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.38-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-332%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-340%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -605,7 +605,8 @@ lib/
 ├── main.dart                       # App entry, tabs, drawer, theme/language switcher,
 │                                   #   combined-report export
 ├── i18n/
-│   └── app_strings.dart            # All EN/DE translations + LocaleNotifier
+│   ├── app_strings.dart            # All EN/DE translations + LocaleNotifier
+│   └── material_labels.dart        # Copy menu labels (Copy/Kopieren …) in the app language
 ├── models/
 │   ├── patient_data.dart           # All calculation formulas (single source of truth)
 │   ├── finck_cannula_tables.dart   # Finck 2025 V-A/V-V cannula tables (transcribed data)

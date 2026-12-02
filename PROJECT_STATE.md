@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.40+62 · 12 tabs · **332 tests** (16 files, incl. widget tests) · i18n complete
+**State:** v0.4.41+63 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -72,6 +72,7 @@ lib/
     transfusion_settings.dart        persisted RBC unit haematocrit
     finck_cannula_tables.dart        Finck 2025 V-A/V-V cannula tables (transcribed)
   i18n/app_strings.dart  EN/DE maps + t() helper + LocaleNotifier
+  i18n/material_labels.dart  copy-menu labels (Copy/Kopieren …) via t()
   theme/app_theme.dart   ThemeNotifier (system/light/dark) + buildAppTheme()
   widgets/frozen_column_table.dart  wide reference table, fixed first column
   widgets/common.dart    InputCard, ResultCard, SectionHeader, DataTable2,
@@ -79,7 +80,7 @@ lib/
   utils/                 pdf_export, duration_format, step_clamp,
                          decimal_input_formatter, notification_service
   screens/*.dart         one screen per tab
-test/                    16 files, 332 tests
+test/                    17 files, 340 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -563,6 +564,48 @@ of `FrozenColumnTable`, the pediatric tab without overflow in EN/DE at
 text ×1 and ×2, and „Schlauch" on one line at ×1.3 (fails on the old layout
 with three lines).
 
+### 7.5f Copying from the source dialog (v0.4.41)
+
+Maintainer report: in the Android app and the phone browser, text in the
+source dialog could be marked, but a long press brought up no menu with
+„Kopieren".
+
+Cause: every line was a `SelectableText` inside a `SelectionArea`. A
+`SelectableText` is a read-only text field with its own selection; it does
+not take part in the area. In the browser Flutter leaves a text field's
+context menu to the browser, which on a phone does not show one for text
+drawn on the canvas. Reproduced in Chrome with Pixel 7 emulation: word
+marked, no menu. On a desktop browser a mouse drag over two references
+copied „Silbernagl S, De" — the selection stopped at the end of the line.
+
+Fix:
+- Plain `Text` under the one `SelectionArea`. A long press now opens
+  Flutter's own menu (Copy, Select all) on Android, iOS and the phone
+  browser; a drag runs across lines and references. „Cut" is not offered —
+  the text is not editable.
+- `_JoinedSelection`: a `SelectionContainer` with a delegate that puts a
+  separator between its children. Without it a `SelectionArea` glues
+  neighbouring Texts together („Despopoulos A.Taschenatlas"). Lines are
+  joined with `\n`, references with a blank line. The outer container must
+  sit **inside** the `SingleChildScrollView`: a `Scrollable` brings its own
+  selection container, which otherwise becomes the only child of ours.
+- Menu labels in the app language: `i18n/material_labels.dart` extends
+  `DefaultMaterialLocalizations` / `DefaultCupertinoLocalizations` and takes
+  the copy-menu labels from `t()`. Deliberately not `flutter_localizations`:
+  it would translate every Material string into some eighty languages and
+  grow the web build; the app needs a handful in two.
+- The error line of the notification service in the cardioplegia tab was the
+  only other `SelectableText`; it is now `Text` in a `SelectionArea` too.
+- Check 9 (hygiene) of `consistency_check.py` fails on any `SelectableText`
+  in `lib/`.
+
+Verified: `test/source_dialog_test.dart` (8) — menu on Android and iOS,
+copied word, drag across references with line breaks and without the [n]
+labels, Select all, German labels, delegates registered in the app. Two of
+them fail on v0.4.40. Plus the release web build in Chrome: phone emulation
+(long press → „Kopieren / Alles auswählen", handle drag, clipboard) and
+desktop (mouse selection, Ctrl+C), each against a v0.4.40 build.
+
 ### 7.6 Rules for future audits
 
 1. **Do not implement a finding that declares a resource "unused" without a
@@ -693,11 +736,13 @@ only. It lives there rather than in a Dart test because `AppSources` has no
 list of all entries, and maintaining one by hand would be the same trap as
 the hard-wired `TabController`.
 
-**Everything in the source dialog is selectable (v0.4.33).** Every line is a
-`SelectableText` and one `SelectionArea` spans the whole list — that
-combination is what allows a drag across several lines and several
-references, so a citation can be copied in one piece into a search engine or
-a reference manager. Individual `SelectableText`s without the surrounding
-area would each be their own island and a selection would stop at the end of
-a line. The bracketed number stays a plain `Text`: "[35]" labels the dialog,
-it is not part of the citation.
+**Everything in the source dialog is selectable (v0.4.33, fixed in
+v0.4.41).** One `SelectionArea` spans the whole list and every line is a
+plain `Text` — only `Text` takes part in a `SelectionArea`. The v0.4.33
+version used `SelectableText` inside the area, and the assumption written
+here then (the combination allows a drag across lines) was wrong: each
+`SelectableText` stayed its own island, and on a phone browser the copy menu
+never appeared. Details in § 7.5f. Copied text keeps one line per line and a
+blank line between references (`_JoinedSelection` in `common.dart`). The
+bracketed number is wrapped in `SelectionContainer.disabled`: "[35]" labels
+the dialog, it is not part of the citation.

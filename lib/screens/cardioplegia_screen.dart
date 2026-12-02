@@ -754,11 +754,17 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       // when the service failed to start: a notification that silently does
       // not appear is just as broken, and the message names the reason.
       if (CardioplegiaNotifications.instance.lastError != null)
+        // SelectionArea + Text rather than SelectableText (v0.4.41): the
+        // message is there to be copied into a bug report, and on a phone
+        // browser a SelectableText never shows its copy menu (see
+        // SourceButton._refTile).
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: SelectableText(
-            CardioplegiaNotifications.instance.lastError!,
-            style: TextStyle(color: kTextFaint, fontSize: 10.5),
+          child: SelectionArea(
+            child: Text(
+              CardioplegiaNotifications.instance.lastError!,
+              style: TextStyle(color: kTextFaint, fontSize: 10.5),
+            ),
           ),
         ),
       if (!_notificationsAvailable) ...[

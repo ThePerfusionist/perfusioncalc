@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SelectedContent;
 
 import '../utils/decimal_input_formatter.dart';
 import '../utils/step_clamp.dart';
@@ -766,16 +767,22 @@ class SourceButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(t('sources'),
             style: const TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: 17)),
-        // SelectionArea around the whole list, not around each entry: only
-        // this way can a drag run across several references, and across the
-        // lines within one. Without it every SelectableText would be its own
-        // island and a selection would stop at the end of a line — but a
-        // citation is only useful complete.
+        // One SelectionArea around the whole list, and plain Text inside it
+        // (v0.4.41). Only Text takes part in a SelectionArea; a selection can
+        // then run across lines and references, and a long press brings up
+        // the copy menu. See _refTile for why SelectableText is gone.
+        // References are separated by a blank line when copied.
+        // The joining container sits inside the scroll view: a Scrollable
+        // brings its own selection container, which would otherwise be the
+        // only child of ours and glue the references together again.
         content: SelectionArea(
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: refs.map((r) => _refTile(r)).toList(),
+            child: _JoinedSelection(
+              separator: '\n\n',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: refs.map((r) => _refTile(r)).toList(),
+              ),
             ),
           ),
         ),
@@ -791,51 +798,116 @@ class SourceButton extends StatelessWidget {
 
   /// One reference in the source dialog.
   ///
-  /// Everything here is a SelectableText, and one SelectionArea in
-  /// [_dialogBody] spans the whole list. That combination is what allows a
-  /// drag across several lines: authors, title, journal and DOI can be
-  /// selected in one go and pasted into a search engine or a reference
-  /// manager. Individual SelectableTexts without the surrounding
-  /// SelectionArea would each be their own island, so a selection would stop
-  /// at the end of a line — which is precisely the case that matters, since
-  /// a citation is only useful in one piece.
+  /// Plain Text widgets under the one SelectionArea in [_show] (v0.4.41).
+  /// Until v0.4.40 every line was a SelectableText inside that area. That
+  /// looked selectable but was broken in two ways:
   ///
-  /// The bracketed number stays a plain Text on purpose: "[35]" is a label
-  /// for this dialog, not part of the citation, and including it in a
+  /// * A SelectableText does not take part in a SelectionArea — it is a
+  ///   read-only text field with its own selection. A drag stopped at the
+  ///   end of its line, so a citation could not be copied in one piece.
+  /// * Its copy menu is that of a text field. In the browser Flutter leaves
+  ///   a text field's menu to the browser, which on a phone never shows it
+  ///   for text drawn by Flutter: text could be marked, but a long press
+  ///   brought up nothing. On Android the two selection mechanisms competed
+  ///   for the same long press.
+  ///
+  /// With Text, the SelectionArea alone handles selection: long press marks
+  /// a word and opens the menu (Copy, Select all), the handles extend the
+  /// selection across lines and references, and on a phone browser Flutter
+  /// draws its own menu. "Cut" is not offered — the text is not editable.
+  ///
+  /// The lines of a reference are copied one per line (_JoinedSelection);
+  /// without it a SelectionArea glues separate Texts together, and the
+  /// clipboard held "Despopoulos A.Taschenatlas Physiologie".
+  ///
+  /// The bracketed number is excluded from selection on purpose: "[35]" is a
+  /// label for this dialog, not part of the citation, and including it in a
   /// selection would only have to be deleted again.
   Widget _refTile(SourceRef r) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          margin: const EdgeInsets.only(top: 2, right: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-          decoration: BoxDecoration(
-            color: kGold.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(4),
+        SelectionContainer.disabled(
+          child: Container(
+            margin: const EdgeInsets.only(top: 2, right: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: kGold.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text('[${r.num}]',
+                style: const TextStyle(color: kGold, fontSize: 11, fontWeight: FontWeight.bold)),
           ),
-          child: Text('[${r.num}]',
-              style: const TextStyle(color: kGold, fontSize: 11, fontWeight: FontWeight.bold)),
         ),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SelectableText(r.authors,
-                style:  TextStyle(color: kText, fontSize: 12, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 2),
-            SelectableText(r.title,
-                style:  TextStyle(color: kTextSecondary, fontSize: 12, fontStyle: FontStyle.italic)),
-            const SizedBox(height: 2),
-            SelectableText(r.journal,
-                style:  TextStyle(color: kTextMuted, fontSize: 11)),
-            if (r.doi.isNotEmpty)
-              SelectableText(r.doi, style: TextStyle(color: kLink, fontSize: 11)),
-            if (r.noteKey != null)
-              SelectableText(t(r.noteKey!),
-                  style: TextStyle(color: kTextMuted, fontSize: 11)),
-          ]),
+          child: _JoinedSelection(
+            separator: '\n',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(r.authors,
+                  style:  TextStyle(color: kText, fontSize: 12, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 2),
+              Text(r.title,
+                  style:  TextStyle(color: kTextSecondary, fontSize: 12, fontStyle: FontStyle.italic)),
+              const SizedBox(height: 2),
+              Text(r.journal,
+                  style:  TextStyle(color: kTextMuted, fontSize: 11)),
+              if (r.doi.isNotEmpty)
+                Text(r.doi, style: TextStyle(color: kLink, fontSize: 11)),
+              if (r.noteKey != null)
+                Text(t(r.noteKey!),
+                    style: TextStyle(color: kTextMuted, fontSize: 11)),
+            ]),
+          ),
         ),
       ]),
     );
+  }
+}
+
+/// Selection container that puts [separator] between the texts of its
+/// children when the selection is copied.
+///
+/// A SelectionArea concatenates the selected text of neighbouring Text
+/// widgets with nothing in between. For the source dialog that turned
+/// "Despopoulos A." + "Taschenatlas Physiologie" into one word on the
+/// clipboard. Children that are containers themselves count as one entry,
+/// so nesting gives two levels: lines within a reference, references
+/// within the list.
+class _JoinedSelection extends StatefulWidget {
+  final String separator;
+  final Widget child;
+  const _JoinedSelection({required this.separator, required this.child});
+
+  @override
+  State<_JoinedSelection> createState() => _JoinedSelectionState();
+}
+
+class _JoinedSelectionState extends State<_JoinedSelection> {
+  late final _JoiningDelegate _delegate = _JoiningDelegate(widget.separator);
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SelectionContainer(delegate: _delegate, child: widget.child);
+}
+
+class _JoiningDelegate extends StaticSelectionContainerDelegate {
+  _JoiningDelegate(this.separator);
+  final String separator;
+
+  @override
+  SelectedContent? getSelectedContent() {
+    final parts = <String>[
+      for (final s in selectables)
+        if (s.getSelectedContent() case final SelectedContent c)
+          if (c.plainText.isNotEmpty) c.plainText,
+    ];
+    return parts.isEmpty ? null : SelectedContent(plainText: parts.join(separator));
   }
 }
 

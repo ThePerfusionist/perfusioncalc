@@ -21,12 +21,13 @@ import 'models/cardioplegia_settings.dart';
 import 'models/transfusion_settings.dart';
 import 'utils/notification_service.dart';
 import 'i18n/app_strings.dart';
+import 'i18n/material_labels.dart';
 import 'theme/app_theme.dart';
 import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
     kTextTertiary, kTextMuted, kTextFaint, kTextGhost, kDivider, kSurfaceWash, kLetterbox;
 
-const kAppVersion = '0.4.40';
+const kAppVersion = '0.4.41';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -58,6 +59,12 @@ class PerfusionCalcApp extends StatelessWidget {
         theme: buildAppTheme(dark: false),
         darkTheme: buildAppTheme(dark: true),
         themeMode: ThemeNotifier.instance.mode,
+        // German labels in the copy menu of selected text (v0.4.41),
+        // see i18n/material_labels.dart.
+        localizationsDelegates: const [
+          AppMaterialLocalizations.delegate,
+          AppCupertinoLocalizations.delegate,
+        ],
         home: const MainScreen(),
       ),
     );

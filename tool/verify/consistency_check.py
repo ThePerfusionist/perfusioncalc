@@ -327,13 +327,17 @@ def check_listeners() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 9. No dynamic casts, no print()
+# 9. No dynamic casts, no print(), no SelectableText
 #    D-1: `as List<List<String>>` on a Map<String, dynamic> only surfaces at
 #    runtime. print() instead of debugPrint ends up in the release log.
+#    SelectableText (v0.4.41): a read-only text field. In the browser its
+#    copy menu is left to the browser, which on a phone never showed it, and
+#    inside a SelectionArea it competes with the area. Selectable text is
+#    Text inside a SelectionArea.
 # ═══════════════════════════════════════════════════════════════════════════
 def check_code_hygiene() -> None:
     section("Hygiene")
-    casts, prints = [], []
+    casts, prints, selectables = [], [], []
     for f in dart_files("lib"):
         with open(f, encoding="utf-8") as fh:
             for n, line in enumerate(fh, 1):
@@ -342,6 +346,8 @@ def check_code_hygiene() -> None:
                     casts.append(f"{os.path.relpath(f, ROOT)}:{n}")
                 if re.search(r"(?<![\w.])print\(", code):
                     prints.append(f"{os.path.relpath(f, ROOT)}:{n}")
+                if re.search(r"\bSelectableText\b", code):
+                    selectables.append(f"{os.path.relpath(f, ROOT)}:{n}")
     if casts:
         warn("Hygiene", f"casts to base types: {casts}")
     else:
@@ -350,6 +356,10 @@ def check_code_hygiene() -> None:
         fail("Hygiene", f"print() instead of debugPrint(): {prints}")
     else:
         ok("no bare print() in lib/")
+    if selectables:
+        fail("Hygiene", f"SelectableText instead of Text in a SelectionArea: {selectables}")
+    else:
+        ok("no SelectableText in lib/")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
