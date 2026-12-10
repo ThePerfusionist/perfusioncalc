@@ -1,6 +1,6 @@
 # Play Console — Data safety, cross-checked against the privacy policy
 
-**State:** v0.4.42+64 · checked against `privacy_policy.md`, `web/privacy.html`,
+**State:** v0.4.43+65 · checked against `privacy_policy.md`, `web/privacy.html`,
 `pubspec.yaml` and the release manifest.
 
 A filling aid for *Play Console → App content → Data safety*. Each answer
@@ -131,6 +131,8 @@ list of runtime dependencies:
 | `pdf` | no — produces bytes in memory |
 | `file_picker` | no — system dialog, the user picks the destination |
 | `web` | no — interop bindings, active only in the web build |
+| `material_ui` | no — Flutter's Material widgets, shipped as a package since Flutter 3.47 |
+| `cupertino_ui` | no — Flutter's Cupertino widgets, shipped as a package since Flutter 3.47 |
 
 No analytics, no Crashlytics, no Firebase, no ad SDKs.
 

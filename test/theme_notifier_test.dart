@@ -11,7 +11,7 @@
 // has to keep it across restarts, even though the same stored value used to
 // be indistinguishable from "nothing stored yet".
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perfusion_calc/theme/app_theme.dart';

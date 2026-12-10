@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.42+64 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
+**State:** v0.4.43+65 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -14,7 +14,7 @@ EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 | Rule | Reason |
 |---|---|
 | Always deliver a **complete cumulative ZIP** of every file ever changed | partial diffs caused `flutter analyze` errors in the past |
-| **Compiler availability depends on the assistant's environment** — the claude.ai chat container cannot install Flutter (network allow-list); a Claude Code cloud session can (Flutter 3.44.8 cloned from GitHub for v0.4.38, downloaded from storage.googleapis.com for v0.4.42, which also ran an Android release build) | without a toolchain: substitute checks (`tool/verify/consistency_check.py` plus targeted greps) and no Dart delivered as ready-to-paste |
+| **Compiler availability depends on the assistant's environment** — the claude.ai chat container cannot install Flutter (network allow-list); a Claude Code cloud session can (Flutter 3.44.8 cloned from GitHub for v0.4.38, downloaded from storage.googleapis.com for v0.4.42 and, as 3.50.2, for v0.4.43, each with an Android release build) | without a toolchain: substitute checks (`tool/verify/consistency_check.py` plus targeted greps) and no Dart delivered as ready-to-paste |
 | The maintainer runs `flutter analyze` / `flutter test` and reports back | the maintainer's run on the CI-pinned SDK stays the reference, even when the assistant compiled too |
 | Verify formulas numerically **before** implementing them | clinical app — arithmetic errors are safety relevant |
 | **Peer-reviewed primary sources only**, no textbooks | explicit maintainer requirement |
@@ -260,7 +260,8 @@ its protocol-specific pressure instead.
 | **ProGuard `-keep` rules** | deliberately kept. Cost: a few hundred KB of APK size. Removing them only shows its effect in a release build and the failure mode is a crash when a scheduled reminder fires. Test recipe in `proguard-rules.pro`. |
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
 | Safari PDF export | the only fix from block E without confirmation — needs a Mac or iPhone. |
-| **Flutter pin 3.44.8 → 3.50.x** | open. The 3.44 line gets no more fixes. Since 3.47 `package:flutter/material.dart` and `cupertino.dart` are deprecated in favour of the pub packages `material_ui` and `cupertino_ui`: with 3.50.2 the 340 tests pass, but 23 Material imports and one Cupertino import raise 24 analyzer infos, which fail CI. The move = the two packages + the import change, `FLUTTER_VERSION` in all four workflows and the SDK on both workstations, as one block; `web` 1.1.2 (Dart 3.13) and `flutter_local_notifications` 23 follow it, and the `web` ignore entry in `.github/dependabot.yml` goes. |
+| **Flutter pin 3.44.8 → 3.50.2** | done in v0.4.43 (§ 7.5h): `material_ui` / `cupertino_ui`, AGP 9.3.1, Gradle 9.5.1, built-in Kotlin. |
+| **`flutter_local_notifications` 23** | open. 23.0.0 raises `compileSdk` to 37 (Flutter 3.50 sets 36), needs AGP ≥ 9.1.1 and denies background activity launches on Android 14+. Its own release, with a device test of the re-dose reminder; Dependabot holds back its majors. |
 | St. Thomas' and Eppendorf protocols · perfusion log with timestamps · heparin/protamine + ACT calculator · native share sheet | ideas |
 
 **Version numbers** are raised on request in three places: `pubspec.yaml`,
@@ -654,6 +655,50 @@ own `flutter pub upgrade`.
 
 Deferred: Flutter 3.50.x (§ 6), `flutter_local_notifications` 23 (major;
 the re-dose reminder needs a device test), `web` 1.1.2.
+
+### 7.5h Flutter 3.50.2, Material packages, AGP 9, built-in Kotlin (v0.4.43)
+
+Closes the Flutter pin point of § 6. No clinical value, formula or text
+changed.
+
+- **Flutter 3.44.8 → 3.50.2** in all four workflows. Since 3.47
+  `package:flutter/material.dart` and `cupertino.dart` are deprecated in
+  favour of the pub packages `material_ui` 1.13.0 and `cupertino_ui` 1.1.8
+  (flutter/packages). The 23 files in `lib/` and `test/` import those now;
+  the old imports raised 24 analyzer infos, which fail CI. `pubspec.yaml`
+  requires Dart ≥ 3.13 and Flutter ≥ 3.47. `web` 1.1.2 (Dart 3.13) comes
+  along, and its Dependabot ignore entry is gone. The SDK table in
+  `docs/PLAY_DATA_SAFETY.md` lists both packages: no network code, `dart:io`
+  only for `Platform`.
+- **Android:** Flutter 3.50's Gradle plugin refuses AGP < 9.1.1 and
+  Gradle < 9.3.1. Now AGP 9.3.1 and Kotlin 2.4.20 (Flutter's template
+  versions) and Gradle 9.5.1 (latest patch of the template's 9.5 line,
+  SHA-256 from services.gradle.org). Built-in Kotlin: the app no longer
+  applies the Kotlin Gradle Plugin, `kotlinOptions` became a top-level
+  `kotlin { compilerOptions }` block, `android.builtInKotlin=true`. With
+  the plugin still applied, Flutter 3.50 warns that the build will fail in
+  a future version. `android.newDsl=false` stays: Flutter's template still
+  sets it.
+- **`analysis_options.yaml`:** analyzer excludes for `build/` and the
+  platform folders, written by Flutter 3.50's migrator on the first run.
+- **Web build:** Flutter 3.50 renamed `canvaskit/experimental_webparagraph/`
+  to `canvaskit/webparagraph/`. The variant still loads only when the loader
+  config sets `preferWebParagraph`, so the precache exclusion in
+  `deploy.yml`, `offline-bundle.yml` and `release.yml` names both folders;
+  without it the precache grew by 3.6 MB. Measured with the deploy flags and
+  the stamping step: 3.44.8 → 40 files, 37.1 MB; 3.50.2 → 41 files,
+  36.4 MB. The extra file is a second copy of `ink_sparkle.frag` under
+  `assets/packages/material_ui/`. `--pwa-strategy` prints its deprecation
+  notice as it did under 3.44.8.
+
+Verified with Flutter 3.50.2 in a Claude Code cloud session: `flutter
+analyze` without findings, 340 tests green, consistency check green,
+`flutter build web` with the deploy flags plus the service-worker stamping
+step, `flutter build apk --release` and `flutter build appbundle --release`
+(debug-signed), `MainActivity` present in the APK. Not verified there: the
+app on a device, the offline bundle on Windows.
+
+Deferred: `flutter_local_notifications` 23 (§ 6).
 
 ### 7.6 Rules for future audits
 

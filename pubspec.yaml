@@ -9,14 +9,21 @@ description: >-
 
 publish_to: 'none'
 
-version: 0.4.42+64
+version: 0.4.43+65
 
 environment:
-  sdk: '>=3.10.0 <4.0.0'
+  # Dart 3.13 / Flutter 3.47 at least: material_ui and cupertino_ui need it.
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  # Since Flutter 3.47 the Material and Cupertino libraries ship as pub
+  # packages; package:flutter/material.dart and cupertino.dart are deprecated
+  # (analyzer infos fail CI). Moved in 0.4.43.
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   shared_preferences: ^2.5.6
   # Scheduled local notifications for the cardioplegia re-dose reminder.
   # Needed because an in-app timer cannot fire while the app is backgrounded
@@ -27,9 +34,7 @@ dependencies:
   # PDF export: builds the PDF documents in Dart, also in the browser.
   pdf: ^3.13.1
   # Native DOM API for file download on the web (window.HTMLAnchorElement).
-  # 1.1.2 needs Dart 3.13 (Flutter >= 3.47): stays on 1.1.x until the
-  # Flutter pin moves.
-  web: ^1.1.0   # was "any": a fresh pub upgrade could otherwise jump across a breaking change
+  web: ^1.1.2   # was "any": a fresh pub upgrade could otherwise jump across a breaking change
   # Cross-platform save dialog: opens the Storage Access Framework on
   # Android and the Files app on iOS, and writes the PDF to the location the
   # user chose. Same API on every platform.

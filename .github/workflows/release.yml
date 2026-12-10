@@ -38,7 +38,7 @@ env:
   # See deploy.yml — the toolchain is pinned so that building the same tag
   # twice yields the same result. For a clinical app the question "which
   # toolchain built this APK" has to be answerable.
-  FLUTTER_VERSION: '3.44.8'
+  FLUTTER_VERSION: '3.50.2'
   # Evaluated by android/app/build.gradle.kts: no silent fallback to the
   # debug key in a release build.
   PERFUSIONCALC_REQUIRE_RELEASE_SIGNING: 'true'
@@ -199,16 +199,19 @@ jobs:
           #                    Flutter puts a .symbols file next to every
           #                    CanvasKit variant; none of them is loaded at
           #                    runtime.
-          #   experimental_webparagraph/
-          #                    experimental renderer variant, loaded only
-          #                    with a flag set.
+          #   webparagraph/    renderer variant, loaded only when the loader
+          #                    config sets preferWebParagraph, which the app
+          #                    does not. Flutter 3.44 named the folder
+          #                    experimental_webparagraph/, 3.50 webparagraph/;
+          #                    both stay excluded.
           #
           # The remaining renderer variants (canvaskit/, canvaskit/chromium/,
           # skwasm, skwasm_heavy, wimp) stay in DELIBERATELY: which one
           # applies is decided by the browser at runtime. Offline robustness
           # across browsers is worth more here than a few MB.
           skip_suffix = ('.map', '.symbols')
-          skip_prefix = ('icons/', 'canvaskit/experimental_webparagraph/')
+          skip_prefix = ('icons/', 'canvaskit/webparagraph/',
+                         'canvaskit/experimental_webparagraph/')
 
           assets = []
           sizes = {}

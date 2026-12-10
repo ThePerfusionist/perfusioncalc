@@ -21,7 +21,7 @@
 // defect is invisible to a unit test: the value was always correct, only its
 // rendering was not.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perfusion_calc/models/ranges.dart';
 import 'package:perfusion_calc/widgets/common.dart';

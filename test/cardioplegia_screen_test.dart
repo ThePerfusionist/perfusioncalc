@@ -11,7 +11,7 @@
 //     it counted as "input" the tab would be attached to every combined
 //     report forever (C-1, PROJECT_STATE § 3). The PDF tests pin that down.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perfusion_calc/i18n/app_strings.dart';

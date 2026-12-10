@@ -13,7 +13,7 @@
 // 3. The flow/drainage table on the tube tab. In the maintainer's screenshot
 //    "Schlauch" was split into "Schlauc" + "h" at a larger text size.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

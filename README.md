@@ -4,7 +4,7 @@
 
 **A comprehensive, evidence-based medical calculator for perfusionists**
 
-[![Version](https://img.shields.io/badge/version-0.4.42-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.43-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.38-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
@@ -408,7 +408,7 @@ prior Flutter experience required. The process works on **Windows, macOS, and Li
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| [Flutter SDK](https://docs.flutter.dev/get-started/install) | 3.44.8 (pinned in the workflows; at least 3.41) | Build framework |
+| [Flutter SDK](https://docs.flutter.dev/get-started/install) | 3.50.2 (pinned in the workflows; at least 3.47) | Build framework |
 | [Java JDK](https://adoptium.net/temurin/releases/?version=17) | 17 (Temurin recommended) | Required by Gradle / Android build |
 | [Android SDK](https://developer.android.com/studio) | API 36 (Android 16), CMake 3.22.1, NDK 28.2 | Provided via Android Studio or `cmdline-tools`; Gradle downloads missing parts once the SDK licences are accepted |
 | [Git](https://git-scm.com/downloads) | any recent | Clone the repository |
