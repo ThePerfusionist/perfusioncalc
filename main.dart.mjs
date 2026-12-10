@@ -439,91 +439,91 @@ class CompiledApp {
       _1301: (module,f) => finalizeWrapper(f, function(x0) { return module.exports._1301(f,arguments.length,x0) }),
       _1302: x0 => x0.send(),
       _1303: () => new XMLHttpRequest(),
-      _1304: (x0,x1) => x0.getItem(x1),
-      _1305: (x0,x1) => x0.removeItem(x1),
-      _1306: (x0,x1,x2) => x0.setItem(x1,x2),
-      _1307: (x0,x1) => x0.querySelector(x1),
-      _1308: (x0,x1) => x0.createElement(x1),
-      _1309: x0 => ({type: x0}),
-      _1310: (x0,x1) => new Blob(x0,x1),
-      _1311: x0 => globalThis.URL.createObjectURL(x0),
-      _1323: x0 => x0.click(),
-      _1325: x0 => globalThis.URL.revokeObjectURL(x0),
-      _1327: Date.now,
-      _1329: s => new Date(s * 1000).getTimezoneOffset() * 60,
-      _1330: s => {
+      _1307: (x0,x1) => x0.appendChild(x1),
+      _1308: x0 => x0.click(),
+      _1311: (x0,x1) => x0.querySelector(x1),
+      _1312: (x0,x1) => x0.createElement(x1),
+      _1318: x0 => globalThis.URL.createObjectURL(x0),
+      _1319: x0 => ({type: x0}),
+      _1320: (x0,x1) => new Blob(x0,x1),
+      _1321: x0 => globalThis.URL.revokeObjectURL(x0),
+      _1322: (x0,x1) => x0.getItem(x1),
+      _1323: (x0,x1) => x0.removeItem(x1),
+      _1324: (x0,x1,x2) => x0.setItem(x1,x2),
+      _1325: Date.now,
+      _1327: s => new Date(s * 1000).getTimezoneOffset() * 60,
+      _1328: s => {
         if (!/^\s*[+-]?(?:Infinity|NaN|(?:\.\d+|\d+(?:\.\d*)?)(?:[eE][+-]?\d+)?)\s*$/.test(s)) {
           return NaN;
         }
         return parseFloat(s);
       },
-      _1331: () => typeof dartUseDateNowForTicks !== "undefined",
-      _1332: () => 1000 * performance.now(),
-      _1333: () => Date.now(),
-      _1334: () => {
+      _1329: () => typeof dartUseDateNowForTicks !== "undefined",
+      _1330: () => 1000 * performance.now(),
+      _1331: () => Date.now(),
+      _1332: () => {
         // On browsers return `globalThis.location.href`
         if (globalThis.location != null) {
           return globalThis.location.href;
         }
         return null;
       },
-      _1336: () => new WeakMap(),
-      _1337: (map, o) => map.get(o),
-      _1338: (map, o, v) => map.set(o, v),
-      _1339: x0 => new WeakRef(x0),
-      _1340: x0 => x0.deref(),
-      _1347: () => globalThis.WeakRef,
-      _1351: s => JSON.stringify(s),
-      _1352: s => printToConsole(s),
-      _1353: o => {
+      _1334: () => new WeakMap(),
+      _1335: (map, o) => map.get(o),
+      _1336: (map, o, v) => map.set(o, v),
+      _1337: x0 => new WeakRef(x0),
+      _1338: x0 => x0.deref(),
+      _1345: () => globalThis.WeakRef,
+      _1349: s => JSON.stringify(s),
+      _1350: s => printToConsole(s),
+      _1351: o => {
         if (o === null || o === undefined) return 0;
         if (typeof(o) === 'string') return 1;
         return 2;
       },
-      _1354: (o, p, r) => o.replaceAll(p, () => r),
-      _1355: (o, p, r) => o.replace(p, () => r),
-      _1356: Function.prototype.call.bind(String.prototype.toLowerCase),
-      _1357: s => s.toUpperCase(),
-      _1358: s => s.trim(),
-      _1359: s => s.trimLeft(),
-      _1360: s => s.trimRight(),
-      _1361: (string, times) => string.repeat(times),
-      _1362: Function.prototype.call.bind(String.prototype.indexOf),
-      _1363: (s, p, i) => s.lastIndexOf(p, i),
-      _1364: (string, token) => string.split(token),
-      _1365: Object.is,
-      _1370: (o, c) => o instanceof c,
-      _1371: o => Object.keys(o),
-      _1375: (o, a) => o + a,
-      _1425: x0 => new Array(x0),
-      _1427: x0 => x0.length,
-      _1429: (x0,x1) => x0[x1],
-      _1430: (x0,x1,x2) => { x0[x1] = x2 },
-      _1433: (x0,x1,x2) => new DataView(x0,x1,x2),
-      _1435: x0 => new Int8Array(x0),
-      _1436: (x0,x1,x2) => new Uint8Array(x0,x1,x2),
-      _1438: x0 => new Uint8ClampedArray(x0),
-      _1440: x0 => new Int16Array(x0),
-      _1442: x0 => new Uint16Array(x0),
-      _1444: x0 => new Int32Array(x0),
-      _1446: x0 => new Uint32Array(x0),
-      _1448: x0 => new Float32Array(x0),
-      _1450: x0 => new Float64Array(x0),
-      _1474: x0 => x0.random(),
-      _1475: (x0,x1) => x0.getRandomValues(x1),
-      _1476: () => globalThis.crypto,
-      _1477: () => globalThis.Math,
-      _1490: (ms, c) =>
+      _1352: (o, p, r) => o.replaceAll(p, () => r),
+      _1353: (o, p, r) => o.replace(p, () => r),
+      _1354: Function.prototype.call.bind(String.prototype.toLowerCase),
+      _1355: s => s.toUpperCase(),
+      _1356: s => s.trim(),
+      _1357: s => s.trimLeft(),
+      _1358: s => s.trimRight(),
+      _1359: (string, times) => string.repeat(times),
+      _1360: Function.prototype.call.bind(String.prototype.indexOf),
+      _1361: (s, p, i) => s.lastIndexOf(p, i),
+      _1362: (string, token) => string.split(token),
+      _1363: Object.is,
+      _1368: (o, c) => o instanceof c,
+      _1369: o => Object.keys(o),
+      _1423: x0 => new Array(x0),
+      _1425: x0 => x0.length,
+      _1427: (x0,x1) => x0[x1],
+      _1428: (x0,x1,x2) => { x0[x1] = x2 },
+      _1431: (x0,x1,x2) => new DataView(x0,x1,x2),
+      _1433: x0 => new Int8Array(x0),
+      _1434: (x0,x1,x2) => new Uint8Array(x0,x1,x2),
+      _1436: x0 => new Uint8ClampedArray(x0),
+      _1438: x0 => new Int16Array(x0),
+      _1440: x0 => new Uint16Array(x0),
+      _1442: x0 => new Int32Array(x0),
+      _1444: x0 => new Uint32Array(x0),
+      _1446: x0 => new Float32Array(x0),
+      _1448: x0 => new Float64Array(x0),
+      _1472: x0 => x0.random(),
+      _1473: (x0,x1) => x0.getRandomValues(x1),
+      _1474: () => globalThis.crypto,
+      _1475: () => globalThis.Math,
+      _1488: (ms, c) =>
       setTimeout(() => dartInstance.exports.$invokeCallback(c),ms),
-      _1491: (handle) => clearTimeout(handle),
-      _1492: (ms, c) =>
+      _1489: (handle) => clearTimeout(handle),
+      _1490: (ms, c) =>
       setInterval(() => dartInstance.exports.$invokeCallback(c), ms),
-      _1493: (handle) => clearInterval(handle),
-      _1494: (c) =>
+      _1491: (handle) => clearInterval(handle),
+      _1492: (c) =>
       queueMicrotask(() => dartInstance.exports.$invokeCallback(c)),
-      _1495: () => Date.now(),
-      _1496: () => new Error().stack,
-      _1497: (exn) => {
+      _1493: () => Date.now(),
+      _1494: () => new Error().stack,
+      _1495: (exn) => {
         let stackString = exn.toString();
         let frames = stackString.split('\n');
         let drop = 4;
@@ -532,57 +532,57 @@ class CompiledApp {
         }
         return frames.slice(drop).join('\n');
       },
-      _1498: (s, m) => {
+      _1496: (s, m) => {
         try {
           return new RegExp(s, m);
         } catch (e) {
           return String(e);
         }
       },
-      _1499: (x0,x1) => x0.exec(x1),
-      _1500: (x0,x1) => x0.test(x1),
-      _1501: x0 => x0.pop(),
-      _1503: o => o === undefined,
-      _1505: o => typeof o === 'function' && o[jsWrappedDartFunctionSymbol] === true,
-      _1507: o => {
+      _1497: (x0,x1) => x0.exec(x1),
+      _1498: (x0,x1) => x0.test(x1),
+      _1499: x0 => x0.pop(),
+      _1501: o => o === undefined,
+      _1503: o => typeof o === 'function' && o[jsWrappedDartFunctionSymbol] === true,
+      _1505: o => {
         const proto = Object.getPrototypeOf(o);
         return proto === Object.prototype || proto === null;
       },
-      _1508: o => o instanceof RegExp,
-      _1509: (l, r) => l === r,
-      _1510: o => o,
-      _1511: o => {
+      _1506: o => o instanceof RegExp,
+      _1507: (l, r) => l === r,
+      _1508: o => o,
+      _1509: o => {
         if (o === undefined || o === null) return 0;
         if (typeof o === 'number') return 1;
         return 2;
       },
-      _1512: o => o,
-      _1513: o => {
+      _1510: o => o,
+      _1511: o => {
         if (o === undefined || o === null) return 0;
         if (typeof o === 'boolean') return 1;
         return 2;
       },
-      _1514: o => o,
-      _1515: b => !!b,
-      _1516: o => o.length,
-      _1518: (o, i) => o[i],
-      _1519: f => f.dartFunction,
-      _1520: () => ({}),
-      _1521: () => [],
-      _1523: () => globalThis,
-      _1524: (constructor, args) => {
+      _1512: o => o,
+      _1513: b => !!b,
+      _1514: o => o.length,
+      _1516: (o, i) => o[i],
+      _1517: f => f.dartFunction,
+      _1518: () => ({}),
+      _1519: () => [],
+      _1521: () => globalThis,
+      _1522: (constructor, args) => {
         const factoryFunction = constructor.bind.apply(
             constructor, [null, ...args]);
         return new factoryFunction();
       },
-      _1526: (o, p) => o[p],
-      _1527: (o, p, v) => o[p] = v,
-      _1528: (o, m, a) => o[m].apply(o, a),
-      _1530: o => String(o),
-      _1531: (p, s, f) => p.then(s, (e) => f(e, e === undefined)),
-      _1532: (module,f) => finalizeWrapper(f, function(x0) { return module.exports._1532(f,arguments.length,x0) }),
-      _1533: (module,f) => finalizeWrapper(f, function(x0,x1) { return module.exports._1533(f,arguments.length,x0,x1) }),
-      _1534: o => {
+      _1524: (o, p) => o[p],
+      _1525: (o, p, v) => o[p] = v,
+      _1526: (o, m, a) => o[m].apply(o, a),
+      _1528: o => String(o),
+      _1529: (p, s, f) => p.then(s, (e) => f(e, e === undefined)),
+      _1530: (module,f) => finalizeWrapper(f, function(x0) { return module.exports._1530(f,arguments.length,x0) }),
+      _1531: (module,f) => finalizeWrapper(f, function(x0,x1) { return module.exports._1531(f,arguments.length,x0,x1) }),
+      _1532: o => {
         if (o === undefined) return 1;
         var type = typeof o;
         if (type === 'boolean') return 2;
@@ -610,112 +610,111 @@ class CompiledApp {
         if (o instanceof Promise) return 18;
         return 19;
       },
-      _1535: o => [o],
-      _1536: (o0, o1) => [o0, o1],
-      _1537: (o0, o1, o2) => [o0, o1, o2],
-      _1538: (o0, o1, o2, o3) => [o0, o1, o2, o3],
-      _1539: (exn) => {
+      _1533: o => [o],
+      _1534: (o0, o1) => [o0, o1],
+      _1535: (o0, o1, o2) => [o0, o1, o2],
+      _1536: (o0, o1, o2, o3) => [o0, o1, o2, o3],
+      _1537: (exn) => {
         if (exn instanceof Error) {
           return exn.stack;
         } else {
           return null;
         }
       },
-      _1540: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1538: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const getValue = dartInstance.exports.$wasmI8ArrayGet;
         for (let i = 0; i < length; i++) {
           jsArray[jsArrayOffset + i] = getValue(wasmArray, wasmArrayOffset + i);
         }
       },
-      _1541: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1539: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const setValue = dartInstance.exports.$wasmI8ArraySet;
         for (let i = 0; i < length; i++) {
           setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
         }
       },
-      _1542: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1540: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const getValue = dartInstance.exports.$wasmI16ArrayGet;
         for (let i = 0; i < length; i++) {
           jsArray[jsArrayOffset + i] = getValue(wasmArray, wasmArrayOffset + i);
         }
       },
-      _1543: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1541: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const setValue = dartInstance.exports.$wasmI16ArraySet;
         for (let i = 0; i < length; i++) {
           setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
         }
       },
-      _1544: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1542: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const getValue = dartInstance.exports.$wasmI32ArrayGet;
         for (let i = 0; i < length; i++) {
           jsArray[jsArrayOffset + i] = getValue(wasmArray, wasmArrayOffset + i);
         }
       },
-      _1545: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1543: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const setValue = dartInstance.exports.$wasmI32ArraySet;
         for (let i = 0; i < length; i++) {
           setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
         }
       },
-      _1546: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1544: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const getValue = dartInstance.exports.$wasmF32ArrayGet;
         for (let i = 0; i < length; i++) {
           jsArray[jsArrayOffset + i] = getValue(wasmArray, wasmArrayOffset + i);
         }
       },
-      _1547: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1545: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const setValue = dartInstance.exports.$wasmF32ArraySet;
         for (let i = 0; i < length; i++) {
           setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
         }
       },
-      _1548: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1546: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const getValue = dartInstance.exports.$wasmF64ArrayGet;
         for (let i = 0; i < length; i++) {
           jsArray[jsArrayOffset + i] = getValue(wasmArray, wasmArrayOffset + i);
         }
       },
-      _1549: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+      _1547: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
         const setValue = dartInstance.exports.$wasmF64ArraySet;
         for (let i = 0; i < length; i++) {
           setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
         }
       },
-      _1550: x0 => new ArrayBuffer(x0),
-      _1551: s => {
+      _1548: x0 => new ArrayBuffer(x0),
+      _1549: s => {
         if (/[[\]{}()*+?.\\^$|]/.test(s)) {
             s = s.replace(/[[\]{}()*+?.\\^$|]/g, '\\$&');
         }
         return s;
       },
-      _1553: x0 => x0.index,
-      _1555: x0 => x0.flags,
-      _1556: x0 => x0.multiline,
-      _1557: x0 => x0.ignoreCase,
-      _1558: x0 => x0.unicode,
-      _1559: x0 => x0.dotAll,
-      _1560: (x0,x1) => { x0.lastIndex = x1 },
-      _1561: (o, p) => p in o,
-      _1562: (o, p) => o[p],
-      _1581: (x0,x1) => x0.appendChild(x1),
-      _1595: (x0,x1,x2) => x0.showNotification(x1,x2),
-      _1599: () => globalThis.Notification.requestPermission(),
-      _1601: x0 => x0.close(),
-      _1602: (x0,x1) => x0.key(x1),
-      _1603: x0 => x0.remove(),
-      _1604: (x0,x1,x2) => ({body: x0,tag: x1,icon: x2}),
-      _1605: (x0,x1) => new Notification(x0,x1),
-      _1606: x0 => x0.focus(),
-      _1607: (module,f) => finalizeWrapper(f, function(x0) { return module.exports._1607(f,arguments.length,x0) }),
-      _1608: o => o instanceof Array,
-      _1612: a => a.pop(),
-      _1613: (a, i) => a.splice(i, 1),
-      _1614: (a, s) => a.join(s),
-      _1615: (a, s, e) => a.slice(s, e),
-      _1618: a => a.length,
-      _1620: (a, i) => a[i],
-      _1621: (a, i, v) => a[i] = v,
-      _1623: o => {
+      _1551: x0 => x0.index,
+      _1553: x0 => x0.flags,
+      _1554: x0 => x0.multiline,
+      _1555: x0 => x0.ignoreCase,
+      _1556: x0 => x0.unicode,
+      _1557: x0 => x0.dotAll,
+      _1558: (x0,x1) => { x0.lastIndex = x1 },
+      _1559: (o, p) => p in o,
+      _1560: (o, p) => o[p],
+      _1593: (x0,x1,x2) => x0.showNotification(x1,x2),
+      _1597: () => globalThis.Notification.requestPermission(),
+      _1599: x0 => x0.close(),
+      _1605: (x0,x1) => x0.key(x1),
+      _1613: x0 => x0.remove(),
+      _1614: (x0,x1,x2) => ({body: x0,tag: x1,icon: x2}),
+      _1615: (x0,x1) => new Notification(x0,x1),
+      _1616: x0 => x0.focus(),
+      _1617: (module,f) => finalizeWrapper(f, function(x0) { return module.exports._1617(f,arguments.length,x0) }),
+      _1618: o => o instanceof Array,
+      _1622: a => a.pop(),
+      _1623: (a, i) => a.splice(i, 1),
+      _1624: (a, s) => a.join(s),
+      _1625: (a, s, e) => a.slice(s, e),
+      _1628: a => a.length,
+      _1630: (a, i) => a[i],
+      _1631: (a, i, v) => a[i] = v,
+      _1633: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof ArrayBuffer) return 1;
         if (globalThis.SharedArrayBuffer !== undefined &&
@@ -724,125 +723,125 @@ class CompiledApp {
         }
         return 3;
       },
-      _1624: (o, offsetInBytes, lengthInBytes) => {
+      _1634: (o, offsetInBytes, lengthInBytes) => {
         var dst = new ArrayBuffer(lengthInBytes);
         new Uint8Array(dst).set(new Uint8Array(o, offsetInBytes, lengthInBytes));
         return new DataView(dst);
       },
-      _1626: o => {
+      _1636: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Uint8Array) return 1;
         return 2;
       },
-      _1627: (o, start, length) => new Uint8Array(o.buffer, o.byteOffset + start, length),
-      _1628: o => {
+      _1637: (o, start, length) => new Uint8Array(o.buffer, o.byteOffset + start, length),
+      _1638: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Int8Array) return 1;
         return 2;
       },
-      _1629: (o, start, length) => new Int8Array(o.buffer, o.byteOffset + start, length),
-      _1630: o => o instanceof Uint8ClampedArray,
-      _1631: (o, start, length) => new Uint8ClampedArray(o.buffer, o.byteOffset + start, length),
-      _1632: o => o instanceof Uint16Array,
-      _1633: (o, start, length) => new Uint16Array(o.buffer, o.byteOffset + start, length),
-      _1634: o => o instanceof Int16Array,
-      _1635: (o, start, length) => new Int16Array(o.buffer, o.byteOffset + start, length),
-      _1636: o => {
+      _1639: (o, start, length) => new Int8Array(o.buffer, o.byteOffset + start, length),
+      _1640: o => o instanceof Uint8ClampedArray,
+      _1641: (o, start, length) => new Uint8ClampedArray(o.buffer, o.byteOffset + start, length),
+      _1642: o => o instanceof Uint16Array,
+      _1643: (o, start, length) => new Uint16Array(o.buffer, o.byteOffset + start, length),
+      _1644: o => o instanceof Int16Array,
+      _1645: (o, start, length) => new Int16Array(o.buffer, o.byteOffset + start, length),
+      _1646: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Uint32Array) return 1;
         return 2;
       },
-      _1637: (o, start, length) => new Uint32Array(o.buffer, o.byteOffset + start, length),
-      _1638: o => {
+      _1647: (o, start, length) => new Uint32Array(o.buffer, o.byteOffset + start, length),
+      _1648: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Int32Array) return 1;
         return 2;
       },
-      _1639: (o, start, length) => new Int32Array(o.buffer, o.byteOffset + start, length),
-      _1641: (o, start, length) => new BigInt64Array(o.buffer, o.byteOffset + start, length),
-      _1642: o => {
+      _1649: (o, start, length) => new Int32Array(o.buffer, o.byteOffset + start, length),
+      _1651: (o, start, length) => new BigInt64Array(o.buffer, o.byteOffset + start, length),
+      _1652: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Float32Array) return 1;
         return 2;
       },
-      _1643: (o, start, length) => new Float32Array(o.buffer, o.byteOffset + start, length),
-      _1644: o => {
+      _1653: (o, start, length) => new Float32Array(o.buffer, o.byteOffset + start, length),
+      _1654: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Float64Array) return 1;
         return 2;
       },
-      _1645: (o, start, length) => new Float64Array(o.buffer, o.byteOffset + start, length),
-      _1646: (a, i) => a.push(i),
-      _1647: (t, s) => t.set(s),
-      _1648: l => new DataView(new ArrayBuffer(l)),
-      _1649: (o) => new DataView(o.buffer, o.byteOffset, o.byteLength),
-      _1650: o => o.byteLength,
-      _1651: o => o.buffer,
-      _1652: o => o.byteOffset,
-      _1653: Function.prototype.call.bind(Object.getOwnPropertyDescriptor(DataView.prototype, 'byteLength').get),
-      _1654: (b, o) => new DataView(b, o),
-      _1655: (b, o, l) => new DataView(b, o, l),
-      _1656: Function.prototype.call.bind(DataView.prototype.getUint8),
-      _1657: Function.prototype.call.bind(DataView.prototype.setUint8),
-      _1658: Function.prototype.call.bind(DataView.prototype.getInt8),
-      _1659: Function.prototype.call.bind(DataView.prototype.setInt8),
-      _1660: Function.prototype.call.bind(DataView.prototype.getUint16),
-      _1661: Function.prototype.call.bind(DataView.prototype.setUint16),
-      _1662: Function.prototype.call.bind(DataView.prototype.getInt16),
-      _1663: Function.prototype.call.bind(DataView.prototype.setInt16),
-      _1664: Function.prototype.call.bind(DataView.prototype.getUint32),
-      _1665: Function.prototype.call.bind(DataView.prototype.setUint32),
-      _1666: Function.prototype.call.bind(DataView.prototype.getInt32),
-      _1667: Function.prototype.call.bind(DataView.prototype.setInt32),
-      _1670: Function.prototype.call.bind(DataView.prototype.getBigInt64),
-      _1671: Function.prototype.call.bind(DataView.prototype.setBigInt64),
-      _1672: Function.prototype.call.bind(DataView.prototype.getFloat32),
-      _1673: Function.prototype.call.bind(DataView.prototype.setFloat32),
-      _1674: Function.prototype.call.bind(DataView.prototype.getFloat64),
-      _1675: Function.prototype.call.bind(DataView.prototype.setFloat64),
-      _1676: Function.prototype.call.bind(Number.prototype.toString),
-      _1677: Function.prototype.call.bind(BigInt.prototype.toString),
-      _1678: Function.prototype.call.bind(Number.prototype.toString),
-      _1679: (d, digits) => d.toFixed(digits),
-      _1817: x0 => x0.style,
-      _2176: (x0,x1) => { x0.download = x1 },
-      _2201: (x0,x1) => { x0.href = x1 },
-      _3523: () => globalThis.window,
-      _3585: x0 => x0.navigator,
-      _3849: x0 => x0.localStorage,
-      _3963: x0 => x0.serviceWorker,
-      _4181: x0 => x0.length,
-      _6199: () => globalThis.document,
-      _6281: x0 => x0.body,
-      _6618: (x0,x1) => { x0.id = x1 },
-      _6645: x0 => x0.children,
-      _8254: x0 => x0.ready,
-      _8383: () => globalThis.Notification.permission,
-      _8385: (x0,x1) => { x0.onclick = x1 },
-      _8396: x0 => x0.tag,
-      _11073: (x0,x1) => { x0.display = x1 },
-      _13038: () => globalThis.document,
-      _13039: () => globalThis.window,
-      _13040: () => globalThis.console,
-      _13045: (x0,x1) => { x0.height = x1 },
-      _13047: (x0,x1) => { x0.width = x1 },
-      _13049: (x0,x1) => { x0.pointerEvents = x1 },
-      _13052: x0 => x0.head,
-      _13053: x0 => x0.classList,
-      _13057: (x0,x1) => { x0.innerText = x1 },
-      _13058: x0 => x0.style,
-      _13060: x0 => x0.sheet,
-      _13061: x0 => x0.src,
-      _13062: (x0,x1) => { x0.src = x1 },
-      _13063: x0 => x0.naturalWidth,
-      _13064: x0 => x0.naturalHeight,
-      _13071: x0 => x0.offsetX,
-      _13072: x0 => x0.offsetY,
-      _13073: x0 => x0.button,
-      _13079: (x0,x1) => x0.error(x1),
-      _13084: x0 => x0.status,
-      _13085: (x0,x1) => { x0.responseType = x1 },
-      _13087: x0 => x0.response,
+      _1655: (o, start, length) => new Float64Array(o.buffer, o.byteOffset + start, length),
+      _1656: (a, i) => a.push(i),
+      _1657: (t, s) => t.set(s),
+      _1658: l => new DataView(new ArrayBuffer(l)),
+      _1659: (o) => new DataView(o.buffer, o.byteOffset, o.byteLength),
+      _1660: o => o.byteLength,
+      _1661: o => o.buffer,
+      _1662: o => o.byteOffset,
+      _1663: Function.prototype.call.bind(Object.getOwnPropertyDescriptor(DataView.prototype, 'byteLength').get),
+      _1664: (b, o) => new DataView(b, o),
+      _1665: (b, o, l) => new DataView(b, o, l),
+      _1666: Function.prototype.call.bind(DataView.prototype.getUint8),
+      _1667: Function.prototype.call.bind(DataView.prototype.setUint8),
+      _1668: Function.prototype.call.bind(DataView.prototype.getInt8),
+      _1669: Function.prototype.call.bind(DataView.prototype.setInt8),
+      _1670: Function.prototype.call.bind(DataView.prototype.getUint16),
+      _1671: Function.prototype.call.bind(DataView.prototype.setUint16),
+      _1672: Function.prototype.call.bind(DataView.prototype.getInt16),
+      _1673: Function.prototype.call.bind(DataView.prototype.setInt16),
+      _1674: Function.prototype.call.bind(DataView.prototype.getUint32),
+      _1675: Function.prototype.call.bind(DataView.prototype.setUint32),
+      _1676: Function.prototype.call.bind(DataView.prototype.getInt32),
+      _1677: Function.prototype.call.bind(DataView.prototype.setInt32),
+      _1678: Function.prototype.call.bind(DataView.prototype.getBigUint64),
+      _1680: Function.prototype.call.bind(DataView.prototype.getBigInt64),
+      _1681: Function.prototype.call.bind(DataView.prototype.setBigInt64),
+      _1682: Function.prototype.call.bind(DataView.prototype.getFloat32),
+      _1683: Function.prototype.call.bind(DataView.prototype.setFloat32),
+      _1684: Function.prototype.call.bind(DataView.prototype.getFloat64),
+      _1685: Function.prototype.call.bind(DataView.prototype.setFloat64),
+      _1686: Function.prototype.call.bind(Number.prototype.toString),
+      _1687: Function.prototype.call.bind(BigInt.prototype.toString),
+      _1688: Function.prototype.call.bind(Number.prototype.toString),
+      _1689: (d, digits) => d.toFixed(digits),
+      _1827: x0 => x0.style,
+      _2186: (x0,x1) => { x0.download = x1 },
+      _2211: (x0,x1) => { x0.href = x1 },
+      _3533: () => globalThis.window,
+      _3595: x0 => x0.navigator,
+      _3859: x0 => x0.localStorage,
+      _3973: x0 => x0.serviceWorker,
+      _4191: x0 => x0.length,
+      _6209: () => globalThis.document,
+      _6291: x0 => x0.body,
+      _6628: (x0,x1) => { x0.id = x1 },
+      _8262: x0 => x0.ready,
+      _8391: () => globalThis.Notification.permission,
+      _8393: (x0,x1) => { x0.onclick = x1 },
+      _8404: x0 => x0.tag,
+      _11081: (x0,x1) => { x0.display = x1 },
+      _13046: () => globalThis.document,
+      _13047: () => globalThis.window,
+      _13048: () => globalThis.console,
+      _13053: (x0,x1) => { x0.height = x1 },
+      _13055: (x0,x1) => { x0.width = x1 },
+      _13057: (x0,x1) => { x0.pointerEvents = x1 },
+      _13060: x0 => x0.head,
+      _13061: x0 => x0.classList,
+      _13065: (x0,x1) => { x0.innerText = x1 },
+      _13066: x0 => x0.style,
+      _13068: x0 => x0.sheet,
+      _13069: x0 => x0.src,
+      _13070: (x0,x1) => { x0.src = x1 },
+      _13071: x0 => x0.naturalWidth,
+      _13072: x0 => x0.naturalHeight,
+      _13079: x0 => x0.offsetX,
+      _13080: x0 => x0.offsetY,
+      _13081: x0 => x0.button,
+      _13087: (x0,x1) => x0.error(x1),
+      _13092: x0 => x0.status,
+      _13093: (x0,x1) => { x0.responseType = x1 },
+      _13095: x0 => x0.response,
 
     };
 
