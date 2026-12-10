@@ -52,7 +52,7 @@
 //     fell back to CPU rendering -> slower than without. GPU rendering is the
 //     bigger lever. This version discards the responses cached with COI
 //     headers in v5.
-const BUILD_ID = '33728466dd3ff1d7ff483a90b39bf9dcd31a6abe';
+const BUILD_ID = '103e950555b060fdc7b62f78a371ed500a3050cd';
 const VERSION = `pcalc-${BUILD_ID}`;
 const CACHE_NAME = `perfusioncalc-${VERSION}`;
 
@@ -133,6 +133,7 @@ const BUILD_ASSETS = [
   "./assets/assets/o2_chart.png",
   "./assets/fonts/MaterialIcons-Regular.otf",
   "./assets/packages/flutter_local_notifications_web/web/notifications_service_worker.js",
+  "./assets/packages/material_ui/shaders/ink_sparkle.frag",
   "./assets/shaders/ink_sparkle.frag",
   "./assets/shaders/stretch_effect.frag",
   "./cannulas.html",
