@@ -81,3 +81,8 @@ updates:
       # Carries the entire PDF export; a major breaks the API there.
       - dependency-name: "pdf"
         update-types: ["version-update:semver-major"]
+      # web 1.1.2 needs Dart 3.13 (Flutter >= 3.47). On the current pin
+      # (3.44.8, Dart 3.12) its PR cannot pass CI (#15, closed). Remove this
+      # entry together with the Flutter pin move (PROJECT_STATE.md § 6).
+      - dependency-name: "web"
+        versions: [">=1.1.2"]
