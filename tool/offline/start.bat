@@ -7,6 +7,14 @@ REM  the browser blocks module loading over file://. A small local web
 REM  server is therefore started - on this machine only, with no
 REM  internet connection.
 REM
+REM  Every server binds to 127.0.0.1, never to all interfaces. A bare
+REM  port (':8080') would listen on the network card as well: a click
+REM  on "Allow" in the Windows Firewall prompt would then expose the
+REM  app to the hospital network. serve.ps1 binds to localhost for the
+REM  same reason. The browser still opens http://localhost:PORT -
+REM  the origin must stay the same, or saved settings and an installed
+REM  app would be lost.
+REM
 REM  The order is deliberate:
 REM   1. caddy.exe - fast and reliable
 REM   2. PowerShell - in case foreign .exe files are blocked
@@ -61,7 +69,7 @@ if exist "caddy.exe" (
         echo   Zum Beenden dieses Fenster schliessen.
         echo.
         call :openbrowser
-        caddy.exe file-server --root web --listen :%PORT%
+        caddy.exe file-server --root web --listen 127.0.0.1:%PORT%
         goto :eof
     )
     echo   caddy.exe laesst sich nicht ausfuehren ^(Richtlinie?^) - weiche aus.
@@ -94,7 +102,7 @@ if not errorlevel 1 (
     echo.
     call :openbrowser
     cd web
-    python -m http.server %PORT%
+    python -m http.server %PORT% --bind 127.0.0.1
     goto :eof
 )
 
@@ -105,7 +113,7 @@ if not errorlevel 1 (
     echo.
     call :openbrowser
     cd web
-    py -3 -m http.server %PORT%
+    py -3 -m http.server %PORT% --bind 127.0.0.1
     goto :eof
 )
 

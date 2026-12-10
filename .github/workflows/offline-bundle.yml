@@ -197,8 +197,8 @@ jobs:
           # build has to be reproducible and the shipped bundle verifiable.
           # SHA-512 taken from the official caddy_<version>_checksums.txt.
           # Keep in sync with release.yml and OFFLINE_WINDOWS.md.
-          CADDY_VERSION="2.11.4"
-          CADDY_SHA512="cd5ccfd86a4b40732cf715890d0dca5bf3f63adefec5a7914de85adf240c60ce7e5d2791631b88ef9758e46b23bb1730e020b9c5d696889740b284ffd4788e35"
+          CADDY_VERSION="2.11.9"
+          CADDY_SHA512="98753d5d42650383d00619ac70917a217141f9e92314185bf6c1b8b439cfcfdf8393da0ebb4675c8cb3b23d29a19aabe99dc5aca64fa1bfc3a1ba22509b06871"
           CADDY_URL="https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}/caddy_${CADDY_VERSION}_windows_amd64.zip"
           echo "Using $CADDY_URL"
           curl -sSLf "$CADDY_URL" -o caddy.zip
@@ -223,7 +223,7 @@ jobs:
       # The bundle is published as a workflow artifact only - releases are
       # handled by release.yml.
       - name: Upload as workflow artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.BUNDLE_NAME }}
           path: ${{ env.BUNDLE_NAME }}.zip

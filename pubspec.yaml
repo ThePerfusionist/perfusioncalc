@@ -9,7 +9,7 @@ description: >-
 
 publish_to: 'none'
 
-version: 0.4.41+63
+version: 0.4.42+64
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
@@ -17,25 +17,31 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.3.0
+  shared_preferences: ^2.5.6
   # Scheduled local notifications for the cardioplegia re-dose reminder.
   # Needed because an in-app timer cannot fire while the app is backgrounded
   # or the screen is off - the OS has to deliver the alert.
-  flutter_local_notifications: ^22.0.0
+  flutter_local_notifications: ^22.3.3
   # Required by flutter_local_notifications for zonedSchedule().
-  timezone: ^0.11.0
-  # PDF-Export: erzeugt PDF-Dokumente direkt im Browser, native Dart-Lib.
-  pdf: ^3.11.1
+  timezone: ^0.11.2
+  # PDF export: builds the PDF documents in Dart, also in the browser.
+  pdf: ^3.13.1
   # Native DOM API for file download on the web (window.HTMLAnchorElement).
+  # 1.1.2 needs Dart 3.13 (Flutter >= 3.47): stays on 1.1.x until the
+  # Flutter pin moves.
   web: ^1.1.0   # was "any": a fresh pub upgrade could otherwise jump across a breaking change
   # Cross-platform save dialog: opens the Storage Access Framework on
   # Android and the Files app on iOS, and writes the PDF to the location the
   # user chose. Same API on every platform.
   # v11: static methods instead of FilePicker.platform (the call site in
-  # utils/pdf_download_stub.dart was adapted). The jump also brings a fix for
+  # utils/pdf_download_stub.dart was adapted). The jump also brought a fix for
   # a path traversal vulnerability (CWE-22) when resolving paths from
   # external content providers.
-  file_picker: ^11.0.3
+  # v13 (0.4.42): saveFile() takes mimeType and per-platform saveExtensions
+  # (call site adapted). The Windows part moved to windows_file_picker, which
+  # uses win32 6 - that is the long-deferred win32 5 -> 6 jump; lib/ does not
+  # use win32 directly.
+  file_picker: ^13.6.1
 
 dev_dependencies:
   flutter_test:

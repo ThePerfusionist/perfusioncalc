@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.41+63 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
+**State:** v0.4.42+64 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -14,7 +14,7 @@ EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 | Rule | Reason |
 |---|---|
 | Always deliver a **complete cumulative ZIP** of every file ever changed | partial diffs caused `flutter analyze` errors in the past |
-| **Compiler availability depends on the assistant's environment** — the claude.ai chat container cannot install Flutter (network allow-list); a Claude Code cloud session can (Flutter 3.44.8 cloned from GitHub, used for v0.4.38) | without a toolchain: substitute checks (`tool/verify/consistency_check.py` plus targeted greps) and no Dart delivered as ready-to-paste |
+| **Compiler availability depends on the assistant's environment** — the claude.ai chat container cannot install Flutter (network allow-list); a Claude Code cloud session can (Flutter 3.44.8 cloned from GitHub for v0.4.38, downloaded from storage.googleapis.com for v0.4.42, which also ran an Android release build) | without a toolchain: substitute checks (`tool/verify/consistency_check.py` plus targeted greps) and no Dart delivered as ready-to-paste |
 | The maintainer runs `flutter analyze` / `flutter test` and reports back | the maintainer's run on the CI-pinned SDK stays the reference, even when the assistant compiled too |
 | Verify formulas numerically **before** implementing them | clinical app — arithmetic errors are safety relevant |
 | **Peer-reviewed primary sources only**, no textbooks | explicit maintainer requirement |
@@ -260,6 +260,7 @@ its protocol-specific pressure instead.
 | **ProGuard `-keep` rules** | deliberately kept. Cost: a few hundred KB of APK size. Removing them only shows its effect in a release build and the failure mode is a crash when a scheduled reminder fires. Test recipe in `proguard-rules.pro`. |
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
 | Safari PDF export | the only fix from block E without confirmation — needs a Mac or iPhone. |
+| **Flutter pin 3.44.8 → 3.50.x** | open. The 3.44 line gets no more fixes. Since 3.47 `package:flutter/material.dart` and `cupertino.dart` are deprecated in favour of the pub packages `material_ui` and `cupertino_ui`: with 3.50.2 the 340 tests pass, but 23 Material imports and one Cupertino import raise 24 analyzer infos, which fail CI. The move = the two packages + the import change, `FLUTTER_VERSION` in all four workflows and the SDK on both workstations, as one block; `web` 1.1.2 (Dart 3.13) and `flutter_local_notifications` 23 follow it. |
 | St. Thomas' and Eppendorf protocols · perfusion log with timestamps · heparin/protamine + ACT calculator · native share sheet | ideas |
 
 **Version numbers** are raised on request in three places: `pubspec.yaml`,
@@ -605,6 +606,54 @@ labels, Select all, German labels, delegates registered in the app. Two of
 them fail on v0.4.40. Plus the release web build in Chrome: phone emulation
 (long press → „Kopieren / Alles auswählen", handle drag, clipboard) and
 desktop (mouse selection, Ctrl+C), each against a v0.4.40 build.
+
+### 7.5g Maintenance: local server binding, pins, dependencies (v0.4.42)
+
+Prompted by the maintainer's monthly dependency check. No clinical value,
+formula or text changed.
+
+- **Offline bundle, `start.bat`:** Caddy ran with `--listen :PORT` and
+  Python's `http.server` without `--bind`. Both listen on every interface —
+  at odds with the "on this machine only" of the script header and with
+  `serve.ps1`, which binds to localhost on purpose. One click on "Allow" in
+  the firewall prompt would have published the app to the hospital network.
+  All three now bind to `127.0.0.1`. The browser keeps opening
+  `http://localhost:PORT`: the origin holds the saved settings and an
+  installed app. Checked with Caddy 2.11.9 and Python 3 on Linux: `:PORT`
+  listens on `0.0.0.0`, `127.0.0.1:PORT` on loopback only, and
+  `http://localhost:PORT` answers. Still to confirm on a Windows workstation.
+- **Pins:** Caddy 2.11.9 (SHA-512 from the vendor list, the zip downloaded
+  and checked), Gradle 8.14.9 (SHA-256 from services.gradle.org, the
+  distribution downloaded and checked), `upload-artifact` 7.0.2,
+  `action-gh-release` 3.0.5. GHSA-8qx7-j2v2-x6q5 (Caddy, fixed in 2.11.5)
+  concerns `reverse_proxy` only, which the bundle does not use.
+- **`file_picker` 11 → 13:** `saveFile()` returns `Uri?` (ignored), `type`
+  is deprecated (it never had an effect) and `allowedExtensions` moved to
+  `saveExtensions` in `DarwinOptions` / `WindowsOptions` / `LinuxOptions`.
+  The deprecated parameters show up as `flutter analyze` infos, which are
+  fatal by default, so the call site had to change. It passes
+  `mimeType: 'application/pdf'`; on Android the document type still follows
+  the `.pdf` extension of the file name. The Windows part now lives in
+  `windows_file_picker`, which pulls `win32` 6 — that closes the
+  long-deferred win32 jump. New transitive packages: `jni`, `jni_util` (via
+  `shared_preferences_android` 2.5.x), `ffi_leak_tracker`; regenerated
+  plugin lists for Linux, macOS and Windows.
+- **Other packages:** `flutter_local_notifications` 22.3.3, `pdf` 3.13.1,
+  `shared_preferences` 2.5.6, `timezone` 0.11.2, plus `flutter pub upgrade`
+  within the constraints. `web` stays on 1.1.1: 1.1.2 needs Dart 3.13
+  (Flutter ≥ 3.47).
+- **`web/CNAME`** in plain UTF-8 instead of UTF-16 with BOM.
+
+Verified with Flutter 3.44.8 in a Claude Code cloud session: `flutter
+analyze` without findings, 340 tests green, consistency check green, and
+`flutter build apk --release` (debug-signed, no `key.properties`). Gradle
+fetched Build-Tools 35, Platform 35 and CMake 3.22.1 on its own; CMake is
+new, because `jni` builds a native library. Not verified there: the save dialog on a device, `start.bat` on Windows.
+`pubspec.lock` and the regenerated plugin lists come from the maintainer's
+own `flutter pub upgrade`.
+
+Deferred: Flutter 3.50.x (§ 6), `flutter_local_notifications` 23 (major;
+the re-dose reminder needs a device test), `web` 1.1.2.
 
 ### 7.6 Rules for future audits
 

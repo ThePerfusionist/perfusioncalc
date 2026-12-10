@@ -78,18 +78,18 @@ not be verified afterwards.
 
 | | |
 |---|---|
-| Version | **2.11.4** |
-| File | `caddy_2.11.4_windows_amd64.zip` |
-| SHA-256 | `1708333f79e274c7697285afe6d592ab39314e0b131e9ec6bea08ad27df62ebf` |
-| SHA-512 | `cd5ccfd86a4b40732cf715890d0dca5bf3f63adefec5a7914de85adf240c60ce7e5d2791631b88ef9758e46b23bb1730e020b9c5d696889740b284ffd4788e35` |
+| Version | **2.11.9** |
+| File | `caddy_2.11.9_windows_amd64.zip` |
+| SHA-256 | `ad93112d335ee687100c4c9f11bced16ca590377976b7fe7883882b9e797e472` |
+| SHA-512 | `98753d5d42650383d00619ac70917a217141f9e92314185bf6c1b8b439cfcfdf8393da0ebb4675c8cb3b23d29a19aabe99dc5aca64fa1bfc3a1ba22509b06871` |
 
 The SHA-512 can be checked against the vendor's official list:
-`https://github.com/caddyserver/caddy/releases/download/v2.11.4/caddy_2.11.4_checksums.txt`
+`https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_checksums.txt`
 
 Verifying on Windows (PowerShell):
 
 ```powershell
-(Get-FileHash caddy_2.11.4_windows_amd64.zip -Algorithm SHA256).Hash.ToLower()
+(Get-FileHash caddy_2.11.9_windows_amd64.zip -Algorithm SHA256).Hash.ToLower()
 ```
 
 In hospital environments this chain of evidence is often the precondition for
@@ -121,7 +121,7 @@ Contents of a minimal `start.bat`:
 @echo off
 cd /d "%~dp0"
 start "" http://localhost:8080
-caddy.exe file-server --root web --listen :8080
+caddy.exe file-server --root web --listen 127.0.0.1:8080
 ```
 
 For **variant B (Python instead of Caddy)**:
@@ -130,7 +130,7 @@ For **variant B (Python instead of Caddy)**:
 @echo off
 cd /d "%~dp0web"
 start "" http://localhost:8080
-python -m http.server 8080
+python -m http.server 8080 --bind 127.0.0.1
 ```
 
 > **On variant B:** `python -m http.server` determines the content type via
@@ -154,8 +154,12 @@ To stop, close the black console window.
 
 ## Notes
 
-**Windows firewall:** a prompt may appear on first start. "Cancel" is enough —
-no exception is needed for `localhost`.
+**Windows firewall:** every server option binds to `127.0.0.1` only, so the
+app is not reachable from other machines, and the firewall normally does not
+ask. Should a prompt appear anyway, "Cancel" is enough — no exception is
+needed for `localhost`. Do not use a bare port (`--listen :8080`): it listens
+on every network interface, and a click on "Allow" exposes the app to the
+hospital network.
 
 **Install as an app:** using the install icon in the address bar (Chrome/Edge),
 PerfusionCalc can be set up as a standalone window without an address bar. The
