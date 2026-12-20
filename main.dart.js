@@ -32193,7 +32193,7 @@ aUA(a){var s=$.aq().a,r=s===A.t,q=B.baa(a,s),p=r?"Nur zu Ausbildungszwecken. Kei
 return new B.aC8(q,p,o,n,"Version",r?"Perfusionsbericht":"Perfusion report")},
 aVm(a,b){var s=null,r=t.n_
 return B.a9e(B.aM0(B.b([B.Cs(B.b([B.l1("PerfusionCalc",B.v8(s,A.tl,s,s,s,s,s,s,s,A.db,s,s,18,s,A.dI,s,!0,s,s,s,s),s),new B.k0(s,2,s),B.l1(b,A.b5L,s)],r),A.fe),B.Cs(B.b([B.l1(a.d+" "+a.a,A.b7s,s)],r),A.wt)],r),A.wt,A.IT),A.RE,A.Vr,s)},
-aVl(a,b){var s,r,q=null,p=B.l1(b.b,B.v8(q,A.tm,q,q,q,q,q,q,q,A.db,q,q,7.5,A.eI,q,q,!0,q,q,q,q),q),o=B.l1("PerfusionCalc \xb7 "+b.e+" 0.4.43",A.Pn,q),n=a.d.d
+aVl(a,b){var s,r,q=null,p=B.l1(b.b,B.v8(q,A.tm,q,q,q,q,q,q,q,A.db,q,q,7.5,A.eI,q,q,!0,q,q,q,q),q),o=B.l1("PerfusionCalc \xb7 "+b.e+" 0.4.44",A.Pn,q),n=a.d.d
 n===$&&B.a()
 s=a.a
 s.toString
@@ -32274,7 +32274,7 @@ b7O(a,b){var s=0,r=B.M(t.H),q,p=2,o=[],n,m,l,k,j,i,h
 var $async$X8=B.N(function(c,d){if(c===1){o.push(d)
 s=p}for(;;)switch(s){case 0:if(B.atA()!=="granted"){$.o_="Notifications not permitted (state: "+B.atA()+")."
 s=1
-break}n={body:b,tag:"cardioplegia_redose",icon:"icons/Icon-192.png?v=9"}
+break}n={body:b,tag:"cardioplegia_redose",icon:"icons/Icon-192.png?v=10"}
 try{m=new v.G.Notification(a,n)
 m.onclick=B.iF(new B.atC(m))
 $.o_=null
@@ -116292,7 +116292,7 @@ return null},
 $S:0}
 B.aAR.prototype={
 $1(a){var s=null,r=$.aw().gN()?A.aZ:A.D,q=B.c0(12),p=$.aq(),o=B.a2(B.f("info_title",p.a),s,s,s,s,B.ao(s,s,A.a2,s,s,s,s,s,s,s,s,18,s,s,A.aJ,s,s,!0,s,s,s,s,s,s,s,s),s,s),n=this.a,m=t.p
-n=B.bK(B.b([n.xf(A.Xk,B.f("info_version",p.a),"v0.4.43"),A.dw,n.xf(A.Xo,B.f("info_license",p.a),"GNU General Public License v3.0"),A.dw,n.xf(A.Xr,B.f("info_created",p.a),B.f("info_created_value",p.a)),A.dw,n.xf(A.X0,B.f("info_github",p.a),"github.com/ThePerfusionist/perfusioncalc"),A.dw,n.xf(A.Xa,B.f("info_contact",p.a),"perfusioncalc@unbox.at")],m),A.al,A.R,A.cC)
+n=B.bK(B.b([n.xf(A.Xk,B.f("info_version",p.a),"v0.4.44"),A.dw,n.xf(A.Xo,B.f("info_license",p.a),"GNU General Public License v3.0"),A.dw,n.xf(A.Xr,B.f("info_created",p.a),B.f("info_created_value",p.a)),A.dw,n.xf(A.X0,B.f("info_github",p.a),"github.com/ThePerfusionist/perfusioncalc"),A.dw,n.xf(A.Xa,B.f("info_contact",p.a),"perfusioncalc@unbox.at")],m),A.al,A.R,A.cC)
 return B.aKb(B.b([B.HU(B.a2(B.f("close",p.a),s,s,s,s,B.ao(s,s,A.a2,s,s,s,s,s,s,s,s,s,s,s,s,s,s,!0,s,s,s,s,s,s,s,s),s,s),new B.aAQ(a),s)],m),r,n,new B.cX(q,A.V),o)},
 $S:134}
 B.aAQ.prototype={
@@ -116332,7 +116332,7 @@ j=t.wB
 j=B.P(new B.a8(A.Dg,new B.aAI(),j),j.i("av.E"))
 j=B.bw(j,A.a_,A.R,A.S)
 i=B.wU(d.gN()?A.c9:A.cp,1)
-return B.UW(!0,B.bK(B.b([new B.aF(A.VZ,g,h),new B.aF(A.VX,e,h),s,q,p,r,o,new B.aF(A.wX,n,h),new B.aF(A.wW,l,h),k,new B.aF(A.wX,f,h),new B.aF(A.wW,j,h),i,new B.aF(A.VR,B.a2("v0.4.43",h,h,h,h,B.ao(h,h,d.gN()?A.d6:A.dk,h,h,h,h,h,h,h,h,11,h,h,h,h,h,!0,h,h,h,h,h,h,h,h),h,h),h)],m),A.al,A.R,A.S),!0)},
+return B.UW(!0,B.bK(B.b([new B.aF(A.VZ,g,h),new B.aF(A.VX,e,h),s,q,p,r,o,new B.aF(A.wX,n,h),new B.aF(A.wW,l,h),k,new B.aF(A.wX,f,h),new B.aF(A.wW,j,h),i,new B.aF(A.VR,B.a2("v0.4.44",h,h,h,h,B.ao(h,h,d.gN()?A.d6:A.dk,h,h,h,h,h,h,h,h,11,h,h,h,h,h,!0,h,h,h,h,h,h,h,h),h,h),h)],m),A.al,A.R,A.S),!0)},
 $S:627}
 B.aAF.prototype={
 $1(a){var s=null

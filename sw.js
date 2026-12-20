@@ -52,7 +52,7 @@
 //     fell back to CPU rendering -> slower than without. GPU rendering is the
 //     bigger lever. This version discards the responses cached with COI
 //     headers in v5.
-const BUILD_ID = '103e950555b060fdc7b62f78a371ed500a3050cd';
+const BUILD_ID = '9b21b58af3b8dea3e8fd53a4ff54e1076368b526';
 const VERSION = `pcalc-${BUILD_ID}`;
 const CACHE_NAME = `perfusioncalc-${VERSION}`;
 
@@ -161,13 +161,13 @@ const CORE_SHELL = [
   './',
   './index.html',
   './flutter_bootstrap.js',
-  './manifest.json?v=9',
-  './favicon.ico?v=9',
-  './icons/Icon-192.png?v=9',
-  './icons/Icon-512.png?v=9',
-  './icons/Icon-maskable-192.png?v=9',
-  './icons/Icon-maskable-512.png?v=9',
-  './apple-touch-icon.png?v=9',
+  './manifest.json?v=10',
+  './favicon.ico?v=10',
+  './icons/Icon-192.png?v=10',
+  './icons/Icon-512.png?v=10',
+  './icons/Icon-maskable-192.png?v=10',
+  './icons/Icon-maskable-512.png?v=10',
+  './apple-touch-icon.png?v=10',
 
   // Standalone pages outside the Flutter app. They used to be cached ONLY
   // if someone had opened them once — taking the app offline without having
@@ -190,7 +190,7 @@ const CORE_SHELL = [
 
 // The two lists are deliberately NOT merged any more: since the two-stage
 // precache below, each has its own failure semantics. CORE_SHELL entries
-// carry query strings (?v=9), which is how the app actually requests them;
+// carry query strings (?v=10), which is how the app actually requests them;
 // the filtering there removes duplicates.
 
 /**
