@@ -45,12 +45,15 @@ class PatientData {
   double? cardiacIndex; // O2 tab CI manual override
 
   // Resistances inputs
+  /// One cardiac output for both SVR and PVR. There used to be a
+  /// separate field per resistance; the tab now asks once, at the top. The
+  /// shared value assumes pulmonary flow equals systemic flow (Qp = Qs),
+  /// i.e. no relevant shunt.
+  double? hzvRes;
   double? map;
   double? cvp;
-  double? hzvRes;
   double? pap;
   double? lap;
-  double? hzvPvr;
 
   // Electrolytes inputs
   double? bodyWeightElec;
@@ -254,8 +257,8 @@ class PatientData {
   }
 
   double get pvr {
-    if (pap == null || lap == null || hzvPvr == null || hzvPvr! <= 0) return 0;
-    return (pap! - lap!) / hzvPvr! * 80;
+    if (pap == null || lap == null || hzvRes == null || hzvRes! <= 0) return 0;
+    return (pap! - lap!) / hzvRes! * 80;
   }
 
   // ── Electrolytes ─────────────────────────────────────────────────────────

@@ -117,11 +117,17 @@ class _PediatricScreenState extends State<PediatricScreen> {
             flexes: [2, 3],
           ),
           const SizedBox(height: 16),
-          _sectionTitle(t('ped_title_bv')),
+          // ── One weight, two answers: the flow from the Finck table right
+          // above, and the blood volume. The same weight also feeds the
+          // transfusion volume further down.
+          _sectionTitle(t('ped_title_by_weight')),
           const SizedBox(height: 8),
           InputCard(label: t('bsa_body_weight'), unit: 'kg', value: patientData.pediatricWeight,
               range: Ranges.pediatricWeight,
               onChanged: (v) { patientData.pediatricWeight = v; onChanged(); }),
+          SectionHeader(t('ped_sub_full_flow')),
+          _fullFlowResult(),
+          SectionHeader(t('ped_sub_bv')),
           _bvResult(t('ped_bv_premature'), 100),
           _bvResult(t('ped_bv_babies'),     85),
           _bvResult(t('ped_bv_children'),   75),
@@ -218,6 +224,35 @@ class _PediatricScreenState extends State<PediatricScreen> {
       value: w * factor,
       decimals: 0,
       missingInputs: patientData.pediatricWeight == null ? [t('bsa_body_weight')] : const [],
+    );
+  }
+
+  /// Suggested full ECMO flow for the entered weight, from the same bands
+  /// the Finck table above is built from. l/min with two decimals, as an
+  /// ECMO console shows it; the hint names the ml/kg/min range and the
+  /// table row used, so a boundary weight is visibly attributed.
+  Widget _fullFlowResult() {
+    final w = patientData.pediatricWeight;
+    final band = finckFullFlowBand(w);
+    if (w == null || band == null) {
+      return ResultCard(
+        label: t('ped_full_flow'),
+        unit: 'l/min',
+        value: 0,
+        missingInputs: [t('bsa_body_weight')],
+      );
+    }
+    final lo = band.minLpm(w).toStringAsFixed(2);
+    final hi = band.maxLpm(w).toStringAsFixed(2);
+    return ResultCard(
+      label: t('ped_full_flow'),
+      unit: 'l/min',
+      value: band.minLpm(w),
+      // No-break space before the dash: if the range has to wrap, it
+      // breaks after the dash ("0.60 –" / "1.00"), never before it.
+      valueText: band.isSingleValue ? lo : '$lo\u00a0\u2013 $hi',
+      rangeHint: '${band.flowLabel} ml/kg/min '
+          '${t('ped_full_flow_at')} ${band.weightLabel}\u00a0kg',
     );
   }
 

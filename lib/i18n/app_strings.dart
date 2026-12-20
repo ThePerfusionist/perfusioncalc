@@ -228,10 +228,8 @@ class Strings {
                                AppLocale.de: 'Unterhalb des Goal-Directed-Perfusion-Schwellenwerts von 272 ml/min/m² — assoziiert mit erhöhtem Risiko für ein akutes Nierenversagen (AKI).'},
 
     // ── Resistances Screen ────────────────────────────────────────────────
-    'res_co_for_svr':         {AppLocale.en: 'Cardiac output (for SVR)',
-                               AppLocale.de: 'Herzzeitvolumen (für SVR)'},
-    'res_co_for_pvr':         {AppLocale.en: 'Cardiac output (for PVR)',
-                               AppLocale.de: 'Herzzeitvolumen (für PVR)'},
+    'res_co':                 {AppLocale.en: 'Cardiac output (for SVR & PVR)',
+                               AppLocale.de: 'Herzzeitvolumen (für SVR & PVR)'},
 
     // ── Electrolytes Screen ───────────────────────────────────────────────
     'elec_section_sodium':    {AppLocale.en: 'Sodium', AppLocale.de: 'Natrium'},
@@ -541,8 +539,15 @@ class Strings {
                                AppLocale.de: 'V-A Kanülengröße (Finck 2025)'},
     'ped_title_vv':           {AppLocale.en: 'V-V cannula size (Finck 2025)',
                                AppLocale.de: 'V-V Kanülengröße (Finck 2025)'},
-    'ped_title_bv':           {AppLocale.en: 'Pediatric blood volume',
-                               AppLocale.de: 'Pädiatrisches Blutvolumen'},
+    'ped_title_by_weight':    {AppLocale.en: 'ECMO flow & blood volume',
+                               AppLocale.de: 'ECMO-Fluss & Blutvolumen'},
+    'ped_sub_full_flow':      {AppLocale.en: 'Suggested full ECMO flow',
+                               AppLocale.de: 'Vorgeschlagener ECMO-Vollfluss'},
+    'ped_full_flow':          {AppLocale.en: 'Flow per Finck 2025',
+                               AppLocale.de: 'Fluss nach Finck 2025'},
+    'ped_full_flow_at':       {AppLocale.en: 'at', AppLocale.de: 'bei'},
+    'ped_sub_bv':             {AppLocale.en: 'Blood volume',
+                               AppLocale.de: 'Blutvolumen'},
     'ped_title_transfusion':  {AppLocale.en: 'Transfusion volume',
                                AppLocale.de: 'Transfusionsvolumen'},
     'ped_col_weight':         {AppLocale.en: 'Weight (kg)', AppLocale.de: 'Gewicht (kg)'},

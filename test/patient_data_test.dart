@@ -288,8 +288,23 @@ void main() {
     });
 
     test('PVR at PAP 20, LAP 10, CO 5 = 160', () {
-      final pd = PatientData()..pap = 20..lap = 10..hzvPvr = 5;
+      final pd = PatientData()..pap = 20..lap = 10..hzvRes = 5;
       expect(pd.pvr, closeTo(160, 0.1));
+    });
+
+    test('SVR and PVR share one cardiac output', () {
+      // The tab asks for the cardiac output once, at the top. Changing it
+      // must move both results.
+      final pd = PatientData()
+        ..map = 80..cvp = 5..pap = 20..lap = 10..hzvRes = 5;
+      expect(pd.svr, closeTo(1200, 0.1));
+      expect(pd.pvr, closeTo(160, 0.1));
+      pd.hzvRes = 4;
+      expect(pd.svr, closeTo(1500, 0.1));
+      expect(pd.pvr, closeTo(200, 0.1));
+      pd.hzvRes = null;
+      expect(pd.svr, 0);
+      expect(pd.pvr, 0);
     });
 
     test('CO = 0 yields 0 (division by zero caught)', () {

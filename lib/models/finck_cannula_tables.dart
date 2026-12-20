@@ -102,15 +102,73 @@ const List<List<String>> kFinckVvRows = [
   ['≥ 70',         '21 Art\n$_bm',      '27 Ven\n$_bm', '23 Art\n$_bm',  '31 Avalon DL\nVAK 12210',  '3/8" {or} 1/2"'],
 ];
 
+/// One row of the recommended "full" flow table, held as numbers so the
+/// pediatric tab can suggest a flow for the entered weight from the same
+/// data the table shows. Table and suggestion cannot drift apart: the
+/// displayed rows ([kFinckFullFlowRows]) are generated from these bands.
+class FinckFlowBand {
+  /// Weight band as printed in the original (kg; unit in the header).
+  final String weightLabel;
+
+  /// Flow per kilogram, ml/kg/min. Equal for a single-value row.
+  final int minMlPerKgMin;
+  final int maxMlPerKgMin;
+
+  /// Upper weight limit in kg; null for the open-ended last row.
+  final double? upToKg;
+
+  /// Whether [upToKg] itself still belongs to this band.
+  final bool upToInclusive;
+
+  const FinckFlowBand(this.weightLabel, this.minMlPerKgMin, this.maxMlPerKgMin,
+      {this.upToKg, this.upToInclusive = true});
+
+  bool get isSingleValue => minMlPerKgMin == maxMlPerKgMin;
+
+  /// Flow column as printed: "120 – 200" or "100".
+  String get flowLabel =>
+      isSingleValue ? '$minMlPerKgMin' : '$minMlPerKgMin – $maxMlPerKgMin';
+
+  /// Absolute flow for [weightKg], in l/min.
+  double minLpm(double weightKg) => weightKg * minMlPerKgMin / 1000;
+  double maxLpm(double weightKg) => weightKg * maxMlPerKgMin / 1000;
+
+  bool contains(double weightKg) {
+    final up = upToKg;
+    if (up == null) return true;
+    return upToInclusive ? weightKg <= up : weightKg < up;
+  }
+}
+
 /// Recommended "full" flow, identical on both original sheets:
 /// weight (kg) | flow (ml/kg/min).
-const List<List<String>> kFinckFullFlowRows = [
-  ['≤ 7',          '120 – 200'],
-  ['7 – 10',       '100 – 150'],
-  ['10 – 20',      '80 – 120'],
-  ['20 – 25',      '100'],
-  ['≥ 25',         '80'],
+///
+/// The bands touch at 7, 10, 20 and 25 kg. The original closes two of them
+/// explicitly — "≤ 7" and "≥ 25" — and the same reading is applied to the
+/// open ones: a weight on a boundary belongs to the lighter band (10 kg →
+/// 7 – 10, 20 kg → 10 – 20), except 25 kg, which "≥ 25" claims. The
+/// suggestion names the row it used, so the reading is visible on screen.
+const List<FinckFlowBand> kFinckFullFlowBands = [
+  FinckFlowBand('≤ 7',     120, 200, upToKg: 7),
+  FinckFlowBand('7 – 10',  100, 150, upToKg: 10),
+  FinckFlowBand('10 – 20',  80, 120, upToKg: 20),
+  FinckFlowBand('20 – 25', 100, 100, upToKg: 25, upToInclusive: false),
+  FinckFlowBand('≥ 25',     80,  80),
 ];
+
+/// The full-flow table as displayed: weight (kg) | flow (ml/kg/min).
+final List<List<String>> kFinckFullFlowRows = [
+  for (final b in kFinckFullFlowBands) [b.weightLabel, b.flowLabel],
+];
+
+/// The full-flow band for [weightKg], or null without a usable weight.
+FinckFlowBand? finckFullFlowBand(double? weightKg) {
+  if (weightKg == null || !weightKg.isFinite || weightKg <= 0) return null;
+  for (final b in kFinckFullFlowBands) {
+    if (b.contains(weightKg)) return b;
+  }
+  return null;
+}
 
 /// Replaces the {or} token with [or] (the translated word).
 String finckOr(String cell, String or) => cell.replaceAll('{or}', or);

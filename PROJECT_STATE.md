@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.44+66 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
+**State:** v0.4.45+67 · 12 tabs · **352 tests** (18 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -80,7 +80,7 @@ lib/
   utils/                 pdf_export, duration_format, step_clamp,
                          decimal_input_formatter, notification_service
   screens/*.dart         one screen per tab
-test/                    17 files, 340 tests
+test/                    18 files, 352 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -747,6 +747,47 @@ here), the Play Store listing icon (uploaded by hand, see § 6).
 
 Deferred: iOS 18 dark and tinted icon variants (optional appearances in
 `AppIcon.appiconset`).
+
+### 7.5j Resistances: one cardiac output · Pediatrics: suggested ECMO flow (v0.4.45)
+
+Maintainer request. No reference value, formula constant or source changed.
+
+- **Resistances tab:** SVR and PVR each had their own cardiac output field
+  (`hzvRes`, `hzvPvr`). Now one field, `hzvRes`, at the top, feeding both;
+  `hzvPvr` is gone. Order: CO, a 20 dp gap, MAP → CVP → SVR, another 20 dp
+  gap, PAP → LAP → PVR. The PDF lists its inputs in the same order with one CO row. Strings
+  `res_co_for_svr` / `res_co_for_pvr` replaced by `res_co`. The shared value
+  assumes Qp = Qs (no relevant shunt) — noted on the field in
+  `patient_data.dart`.
+- **Pediatric tab:** the weight under the Finck full-flow table now also
+  yields a suggested full ECMO flow in l/min (weight × ml/kg/min / 1000),
+  shown first, with the blood volumes below it under their own sub-header.
+  Section renamed from "Pediatric blood volume" to "ECMO flow & blood
+  volume" (`ped_title_bv` → `ped_title_by_weight`). The hint names the
+  ml/kg/min range and the weight band used.
+- **One source for table and suggestion:** `kFinckFullFlowBands` holds the
+  full-flow rows as numbers; `kFinckFullFlowRows` is generated from it (no
+  longer `const`), and a test pins the generated rows to the transcription.
+- **Boundary reading — to confirm by the maintainer:** the bands touch at 7,
+  10, 20 and 25 kg. The original closes "≤ 7" and "≥ 25"; the open
+  boundaries are read the same way, so 10 kg → 7 – 10 and 20 kg → 10 – 20,
+  while 25 kg → "≥ 25". Defined in `finckFullFlowBand()`.
+- **`ResultCard.valueText`:** optional preformatted value for a range. Such
+  a value gets a `Flexible` share of the row and may wrap; a no-break space
+  before the dash makes it wrap after the dash. At text size ×2 on 360 dp
+  "0.60 – 1.00" overflowed by 246 px before that. Plain numbers keep their
+  layout exactly as before. Not in the PDF: the pediatric export carries no
+  blood volume either; adding both is a separate decision.
+
+Version 0.4.45+67. The prepared `flutter_local_notifications` 23 patch
+(§ 6) was built on 0.4.44 and claimed 0.4.45 as well; it moves to 0.4.46 and
+has to be rebuilt on top of this release.
+
+Verified with Flutter 3.50.2: `flutter analyze` without findings, 352 tests
+green (12 new: shared CO, band boundaries, l/min arithmetic, generated
+rows, tab order, PDF order, rendering at ×2 in DE), consistency check green,
+`flutter build web` with the deploy flags, screenshots of both tabs at ×1
+and ×2 checked.
 
 ### 7.6 Rules for future audits
 

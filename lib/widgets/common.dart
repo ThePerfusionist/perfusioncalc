@@ -379,6 +379,12 @@ class ResultCard extends StatelessWidget {
   /// [warnBelow] is set, so the warning is clinically justified.
   final String? warnMessage;
 
+  /// Preformatted value shown instead of [value] with [decimals] — for a
+  /// result that is a range rather than one number (the suggested ECMO flow
+  /// on the pediatric tab). [value] still drives [warnBelow]. Ignored while
+  /// [missingInputs] is non-empty, so "—" wins as before.
+  final String? valueText;
+
   const ResultCard({
     super.key,
     required this.label,
@@ -389,6 +395,7 @@ class ResultCard extends StatelessWidget {
     this.missingInputs = const [],
     this.warnBelow,
     this.warnMessage,
+    this.valueText,
   });
 
   @override
@@ -399,6 +406,19 @@ class ResultCard extends StatelessWidget {
     // the whole screen, even though the meaning here is different.
     const warnColor = Color(0xFFFFA726);
     final belowThreshold = warnBelow != null && !hasMissing && value < warnBelow!;
+
+    final valueColumn = Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      Text(unit,  style: TextStyle(color: hasMissing ? kTextGhost : kTextSecondary, fontSize: 12)),
+      Text(
+        hasMissing ? '—' : (valueText ?? value.toStringAsFixed(decimals)),
+        textAlign: TextAlign.end,
+        style: TextStyle(
+          color: hasMissing ? kTextFaint : (belowThreshold ? warnColor : kGold),
+          fontSize: 24,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ]);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -447,17 +467,14 @@ class ResultCard extends StatelessWidget {
               ],
             ])),
             const SizedBox(width: 12),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(unit,  style: TextStyle(color: hasMissing ? kTextGhost : kTextSecondary, fontSize: 12)),
-              Text(
-                hasMissing ? '—' : value.toStringAsFixed(decimals),
-                style: TextStyle(
-                  color: hasMissing ? kTextFaint : (belowThreshold ? warnColor : kGold),
-                  fontSize: 24,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ]),
+            // A preformatted value (a range) may wrap, so it gets a share
+            // of the width; at text size ×2 "0.60 – 1.00" is wider than a
+            // phone can give it next to the label. A plain number keeps its
+            // natural width, exactly as before.
+            if (valueText != null && !hasMissing)
+              Flexible(child: valueColumn)
+            else
+              valueColumn,
           ],
         ),
       ),

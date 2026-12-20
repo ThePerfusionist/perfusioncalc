@@ -78,6 +78,55 @@ void main() {
       }
     });
 
+    test('Full-flow rows read exactly as transcribed', () {
+      // The rows are generated from kFinckFullFlowBands since the pediatric
+      // tab suggests a flow from them. This pins the printed table to the
+      // original, so a slip in the numbers cannot hide behind the generator.
+      expect(kFinckFullFlowRows, [
+        ['≤ 7',     '120 – 200'],
+        ['7 – 10',  '100 – 150'],
+        ['10 – 20', '80 – 120'],
+        ['20 – 25', '100'],
+        ['≥ 25',    '80'],
+      ]);
+    });
+
+    test('Full-flow band: a boundary weight goes to the lighter band, 25 kg to "≥ 25"', () {
+      String? row(double? kg) => finckFullFlowBand(kg)?.weightLabel;
+      expect(row(0.5),  '≤ 7');
+      expect(row(7),    '≤ 7');
+      expect(row(7.1),  '7 – 10');
+      expect(row(10),   '7 – 10');
+      expect(row(10.1), '10 – 20');
+      expect(row(20),   '10 – 20');
+      expect(row(20.1), '20 – 25');
+      expect(row(24.9), '20 – 25');
+      expect(row(25),   '≥ 25');
+      expect(row(80),   '≥ 25');
+    });
+
+    test('Full-flow band: no band without a usable weight', () {
+      expect(finckFullFlowBand(null), isNull);
+      expect(finckFullFlowBand(0), isNull);
+      expect(finckFullFlowBand(-3), isNull);
+      expect(finckFullFlowBand(double.nan), isNull);
+      expect(finckFullFlowBand(double.infinity), isNull);
+    });
+
+    test('Suggested full flow in l/min = weight × ml/kg/min / 1000', () {
+      final b5 = finckFullFlowBand(5)!;           // 120 – 200 ml/kg/min
+      expect(b5.minLpm(5), closeTo(0.60, 1e-9));
+      expect(b5.maxLpm(5), closeTo(1.00, 1e-9));
+      final b15 = finckFullFlowBand(15)!;         // 80 – 120 ml/kg/min
+      expect(b15.minLpm(15), closeTo(1.20, 1e-9));
+      expect(b15.maxLpm(15), closeTo(1.80, 1e-9));
+      final b22 = finckFullFlowBand(22)!;         // 100 ml/kg/min
+      expect(b22.isSingleValue, isTrue);
+      expect(b22.minLpm(22), closeTo(2.20, 1e-9));
+      final b40 = finckFullFlowBand(40)!;         // 80 ml/kg/min
+      expect(b40.minLpm(40), closeTo(3.20, 1e-9));
+    });
+
     test('No empty cell, at most two lines per cell', () {
       for (final r in [...kFinckVaRows, ...kFinckVvRows]) {
         for (final c in r) {
@@ -228,6 +277,34 @@ void main() {
       expect(find.textContaining('{or}', findRichText: true), findsNothing);
       expect(find.text('13 ${t('ped_or')} 15\nOriGen DL', findRichText: true), findsOneWidget);
     }
+
+    // The suggested full flow under the table, for an entered weight.
+    Future<void> suggests(WidgetTester tester, AppLocale loc, double scale,
+        double kg, String value, String row) async {
+      await LocaleNotifier.instance.setLocale(loc);
+      await _pump(tester,
+          PediatricScreen(patientData: PatientData()..pediatricWeight = kg, onChanged: () {}),
+          width: 360, height: 12000, textScale: scale);
+      expect(tester.takeException(), isNull);
+      expect(find.text(t('ped_title_by_weight')), findsOneWidget);
+      expect(find.text(t('ped_full_flow')), findsOneWidget);
+      expect(find.text(value), findsOneWidget);
+      expect(find.textContaining('ml/kg/min ${t('ped_full_flow_at')} $row\u00a0kg'), findsOneWidget);
+    }
+
+    testWidgets('Suggests the full flow as a range (EN, 5 kg, text ×1.0)',
+        (tester) => suggests(tester, AppLocale.en, 1.0, 5, '0.60\u00a0– 1.00', '≤ 7'));
+    testWidgets('Suggests the full flow as a range (DE, 5 kg, text ×2.0)',
+        (tester) => suggests(tester, AppLocale.de, 2.0, 5, '0.60\u00a0– 1.00', '≤ 7'));
+    testWidgets('Suggests a single full flow where the table has one value (DE, 22 kg)',
+        (tester) => suggests(tester, AppLocale.de, 1.0, 22, '2.20', '20 – 25'));
+
+    testWidgets('Without a weight the flow suggestion asks for it', (tester) async {
+      await _pump(tester, PediatricScreen(patientData: PatientData(), onChanged: () {}),
+          width: 360, height: 12000);
+      expect(find.text(t('ped_full_flow')), findsOneWidget);
+      expect(find.textContaining('ml/kg/min ${t('ped_full_flow_at')} '), findsNothing);
+    });
 
     testWidgets('Finck tables render without overflow (EN, text ×1.0, 360 dp)',
         (tester) => renders(tester, AppLocale.en, 1.0));
