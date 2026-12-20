@@ -181,7 +181,7 @@ jobs:
           sw_path = sys.argv[1]
           root = 'build/web'
 
-          # Already in CORE_SHELL, there with ?v=9 — which is how the app
+          # Already in CORE_SHELL, there with ?v=10 — which is how the app
           # requests them. Without this exclusion they would sit in the cache
           # twice.
           skip_exact = {

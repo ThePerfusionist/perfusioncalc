@@ -456,7 +456,7 @@ def check_unreferenced_web_files() -> None:
         name = os.path.basename(f)
         if name in always:
             continue
-        # Query strings (?v=9) are stripped by searching for the name only.
+        # Query strings (?v=10) are stripped by searching for the name only.
         if name in haystack:
             continue
         kb = os.path.getsize(f) / 1024

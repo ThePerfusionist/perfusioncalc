@@ -9,7 +9,7 @@ description: >-
 
 publish_to: 'none'
 
-version: 0.4.43+65
+version: 0.4.44+66
 
 environment:
   # Dart 3.13 / Flutter 3.47 at least: material_ui and cupertino_ui need it.
@@ -59,9 +59,10 @@ flutter:
   # index.html) is automatically copied to build/web/ by `flutter build web`.
   # It must NOT be listed here — these are web assets, not Flutter runtime assets.
   assets:
-    # icon.png is NOT listed: it is not used at runtime (it is only the
-    # source for the launcher/PWA icons) and would otherwise add 451 KB to
-    # the web bundle for nothing.
+    # icon.png is NOT listed: it is not used at runtime (it is only a
+    # rendered copy of assets/branding/pcalc-icon.svg, the source of the
+    # launcher/PWA icons) and would otherwise add 210 KB to the web bundle
+    # for nothing.
     - assets/o2_chart.png
     # The Finck tables are native tables in the app since v0.4.40; the two
     # screenshots stay because web/cannulas.html (fallback page without

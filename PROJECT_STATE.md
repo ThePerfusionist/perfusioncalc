@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.43+65 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
+**State:** v0.4.44+66 · 12 tabs · **340 tests** (17 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -254,6 +254,7 @@ its protocol-specific pressure instead.
 |---|---|
 | **Nadler instead of the weight-only blood volume approximation** | open — a clinical product decision. It would move every displayed blood volume *and* both expected values, and make height a mandatory input. The formula is written out in the comment on `bloodVolumeMale`; until then the two cards are labelled as an approximation. |
 | **Play Store closed testing** (20 testers / 14 days) | open. Package `com.perfusioncalc`, `versionCode` must increase strictly. |
+| **Play Store listing icon** | open since v0.4.44: upload `assets/branding/play-store-icon-512.png` under *Store listing → App icon*. The launcher icon inside the app bundle does not update the listing. |
 | **Play Data safety form** | fill in using `docs/PLAY_DATA_SAFETY.md`. Category **Education**, not Medical. |
 | **RBC unit haematocrit 0.55** | deliberately left as is. Configurable in the pediatric tab since v0.4.4 and printed in the PDF. |
 | **Postal address in the privacy policy** | deliberately omitted by the controller. Art. 13(1)(a) GDPR formally requires it. |
@@ -699,6 +700,53 @@ step, `flutter build apk --release` and `flutter build appbundle --release`
 app on a device, the offline bundle on Windows.
 
 Deferred: `flutter_local_notifications` 23 (§ 6).
+
+### 7.5i New app icon on every platform (v0.4.44)
+
+No clinical value, formula or text changed.
+
+- **Design:** the heart with its great vessels stays; the many small gears
+  are replaced by the letters P and C as two meshing gears (coarse teeth,
+  P above-left, C towards the apex). Darker aubergine background without the
+  light centre — the shaded parts of the old heart reached only about 2.4 : 1
+  against it, the new heart at least 7.8 : 1. Chosen by the maintainer from
+  four rounds of variants.
+- **Sources:** vector, in `assets/branding/pcalc-icon*.svg` (full icon plus
+  the three Android adaptive layers). Every PNG and ICO was rendered from
+  them at its target size; `assets/branding/README.md` maps each platform
+  file to its source. `flutter_launcher_icons` is not configured, the
+  platform files are the delivered state.
+- **iOS, macOS and the Windows runner still carried Flutter's default
+  icon.** Now replaced; the iOS PNGs are opaque RGB (the App Store rejects
+  an alpha channel in the 1024 marketing icon).
+- **Android:** the old adaptive foreground was the whole square picture
+  including its purple background, on a `#1C1C1C` background layer — the
+  launcher mask cut the vessels off at the top. Now a real split: gradient
+  background layer, heart on transparent inside the 66 dp safe zone, plus a
+  `<monochrome>` layer for Android 13+ themed icons (`ic_launcher_monochrome`,
+  ignored by older versions). Legacy `ic_launcher` / `ic_launcher_round` for
+  API 24–25 as rounded square and circle.
+- **Web:** `purpose: any` icons as rounded squares on transparent, maskable
+  icons opaque with the heart inside the 80 % safe circle, apple-touch-icon
+  opaque, favicon PNG/ICO (16/32/48). Cache buster raised to `?v=10`
+  everywhere it appears, including `anatomy.html`, `cannulas.html` and
+  `privacy.html` (still at `?v=8`) and the web notification icon in
+  `web_notifications_web.dart` (otherwise it would request a URL the
+  precache no longer holds).
+- **Removed:** `assets/branding/pcalc-icon-v8*` — byte-identical copies of
+  the old favicons.
+- **Unchanged on purpose:** the notification small icon
+  (`drawable/ic_notification.xml`, a monochrome vector heart — the launcher
+  icon must not be used there, see its comment) and the iOS launch image.
+
+Verified with Flutter 3.50.2: `flutter analyze` without findings, 340 tests
+green, consistency check green, `flutter build web` with the deploy flags,
+`flutter build apk --release` (debug-signed) with the adaptive icon and its
+monochrome layer in the APK. Not verified: the icon on an iPhone (no Mac
+here), the Play Store listing icon (uploaded by hand, see § 6).
+
+Deferred: iOS 18 dark and tinted icon variants (optional appearances in
+`AppIcon.appiconset`).
 
 ### 7.6 Rules for future audits
 

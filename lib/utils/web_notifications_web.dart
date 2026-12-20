@@ -92,11 +92,11 @@ class WebNotifications {
     // stacking up identical notifications.
     // Without `icon` Chrome falls back to a generic browser symbol; the
     // 192px app icon is already in the service worker's app-shell precache
-    // (same ?v=9 query), so this costs no extra request.
+    // (same ?v=10 query), so this costs no extra request.
     final options = web.NotificationOptions(
       body: body,
       tag: 'cardioplegia_redose',
-      icon: 'icons/Icon-192.png?v=9',
+      icon: 'icons/Icon-192.png?v=10',
     );
 
     // Path 1: the plain constructor. Works on every desktop browser and
