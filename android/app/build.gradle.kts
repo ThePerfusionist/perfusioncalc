@@ -16,7 +16,11 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.perfusioncalc"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 is built against API 37; Flutter 3.50
+    // still defaults to 36. maxOf() keeps a later Flutter default if it
+    // rises past 37. Only the compile SDK moves: targetSdk (below) stays on
+    // Flutter's default, so runtime behaviour on devices does not change.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

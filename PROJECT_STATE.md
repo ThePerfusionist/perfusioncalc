@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.45+67 · 12 tabs · **352 tests** (18 files, incl. widget tests) · i18n complete
+**State:** v0.4.46+68 · 12 tabs · **352 tests** (18 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -262,7 +262,8 @@ its protocol-specific pressure instead.
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
 | Safari PDF export | the only fix from block E without confirmation — needs a Mac or iPhone. |
 | **Flutter pin 3.44.8 → 3.50.2** | done in v0.4.43 (§ 7.5h): `material_ui` / `cupertino_ui`, AGP 9.3.1, Gradle 9.5.1, built-in Kotlin. |
-| **`flutter_local_notifications` 23** | open. 23.0.0 raises `compileSdk` to 37 (Flutter 3.50 sets 36), needs AGP ≥ 9.1.1 and denies background activity launches on Android 14+. Its own release, with a device test of the re-dose reminder; Dependabot holds back its majors. |
+| **`flutter_local_notifications` 23** | done in v0.4.46 (§ 7.5k): 23.2.0, `compileSdk` 37, target stays 36. Dependabot keeps holding back its majors (24+). |
+| **Finck full-flow band boundaries (v0.4.45)** | to confirm by the maintainer: 10 kg → 7 – 10, 20 kg → 10 – 20, 25 kg → ≥ 25. See § 7.5j. |
 | St. Thomas' and Eppendorf protocols · perfusion log with timestamps · heparin/protamine + ACT calculator · native share sheet | ideas |
 
 **Version numbers** are raised on request in three places: `pubspec.yaml`,
@@ -734,7 +735,8 @@ No clinical value, formula or text changed.
   `web_notifications_web.dart` (otherwise it would request a URL the
   precache no longer holds).
 - **Removed:** `assets/branding/pcalc-icon-v8*` — byte-identical copies of
-  the old favicons.
+  the old favicons. (v0.4.44 went in from the ZIP, which deletes nothing;
+  the three files actually left with v0.4.46, § 7.5k.)
 - **Unchanged on purpose:** the notification small icon
   (`drawable/ic_notification.xml`, a monochrome vector heart — the launcher
   icon must not be used there, see its comment) and the iOS launch image.
@@ -788,6 +790,52 @@ green (12 new: shared CO, band boundaries, l/min arithmetic, generated
 rows, tab order, PDF order, rendering at ×2 in DE), consistency check green,
 `flutter build web` with the deploy flags, screenshots of both tabs at ×1
 and ×2 checked.
+
+### 7.5k `flutter_local_notifications` 23, compile SDK 37 (v0.4.46)
+
+Closes the § 6 point deferred since v0.4.42. No clinical value, formula or
+text changed, and no Dart code: `notification_service.dart` compiles
+unchanged against 23.2.0.
+
+- **Package:** `flutter_local_notifications` ^22.3.3 → ^23.2.0. Resolved with
+  `flutter pub upgrade flutter_local_notifications`, so the lock moves only
+  the plugin family: `_platform_interface` 12.2.0 → 13.0.0, `_linux` 8.0.2 →
+  9.0.0, `_web` 1.0.0 → 2.1.1, `_windows` 3.1.1 → 4.1.0. The prepared 23.0.4
+  patch from 10 Dec (built on v0.4.43) was not reused; it no longer applied.
+- **Android:** `compileSdk = maxOf(37, flutter.compileSdkVersion)`, because
+  23.0.0 compiles against API 37 and Flutter 3.50 still defaults to 36.
+  `targetSdk` stays on Flutter's 36, so runtime behaviour on devices is
+  governed by the same target as before. AGP 9.3.1 already meets 23.0.0's
+  ≥ 9.1.1. README prerequisites updated.
+- **Android 14+:** 23.0.0 now denies background activity launches
+  explicitly. The reminder sets no full-screen intent (see the note in
+  `notification_service.dart`); a tap opens the app through the
+  notification's content intent. That path is what the device test checks.
+- **Web — not affected:** 23.1/23.2 changed only the plugin's web service
+  worker handling. PerfusionCalc never calls the plugin on web: it uses the
+  browser Notification API (`web_notifications_web.dart`), and
+  `initialise()` returns before `_plugin.initialize()`. The web package's
+  `registerWith` only sets the platform instance; its worker is registered
+  inside `initialize()`. The hand-managed `sw.js` stays the only worker.
+- **Desktop — not affected:** 23.1.0 wants a `groupName` for Windows apps
+  without package identity. Desktop exits before initialisation (NEU-2).
+- **Removed for real:** `assets/branding/pcalc-icon-v8*` (§ 7.5i).
+- Version 0.4.46+68.
+
+Device test before the tag — what no test here can show: install over a
+running 0.4.45 with a reminder pending (it must still fire), reminder on a
+locked screen (sound, vibration, heads-up), reminder across a reboot, tap
+opens the app.
+
+Verified with Flutter 3.50.2 in a Claude Code cloud session: `flutter
+analyze` without findings, 352 tests green, consistency check green,
+`flutter build apk --release` and `appbundle --release` (debug-signed).
+`aapt2` against the published v0.4.45 APK: permissions and manifest
+components identical, minSdk 24 and targetSdk 36 unchanged, compileSdk
+36 → 37. `flutter build web` with the deploy flags yields the same file list
+as the deployed 0.4.45 (the plugin's `notifications_service_worker.js` was
+already in it, unused). `pubspec.lock` comes from the maintainer's own
+`flutter pub upgrade flutter_local_notifications`.
 
 ### 7.6 Rules for future audits
 

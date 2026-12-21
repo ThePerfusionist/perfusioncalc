@@ -51,4 +51,4 @@ the old icon, and the web notification icon misses the precache.
 
 History: `?v=8` and `?v=9` belonged to the previous rendered heart with many
 small gears. Copies of its v8 favicons used to sit in this folder; they were
-removed with v0.4.44.
+removed with v0.4.46.
