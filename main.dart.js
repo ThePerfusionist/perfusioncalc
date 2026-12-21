@@ -22417,7 +22417,7 @@ a4S:function a4S(){},
 a54:function a54(){},
 acO:function acO(){},
 acN:function acN(){},
-atx:function atx(){this.b=this.a=null},
+atx:function atx(){this.c=this.b=this.a=null},
 Ud:function Ud(){},
 al6:function al6(a){this.a=a},
 a8H:function a8H(a,b){this.a=a
@@ -32202,7 +32202,7 @@ aUA(a){var s=$.ap().a,r=s===A.t,q=B.bab(a,s),p=r?"Nur zu Ausbildungszwecken. Kei
 return new B.aC9(q,p,o,n,"Version",r?"Perfusionsbericht":"Perfusion report")},
 aVm(a,b){var s=null,r=t.n_
 return B.a9f(B.aM0(B.b([B.Ct(B.b([B.l1("PerfusionCalc",B.v9(s,A.tl,s,s,s,s,s,s,s,A.db,s,s,18,s,A.dI,s,!0,s,s,s,s),s),new B.k1(s,2,s),B.l1(b,A.b5O,s)],r),A.ff),B.Ct(B.b([B.l1(a.d+" "+a.a,A.b7v,s)],r),A.ws)],r),A.ws,A.IT),A.RF,A.Vs,s)},
-aVl(a,b){var s,r,q=null,p=B.l1(b.b,B.v9(q,A.tm,q,q,q,q,q,q,q,A.db,q,q,7.5,A.eJ,q,q,!0,q,q,q,q),q),o=B.l1("PerfusionCalc \xb7 "+b.e+" 0.4.45",A.Po,q),n=a.d.d
+aVl(a,b){var s,r,q=null,p=B.l1(b.b,B.v9(q,A.tm,q,q,q,q,q,q,q,A.db,q,q,7.5,A.eJ,q,q,!0,q,q,q,q),q),o=B.l1("PerfusionCalc \xb7 "+b.e+" 0.4.46",A.Po,q),n=a.d.d
 n===$&&B.a()
 s=a.a
 s.toString
@@ -116302,7 +116302,7 @@ return null},
 $S:0}
 B.aAS.prototype={
 $1(a){var s=null,r=$.aw().gN()?A.aZ:A.D,q=B.c0(12),p=$.ap(),o=B.a2(B.f("info_title",p.a),s,s,s,s,B.ao(s,s,A.a2,s,s,s,s,s,s,s,s,18,s,s,A.aJ,s,s,!0,s,s,s,s,s,s,s,s),s,s),n=this.a,m=t.p
-n=B.bL(B.b([n.xf(A.Xq,B.f("info_version",p.a),"v0.4.45"),A.dw,n.xf(A.Xu,B.f("info_license",p.a),"GNU General Public License v3.0"),A.dw,n.xf(A.Xx,B.f("info_created",p.a),B.f("info_created_value",p.a)),A.dw,n.xf(A.X6,B.f("info_github",p.a),"github.com/ThePerfusionist/perfusioncalc"),A.dw,n.xf(A.Xg,B.f("info_contact",p.a),"perfusioncalc@unbox.at")],m),A.al,A.R,A.cC)
+n=B.bL(B.b([n.xf(A.Xq,B.f("info_version",p.a),"v0.4.46"),A.dw,n.xf(A.Xu,B.f("info_license",p.a),"GNU General Public License v3.0"),A.dw,n.xf(A.Xx,B.f("info_created",p.a),B.f("info_created_value",p.a)),A.dw,n.xf(A.X6,B.f("info_github",p.a),"github.com/ThePerfusionist/perfusioncalc"),A.dw,n.xf(A.Xg,B.f("info_contact",p.a),"perfusioncalc@unbox.at")],m),A.al,A.R,A.cC)
 return B.aKb(B.b([B.HV(B.a2(B.f("close",p.a),s,s,s,s,B.ao(s,s,A.a2,s,s,s,s,s,s,s,s,s,s,s,s,s,s,!0,s,s,s,s,s,s,s,s),s,s),new B.aAR(a),s)],m),r,n,new B.cX(q,A.V),o)},
 $S:134}
 B.aAR.prototype={
@@ -116342,7 +116342,7 @@ j=t.wB
 j=B.P(new B.a8(A.Df,new B.aAJ(),j),j.i("av.E"))
 j=B.bw(j,A.a_,A.R,A.S)
 i=B.wV(d.gN()?A.c9:A.cp,1)
-return B.UX(!0,B.bL(B.b([new B.aF(A.W_,g,h),new B.aF(A.VY,e,h),s,q,p,r,o,new B.aF(A.wW,n,h),new B.aF(A.wV,l,h),k,new B.aF(A.wW,f,h),new B.aF(A.wV,j,h),i,new B.aF(A.VS,B.a2("v0.4.45",h,h,h,h,B.ao(h,h,d.gN()?A.d6:A.dk,h,h,h,h,h,h,h,h,11,h,h,h,h,h,!0,h,h,h,h,h,h,h,h),h,h),h)],m),A.al,A.R,A.S),!0)},
+return B.UX(!0,B.bL(B.b([new B.aF(A.W_,g,h),new B.aF(A.VY,e,h),s,q,p,r,o,new B.aF(A.wW,n,h),new B.aF(A.wV,l,h),k,new B.aF(A.wW,f,h),new B.aF(A.wV,j,h),i,new B.aF(A.VS,B.a2("v0.4.46",h,h,h,h,B.ao(h,h,d.gN()?A.d6:A.dk,h,h,h,h,h,h,h,h,11,h,h,h,h,h,!0,h,h,h,h,h,h,h,h),h,h),h)],m),A.al,A.R,A.S),!0)},
 $S:627}
 B.aAG.prototype={
 $1(a){var s=null
