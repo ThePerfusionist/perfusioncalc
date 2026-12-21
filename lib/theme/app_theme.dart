@@ -103,8 +103,9 @@ class ThemeNotifier extends ChangeNotifier {
 
 // ── ThemeData for MaterialApp (theme:/darkTheme:) ───────────────────────────
 // Same hex values as the getters in widgets/common.dart (kCardColor,
-// kBg, ...), so app chrome (Scaffold/AppBar via ThemeData) and the
-// manually set widget colors match exactly.
+// kText, ...), so app chrome (Scaffold/AppBar via ThemeData) and the
+// manually set widget colors match exactly. The scaffold background is
+// defined only here.
 const Color kGoldConst = Color(0xFFFFA500);
 
 ThemeData buildAppTheme({required bool dark}) {

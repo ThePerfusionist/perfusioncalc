@@ -48,9 +48,6 @@ class TransfusionSettings extends ChangeNotifier {
   /// Hematocrit of the transfused red cell concentrate, in percent.
   double get rbcUnitHematocritPercent => _rbcUnitHematocritPercent;
 
-  /// The same value as the fraction Davies' formula actually divides by.
-  double get rbcUnitHematocritFraction => _rbcUnitHematocritPercent / 100.0;
-
   /// True while the configured value is the shipped default - lets the UI
   /// point out that this is an assumption nobody has confirmed yet.
   bool get isDefault =>
@@ -78,10 +75,6 @@ class TransfusionSettings extends ChangeNotifier {
       // Persisting failed -> the choice still applies for this session.
     }
   }
-
-  /// Back to the shipped default, for the "reset" affordance in the UI.
-  Future<void> reset() =>
-      setRbcUnitHematocritPercent(kDefaultRbcUnitHematocritPercent);
 
   static double _clamp(double v) =>
       v < kMinPercent ? kMinPercent : (v > kMaxPercent ? kMaxPercent : v);

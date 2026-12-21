@@ -21,7 +21,8 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await tx.reset();
+    await tx.setRbcUnitHematocritPercent(
+        TransfusionSettings.kDefaultRbcUnitHematocritPercent);
   });
 
   group('Defaults', () {
@@ -29,10 +30,6 @@ void main() {
       expect(TransfusionSettings.kDefaultRbcUnitHematocritPercent, 55);
       expect(tx.rbcUnitHematocritPercent, 55);
       expect(tx.isDefault, isTrue);
-    });
-
-    test('The fraction is what the formula divides by', () {
-      expect(tx.rbcUnitHematocritFraction, closeTo(0.55, 1e-9));
     });
   });
 

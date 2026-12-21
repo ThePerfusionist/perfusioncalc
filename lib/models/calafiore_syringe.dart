@@ -39,13 +39,6 @@ class CalafioreSyringe {
   /// Nothing entered yet.
   static const CalafioreSyringe empty = CalafioreSyringe();
 
-  /// True when at least one field carries a value.
-  bool get hasAnyInput =>
-      kclVolume != null ||
-      kclStockConc != null ||
-      mgVolume != null ||
-      mgStockConc != null;
-
   /// Total volume of the prepared syringe. The MgSO4 component is optional:
   /// if it is left blank the syringe is pure KCl and every downstream
   /// calculation still works (the K+ concentration is then simply

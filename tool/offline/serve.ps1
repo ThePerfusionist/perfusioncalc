@@ -52,6 +52,7 @@ $mime = @{
     ".otf"="font/otf"; ".woff"="font/woff"; ".woff2"="font/woff2"
     ".txt"="text/plain; charset=utf-8"; ".pdf"="application/pdf"
     ".bin"="application/octet-stream"; ".symbols"="application/octet-stream"
+    ".wav"="audio/wav"
 }
 
 <#

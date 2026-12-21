@@ -17,10 +17,8 @@ class HypothermiaScreen extends StatefulWidget {
 }
 
 class _HypothermiaScreenState extends State<HypothermiaScreen> {
-  // Getter instead of its own instance: the model now belongs to MainScreen
-  // (like PatientData for the other tabs), so the combined report can
-  // access it. All existing `_model.xxx` calls below therefore stay
-  // unchanged.
+  // The model belongs to MainScreen (like PatientData for the other tabs),
+  // so the combined report can reach it; this is only a shorthand.
   BgaModel get _model => widget.bgaModel;
 
   void _rebuild() {

@@ -463,7 +463,8 @@ void main() {
     // Buckberg: 4:1 blood:crystalloid, dose = weight x dose_per_kg (1-2 ml/kg)
     // Source: Buckberg GD. J Thorac Cardiovasc Surg. 1987;93(1):127-139.
     //
-    // del Nido: 4:1 crystalloid:blood, single dose capped at 1000 ml
+    // del Nido (mixture from the prepared crystalloid volume): see the
+    // del Nido group further down.
     // Source: Matte GS, del Nido PJ. J Extra Corpor Technol. 2012;44(3):98-103.
 
     test('Buckberg 70 kg at 1.5 ml/kg: total 105 ml, 4:1 blood:crystalloid', () {
@@ -476,48 +477,17 @@ void main() {
       expect(pd.buckbergBloodVolume / pd.buckbergCrystalloidVolume, closeTo(4.0, 0.001));
     });
 
-    test('del Nido 40 kg at 17.5 ml/kg: 700 ml, not capped, 4:1 crystalloid:blood', () {
-      final pd = PatientData()
-        ..cardioplegiaWeight = 40
-        ..cardioplegiaDoseDelNido = 17.5;
-      expect(pd.delNidoDoseVolume, closeTo(700, 0.01));
-      expect(pd.delNidoDoseCapped, isFalse);
-      expect(pd.delNidoBloodVolume, closeTo(140, 0.01));
-      expect(pd.delNidoCrystalloidVolume, closeTo(560, 0.01));
-      expect(pd.delNidoCrystalloidVolume / pd.delNidoBloodVolume, closeTo(4.0, 0.001));
+    test('Missing weight yields 0', () {
+      final pd = PatientData()..cardioplegiaDoseBuckberg = 1.5;
+      expect(pd.buckbergDoseVolume, 0);
     });
 
-    test('del Nido 70 kg at 17.5 ml/kg: raw 1225 ml is capped to the 1000 ml single-dose ceiling', () {
-      final pd = PatientData()
-        ..cardioplegiaWeight = 70
-        ..cardioplegiaDoseDelNido = 17.5;
-      expect(pd.delNidoDoseVolume, closeTo(1000, 0.01));
-      expect(pd.delNidoDoseCapped, isTrue);
-      expect(pd.delNidoBloodVolume, closeTo(200, 0.01));
-      expect(pd.delNidoCrystalloidVolume, closeTo(800, 0.01));
-    });
-
-    test('del Nido exactly at the 1000 ml boundary is NOT flagged as capped', () {
-      final pd = PatientData()
-        ..cardioplegiaWeight = 50
-        ..cardioplegiaDoseDelNido = 20;
-      expect(pd.delNidoDoseVolume, closeTo(1000, 0.01));
-      expect(pd.delNidoDoseCapped, isFalse);
-    });
-
-    test('Missing weight yields 0 for both protocols', () {
-      final pdB = PatientData()..cardioplegiaDoseBuckberg = 1.5;
-      final pdD = PatientData()..cardioplegiaDoseDelNido = 17.5;
-      expect(pdB.buckbergDoseVolume, 0);
-      expect(pdD.delNidoDoseVolume, 0);
-    });
-
-    test('The two protocols are independent - setting one does not affect the other', () {
+    test('The protocols are independent - Buckberg input leaves del Nido empty', () {
       final pd = PatientData()
         ..cardioplegiaWeight = 70
         ..cardioplegiaDoseBuckberg = 1.5;
       expect(pd.buckbergDoseVolume, greaterThan(0));
-      expect(pd.delNidoDoseVolume, 0); // del Nido dose was never set
+      expect(pd.delNidoTotalFromCrystalloid(80), 0); // no crystalloid entered
     });
 
     // Calafiore: pressure-controlled, intermittent warm blood cardioplegia.

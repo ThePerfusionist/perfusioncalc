@@ -8,23 +8,28 @@
 // Scope (this description was two releases out of date and claimed the
 // opposite of what the code does):
 //
-//   Android/iOS  scheduled OS notification via flutter_local_notifications
-//                (utils/notification_service.dart), fires with the app in
-//                the background and wakes the screen.
-//   Web          the app's own one-second ticker raises a browser
-//                notification while the tab is alive; there is no push
-//                server, so closing the browser ends the reminder.
+//   Android      scheduled OS notification via flutter_local_notifications
+//                (utils/notification_service.dart): the app's own tone on
+//                the alarm stream, repeated for at most 5 min, then a
+//                silent follow-up. Fires with the app in the background.
+//   iOS          the same schedule, but iOS plays its notification sound
+//                once - no repeating tone.
+//   Web          the tone is placed on the Web Audio clock in advance
+//                (utils/alarm_sound_web.dart); a browser notification is
+//                raised when the moment arrives. There is no push server,
+//                so closing the browser ends the reminder.
 //   Windows/Linux not supported - notification_service bails out early.
 //
 // On top of that, and on every platform, an in-app banner
-// (widgets/in_app_alert.dart) is shown. It exists because a system
-// notification can be swallowed silently by "do not disturb" or full-screen
-// mode without any error surfacing.
+// (widgets/in_app_alert.dart) is shown and stays until acknowledged. It
+// exists because a system notification can be swallowed silently by "do
+// not disturb" or full-screen mode without any error surfacing. The episode
+// logic lives in utils/cardioplegia_alarm.dart.
 //
-// Volume is intentionally NOT offered as a setting: the alert follows the
-// device's notification volume, and neither the OS notification channel nor
-// HapticFeedback exposes a programmatic volume - a slider would move a
-// number with no audible effect.
+// Volume is intentionally NOT offered as a setting: on Android the tone
+// follows the device's ALARM volume (the channel's audio usage), on web
+// the system volume, and neither exposes a programmatic volume to the app -
+// a slider would move a number with no audible effect.
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';

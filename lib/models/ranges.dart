@@ -132,8 +132,6 @@ class Ranges {
   // ── Cardioplegia ─────────────────────────────────────────────────────────
   static const cardioplegiaDoseBuckberg = Range(1, 2, 'ml/kg',
       noteKey: 'range_note_cardioplegia_dose_buckberg');
-  static const cardioplegiaDoseDelNido = Range(15, 20, 'ml/kg',
-      noteKey: 'range_note_cardioplegia_dose_del_nido');
   static const cardioplegiaDelNidoCrystalloid = Range(100, 1600, 'ml',
       noteKey: 'range_note_cardioplegia_del_nido_crystalloid');
   static const cardioplegiaDelNidoPumpFlow = Range(50, 600, 'ml/min',

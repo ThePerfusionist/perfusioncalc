@@ -138,7 +138,6 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       await cfg.load();
       expect(cfg.calafioreSyringe, CalafioreSyringe.empty);
-      expect(cfg.calafioreSyringe.hasAnyInput, isFalse);
       expect(cfg.calafioreKclInPercent, isFalse);
       expect(cfg.calafioreMgInPercent, isFalse);
     });

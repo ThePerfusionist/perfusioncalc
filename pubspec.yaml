@@ -9,7 +9,7 @@ description: >-
 
 publish_to: 'none'
 
-version: 0.4.46+68
+version: 0.4.47+69
 
 environment:
   # Dart 3.13 / Flutter 3.47 at least: material_ui and cupertino_ui need it.
@@ -79,6 +79,11 @@ flutter:
     - assets/fonts/Roboto-Regular.ttf
     - assets/fonts/Roboto-Bold.ttf
     - assets/fonts/Roboto-Italic.ttf
+    # Re-dose alarm tone for the web build (Web Audio, alarm_sound_web.dart).
+    # Android plays its own copy from res/raw through the notification
+    # channel; both are written by tool/sounds/make_alarm_tone.py and must
+    # stay byte-identical (consistency_check.py).
+    - assets/sounds/cardioplegia_alarm.wav
 
   # The same files, additionally declared as the app's font family.
   #

@@ -4,13 +4,13 @@
 
 **A comprehensive, evidence-based medical calculator for perfusionists**
 
-[![Version](https://img.shields.io/badge/version-0.4.46-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.47-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.38-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-352%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-378%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -53,7 +53,7 @@ protection, then downstream/derived quantities, and finally the pure reference t
 | 🫀 **BSA / CO / Hb / Hct** | Body surface area (DuBois), cardiac output, blood volume ♂/♀, expected Hb & Hct after priming |
 | 💨 **O₂ Delivery** | CaO₂, CvO₂, Ca-vDO₂, DO₂, DO₂i, VO₂, VO₂i, O₂-ER, min. cardiac output, min. Hb · CO/CI toggle · **DO₂i goal-directed-perfusion warning below 272 ml/min/m²** |
 | ❄️ **Hypothermia** | Level table (Light/Moderate/Deep/Profound) · **BGA temperature correction (Severinghaus)** |
-| 💉 **Cardioplegia** | **Calafiore** – pressure-controlled warm blood cardioplegia: live Perfusor rate that tracks the current pump flow, per-dose K⁺ schedule (dose 1–6), configurable K⁺/Mg²⁺ syringe with mmol/ml ⇄ % entry · **Bretschneider (HTK/Custodiol)** – delivered volume from flow × time · **del Nido** – configurable crystalloid:blood ratio (persisted), mixture, delivery time and dose per kg with the 20 ml/kg recommendation · **re-dose interval stopwatch with configurable alert** for all protocols |
+| 💉 **Cardioplegia** | **Calafiore** – pressure-controlled warm blood cardioplegia: live Perfusor rate that tracks the current pump flow, per-dose K⁺ schedule (dose 1–6), configurable K⁺/Mg²⁺ syringe with mmol/ml ⇄ % entry · **Bretschneider (HTK/Custodiol)** – delivered volume from flow × time · **del Nido** – configurable crystalloid:blood ratio (persisted), mixture, delivery time and dose per kg with the 20 ml/kg recommendation · **re-dose interval stopwatch with configurable alarm** for all protocols |
 | ⚗️ **Electrolytes / Buffer** | Sodium, potassium, calcium needs · NaBic 8.4% · TRIS 36.34% |
 | 💧 **Ultrafiltration** | Volume to remove to reach a target haematocrit **or** haemoglobin, resulting circulating volume (mass-conservation principle) |
 | 🔁 **Resistances** | SVR and PVR in dyn·s·cm⁻⁵ from one shared cardiac output |
@@ -120,27 +120,41 @@ switchers) carry explicit `Semantics` labels, and selectable items report their
 selected state — so TalkBack/VoiceOver announce e.g. *"Increase: body weight"* or
 *"Light, selected"* instead of an unlabelled button.
 
-### ⏱️ Re-Dose Interval Alert
+### ⏱️ Re-Dose Interval Alarm
 
 The cardioplegia tab includes a manual stopwatch for the time since the last
-delivery, with protocol-specific thresholds. An optional alert can be enabled
+delivery, with protocol-specific thresholds. An optional alarm can be enabled
 with a **freely selectable trigger time** and individual **sound** and
-**vibration** switches, plus an option to repeat every interval. All alert
+**vibration** switches, plus an option to repeat every interval. All alarm
 settings are persisted and restored on the next app start.
 
-The reminder is registered as a **scheduled OS notification**, so it also
-fires when the app is in the background or the screen is off, and can wake
-the device (high-importance channel, exact alarm).
+When the interval has elapsed, the alarm **rings with the app's own tone,
+repeating until it is stopped** — like an alarm clock — for at most
+**5 minutes**. After that the tone stops, but the on-screen notice stays
+("not acknowledged yet") until someone taps **Delivery now** (records the new
+delivery and restarts the interval) or **Stop alarm**. The tone is generated
+by `tool/sounds/make_alarm_tone.py` and deliberately sounds nothing like an
+IEC 60601-1-8 device alarm, so it cannot be mistaken for the heart-lung
+machine or a monitor.
 
-In addition to the system notification, an **in-app banner** is shown while
-the app is open. System notifications can be suppressed by OS settings, "do
-not disturb" or full screen mode without any error reaching the app, so the
-banner is what guarantees the alert is actually seen.
+**Android:** the alarm is registered as a **scheduled OS notification**, so
+it also rings when the app is in the background or the screen is off. It plays
+on the **alarm volume**, not the ringer or media volume, and a silent
+follow-up notification remains on the lock screen after the tone has stopped.
 
-**Web:** the browser Notification API is used instead. Because a browser
-cannot schedule a notification ahead of time without a push server, the
-reminder is raised by the running app — the **tab has to stay open**. Requires
-a secure context (https or localhost).
+The **in-app banner** stays on top of every tab until acknowledged. System
+notifications can be suppressed by OS settings, "do not disturb" or full
+screen mode without any error reaching the app, so the banner is what
+guarantees the alarm is actually seen.
+
+**Web:** the tone is scheduled on the Web Audio clock in advance, so it is on
+time even in a background tab; browsers only allow it after a tap in the app
+(tapping *Delivery now* is enough). A browser notification is raised as well.
+Because a browser cannot schedule a notification without a push server, the
+**tab has to stay open**. Requires a secure context (https or localhost).
+
+**iOS:** the notification sound plays once; the repeating tone is Android and
+web only.
 
 On Android 13+ the app asks for notification permission (and, separately,
 for permission to schedule exact alarms); if either is missing, the

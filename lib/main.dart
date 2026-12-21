@@ -19,7 +19,9 @@ import 'models/bga_model.dart';
 import 'models/cardioplegia_alarm_settings.dart';
 import 'models/cardioplegia_settings.dart';
 import 'models/transfusion_settings.dart';
+import 'utils/cardioplegia_alarm.dart';
 import 'utils/notification_service.dart';
+import 'widgets/in_app_alert.dart';
 import 'i18n/app_strings.dart';
 import 'i18n/material_labels.dart';
 import 'theme/app_theme.dart';
@@ -27,7 +29,7 @@ import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
     kTextTertiary, kTextMuted, kTextFaint, kTextGhost, kDivider, kSurfaceWash, kLetterbox;
 
-const kAppVersion = '0.4.46';
+const kAppVersion = '0.4.47';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -65,6 +67,11 @@ class PerfusionCalcApp extends StatelessWidget {
           AppMaterialLocalizations.delegate,
           AppCupertinoLocalizations.delegate,
         ],
+        // The re-dose alarm banner sits ABOVE the Navigator (v0.4.47): it
+        // has to stay visible on every tab and over dialogs until it is
+        // acknowledged. See widgets/in_app_alert.dart.
+        builder: (context, child) =>
+            CardioplegiaAlarmHost(child: child ?? const SizedBox.shrink()),
         home: const MainScreen(),
       ),
     );
@@ -151,6 +158,10 @@ class _MainScreenState extends State<MainScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // The alarm outlives every tab, so it is bound to the case data here,
+    // where PatientData lives - not in the cardioplegia screen, whose State
+    // is disposed whenever another tab is shown.
+    CardioplegiaAlarm.instance.attach(_patientData);
     // Derived, not a literal 12 next to a 12-entry list - the classic way
     // for a new tab to be added and the controller to be forgotten.
     _tabController = TabController(length: MainScreen.kTabs.length, vsync: this);
@@ -185,6 +196,7 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void dispose() {
+    CardioplegiaAlarm.instance.detach();
     WidgetsBinding.instance.removeObserver(this);
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();

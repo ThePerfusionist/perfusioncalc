@@ -89,7 +89,6 @@ class PatientData {
   // Cardioplegia
   double? cardioplegiaWeight;
   double? cardioplegiaDoseBuckberg;  // ml/kg, induction/maintenance dose
-  double? cardioplegiaDoseDelNido;   // ml/kg, single dose
   // (Calafiore fields are declared further below, next to their getters)
 
   // ── BSA/CO calculations ──────────────────────────────────────────────────
@@ -393,10 +392,11 @@ class PatientData {
   }
 
   // ── Cardioplegia ─────────────────────────────────────────────────────────
-  // Two established protocols, each with a fixed blood:crystalloid ratio.
+  // Buckberg works from a per-kg dose with a fixed blood:crystalloid ratio.
   // The per-kg dose is user-adjustable (institutional protocols vary within
   // the published range); the ratio itself is a fixed protocol constant,
-  // not user-editable.
+  // not user-editable. del Nido works from the prepared crystalloid volume
+  // and a configurable ratio instead - see the section after this one.
   //
   // Buckberg blood cardioplegia: 4 parts blood to 1 part crystalloid,
   // induction and each maintenance (repeat) dose given at the same per-kg
@@ -411,28 +411,6 @@ class PatientData {
   }
   double get buckbergBloodVolume => _safe(buckbergDoseVolume * 4 / 5);
   double get buckbergCrystalloidVolume => _safe(buckbergDoseVolume * 1 / 5);
-
-  // del Nido cardioplegia: 4 parts crystalloid to 1 part whole blood (i.e.
-  // the inverse ratio of Buckberg), delivered as a single dose capped at
-  // 1000 ml, effective for up to ~90 min without redosing.
-  // Source: Matte GS, del Nido PJ. History and use of del Nido cardioplegia
-  // solution at Boston Children's Hospital. J Extra Corpor Technol.
-  // 2012;44(3):98-103.
-  double get _delNidoDoseVolumeRaw {
-    if (cardioplegiaWeight == null || cardioplegiaDoseDelNido == null) return 0;
-    if (cardioplegiaWeight! <= 0 || cardioplegiaDoseDelNido! <= 0) return 0;
-    return cardioplegiaWeight! * cardioplegiaDoseDelNido!;
-  }
-  double get delNidoDoseVolume {
-    final raw = _delNidoDoseVolumeRaw;
-    if (raw <= 0) return 0;
-    return _safe(raw > 1000 ? 1000 : raw);
-  }
-  /// True once the weight-based dose exceeds the standard 1000 ml single-dose
-  /// ceiling and has therefore been capped.
-  bool get delNidoDoseCapped => _delNidoDoseVolumeRaw > 1000;
-  double get delNidoBloodVolume => _safe(delNidoDoseVolume * 1 / 5);
-  double get delNidoCrystalloidVolume => _safe(delNidoDoseVolume * 4 / 5);
 
   // ── del Nido: mixing, delivery time and dose per kg ─────────────────────
   // Institutional delivery setup: the crystalloid pump runs at 100% of the

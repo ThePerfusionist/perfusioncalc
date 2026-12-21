@@ -11,7 +11,7 @@ import '../utils/pdf_export.dart';
 
 // ── Theme-dependent color tokens ────────────────────────────────────────────
 // Getters instead of const: read ThemeNotifier.instance.isDark live, so all
-// existing call sites (color: kCardColor, color: kBg, ...) become theme-aware
+// existing call sites (color: kCardColor, color: kText, ...) become theme-aware
 // without any syntax change - a rebuild is already triggered via the
 // AnimatedBuilder in main.dart, which listens to ThemeNotifier.
 //
@@ -20,7 +20,6 @@ import '../utils/pdf_export.dart';
 const kGold = Color(0xFFFFA500);
 
 Color get kCardColor => ThemeNotifier.instance.isDark ? const Color(0xFF1C1C1C) : const Color(0xFFFFFFFF);
-Color get kBg        => ThemeNotifier.instance.isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF1F1F1);
 Color get kBtnGrey   => ThemeNotifier.instance.isDark ? const Color(0xFF4A4A4A) : const Color(0xFFE2E2E2); // +/- button background
 Color get kLetterbox => ThemeNotifier.instance.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFE4E4E4); // side panels on wide screens
 
@@ -492,67 +491,6 @@ class SectionHeader extends StatelessWidget {
     child: Text(title,
         style:  TextStyle(color: kTextMuted, fontSize: 13, fontWeight: FontWeight.w600)),
   );
-}
-
-class DataTable2 extends StatelessWidget {
-  final List<String> headers;
-  final List<List<String>> rows;
-  final String? title;
-  final bool titleIsGold;
-
-  const DataTable2({super.key, required this.headers, required this.rows, this.title, this.titleIsGold = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(8)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (title != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-            child: Text(title!,
-                style: TextStyle(color: titleIsGold ? kGold : kText,
-                    fontSize: 15, fontWeight: FontWeight.bold)),
-          ),
-        Table(
-          border: TableBorder(horizontalInside: BorderSide(color: kDivider)),
-          columnWidths: {for (int i = 0; i < headers.length; i++) i: const FlexColumnWidth()},
-          children: [
-            TableRow(
-              decoration: BoxDecoration(color: kSurfaceWash),
-              children: headers.map((h) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Text(h, style:  TextStyle(color: kText, fontWeight: FontWeight.bold, fontSize: 13)),
-              )).toList(),
-            ),
-            ...rows.map((row) => TableRow(children: row.map((cell) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(cell, style:  TextStyle(color: kText, fontSize: 13)),
-            )).toList())),
-          ],
-        ),
-      ]),
-    );
-  }
-}
-
-class GoldListCard extends StatelessWidget {
-  final List<String> items;
-  const GoldListCard({super.key, required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: items.map((item) => Container(
-        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(8)),
-        child: Text(item, style: const TextStyle(color: kGold, fontSize: 15)),
-      )).toList(),
-    );
-  }
 }
 
 // ── Browser-safe image loading ───────────────────────────────────────────────

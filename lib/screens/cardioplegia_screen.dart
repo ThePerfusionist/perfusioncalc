@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import '../widgets/common.dart';
-import '../widgets/in_app_alert.dart';
 import '../models/patient_data.dart';
 import '../models/cardioplegia_alarm_settings.dart';
 import '../models/cardioplegia_settings.dart';
 import '../models/calafiore_syringe.dart';
+import '../utils/cardioplegia_alarm.dart';
 import '../utils/duration_format.dart';
 import '../utils/notification_service.dart';
 import '../models/ranges.dart';
@@ -80,13 +79,11 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
   /// started/stopped on demand so no timer runs while no delivery has been
   /// recorded - and it is always cancelled in dispose(), otherwise it would
   /// keep firing setState on a disposed State.
+  ///
+  /// It no longer raises the alarm (v0.4.47): this State is disposed
+  /// whenever another tab is shown, and the alarm went with it.
+  /// CardioplegiaAlarm does that now, ticked by the app-wide banner host.
   Timer? _ticker;
-
-  /// How many times the alert has already fired for the current delivery.
-  /// Compared against CardioplegiaAlarmSettings.expectedFireCount() each
-  /// tick, so a missed tick (app briefly backgrounded) still catches up
-  /// instead of silently skipping the alert.
-  int _alarmsFired = 0;
 
   /// Whether the OS currently permits notifications. Checked on init and
   /// after a permission request, so the UI can point the user at the
@@ -112,6 +109,8 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
     // Rebuild when alarm settings change (they live in a global notifier).
     CardioplegiaAlarmSettings.instance.addListener(_onSettingsChanged);
     CardioplegiaSettings.instance.addListener(_onSettingsChanged);
+    // ... and when a delivery is recorded from the alarm banner.
+    CardioplegiaAlarm.instance.addListener(_onAlarmChanged);
   }
 
   Future<void> _refreshPermission() async {
@@ -126,40 +125,31 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
     }
   }
 
-  /// (Re-)schedules the OS-level reminder for the current delivery.
-  /// Called whenever the delivery timestamp or any alarm setting changes,
-  /// so what the OS holds always matches what the UI shows.
-  Future<void> _rescheduleReminder() async {
-    final st = CardioplegiaAlarmSettings.instance;
-    final last = patientData.cardioplegiaLastDoseAt;
-    if (!st.enabled || last == null) {
-      await CardioplegiaNotifications.instance.cancelAll();
-      return;
-    }
-    await CardioplegiaNotifications.instance.scheduleReminders(
-      from: last,
-      intervalMinutes: st.triggerMinutes,
-      repeat: st.repeat,
-      sound: st.sound,
-      vibration: st.vibration,
-      title: t('cardio_alarm_notif_title'),
-      body: t('cardio_alarm_notif_body'),
-    );
+  /// Rescheduling on a settings change is CardioplegiaAlarm's job (it
+  /// listens to the same notifier); the screen only redraws.
+  void _onSettingsChanged() {
     if (mounted) setState(() {});
   }
 
-  void _onSettingsChanged() {
-    // Settings changed -> the scheduled reminder has to follow.
-    _rescheduleReminder();
+  void _onAlarmChanged() {
+    _syncTicker();
+    if (mounted) setState(() {});
+  }
+
+  /// After a permission change: what the OS holds has to follow.
+  Future<void> _reschedule() async {
+    await CardioplegiaAlarm.instance.reschedule();
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
-    InAppAlert.dismiss();
+    // The banner is NOT dismissed here any more (v0.4.47): it belongs to
+    // the whole app and has to survive a tab switch.
     CardioplegiaAlarmSettings.instance.removeListener(_onSettingsChanged);
     CardioplegiaSettings.instance.removeListener(_onSettingsChanged);
+    CardioplegiaAlarm.instance.removeListener(_onAlarmChanged);
     super.dispose();
   }
 
@@ -168,7 +158,6 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
     if (needsTicker && _ticker == null) {
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
-        _checkAlarm();
         setState(() {});
       });
     } else if (!needsTicker && _ticker != null) {
@@ -536,80 +525,11 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
     ]);
   }
 
-  /// Fires the in-app alert when the configured trigger point is reached.
-  /// Uses the pure expectedFireCount() schedule rather than an equality
-  /// check on the elapsed time, so the alert cannot be missed just because
-  /// a tick was skipped (e.g. the app was briefly backgrounded).
-  void _checkAlarm() {
-    final last = patientData.cardioplegiaLastDoseAt;
-    if (last == null) return;
-    final st = CardioplegiaAlarmSettings.instance;
-    final expected = CardioplegiaAlarmSettings.expectedFireCount(
-      elapsed: DateTime.now().difference(last),
-      enabled: st.enabled,
-      triggerMinutes: st.triggerMinutes,
-      repeat: st.repeat,
-    );
-    if (expected > _alarmsFired) {
-      _alarmsFired = expected;
-      _playAlert();
-    }
-  }
-
-  /// Supplementary in-app feedback when the trigger point passes while the
-  /// app happens to be open. The actual alert is the scheduled OS
-  /// notification (see CardioplegiaNotifications) - this only adds a haptic
-  /// nudge. SystemSound.play() is deliberately NOT used: it is a no-op on
-  /// Android and was the reason the old in-app alert stayed silent.
-  void _playAlert() {
-    final st = CardioplegiaAlarmSettings.instance;
-    if (st.vibration) HapticFeedback.heavyImpact();
-
-    // In-app banner in addition to the system notification. The system one
-    // can be suppressed entirely by OS settings, "do not disturb" or full
-    // screen mode - without any error reaching the app - so the banner is
-    // what actually guarantees the alert is seen while the app is in front.
-    _showBanner();
-
-    // On web there is no scheduled OS notification, so the ticker itself has
-    // to raise it at the trigger point (see web_notifications_web.dart).
-    if (kIsWeb) {
-      CardioplegiaNotifications.instance.showNow(
-        sound: st.sound,
-        vibration: st.vibration,
-        title: t('cardio_alarm_notif_title'),
-        body: t('cardio_alarm_notif_body'),
-      );
-    }
-  }
-
-  void _showBanner() {
-    if (!mounted) return;
-    final last = patientData.cardioplegiaLastDoseAt;
-    final elapsed = last == null ? null : DateTime.now().difference(last);
-    InAppAlert.show(
-      context,
-      titleKey: 'cardio_alarm_notif_title',
-      messageKey: 'cardio_alarm_notif_body',
-      elapsedText: elapsed == null ? null : formatElapsed(elapsed),
-    );
-  }
-
-  /// Posts an immediate notification so the user can verify that sound and
-  /// vibration actually come through on their device.
+  /// The test button rings the real alarm - own tone, banner, and on
+  /// Android the insistent notification - until "Stop alarm" or the ring
+  /// limit, so the user hears exactly what a case will sound like.
   Future<void> _testAlert() async {
-    final st = CardioplegiaAlarmSettings.instance;
-    // Fire and forget on purpose: awaiting the haptic would delay the
-    // banner behind the vibration, and a failed buzz must not hold up the
-    // alert. unawaited() states that rather than leaving a bare Future.
-    if (st.vibration) unawaited(HapticFeedback.heavyImpact());
-    _showBanner();
-    await CardioplegiaNotifications.instance.showNow(
-      sound: st.sound,
-      vibration: st.vibration,
-      title: t('cardio_alarm_notif_title'),
-      body: t('cardio_alarm_notif_body'),
-    );
+    await CardioplegiaAlarm.instance.startTest();
     // Rebuild so a failure message appears right after pressing the button
     // instead of only on the next repaint.
     if (mounted) setState(() {});
@@ -675,12 +595,10 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
               label: t('cardio_timer_dose_now'),
               filled: true,
               onTap: () {
-                setState(() {
-                  patientData.cardioplegiaLastDoseAt = DateTime.now();
-                  _alarmsFired = 0; // new delivery -> alert schedule restarts
-                });
+                // Records the timestamp in PatientData, restarts the alarm
+                // schedule and closes a banner that may be up.
+                unawaited(CardioplegiaAlarm.instance.recordDelivery(patientData));
                 _syncTicker();
-                _rescheduleReminder();
                 widget.onChanged();
               },
             )),
@@ -691,12 +609,8 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
                 label: t('cardio_timer_reset'),
                 filled: false,
                 onTap: () {
-                  setState(() {
-                    patientData.cardioplegiaLastDoseAt = null;
-                    _alarmsFired = 0;
-                  });
+                  unawaited(CardioplegiaAlarm.instance.resetDelivery(patientData));
                   _syncTicker();
-                  _rescheduleReminder();
                   widget.onChanged();
                 },
               )),
@@ -740,6 +654,9 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: st.enabled ? kGold : kTextFaint, fontSize: 12))),
             Switch(value: st.enabled, onChanged: (v) {
+              // Switching on is a user gesture: the browser lets the alarm
+              // tone play later only if audio was unlocked by one.
+              if (v) unawaited(CardioplegiaAlarm.instance.primeSound());
               st.setEnabled(v);
               if (v) setState(() => _alarmExpanded = true);
             }),
@@ -785,7 +702,7 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
               onTap: () async {
                 await CardioplegiaNotifications.instance.ensureReady();
                 await _refreshPermission();
-                await _rescheduleReminder();
+                await _reschedule();
               },
             ),
           ),
@@ -804,7 +721,7 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
             onTap: () async {
               await CardioplegiaNotifications.instance.requestPermission();
               await _refreshPermission();
-              await _rescheduleReminder();
+              await _reschedule();
             },
           ),
         ),
@@ -840,7 +757,9 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
           _plainChip(Icons.play_arrow_rounded, t('cardio_alarm_test'), _testAlert),
         ]),
         const SizedBox(height: 6),
-        Text(kIsWeb ? t('cardio_alarm_scope_web') : t('cardio_alarm_scope_hint'),
+        Text(
+            (kIsWeb ? t('cardio_alarm_scope_web') : t('cardio_alarm_scope_hint'))
+                .replaceAll('{min}', '${CardioplegiaAlarm.kRingLimit.inMinutes}'),
             style: TextStyle(color: kTextFaint, fontSize: 10)),
       ],
     ]);
