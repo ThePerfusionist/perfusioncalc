@@ -25,11 +25,12 @@ import 'widgets/in_app_alert.dart';
 import 'i18n/app_strings.dart';
 import 'i18n/material_labels.dart';
 import 'theme/app_theme.dart';
+import 'utils/external_link.dart';
 import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
-    kTextTertiary, kTextMuted, kTextFaint, kTextGhost, kDivider, kSurfaceWash, kLetterbox;
+    kTextTertiary, kTextMuted, kTextFaint, kTextGhost, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection;
 
-const kAppVersion = '0.4.47';
+const kAppVersion = '0.4.48';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -271,17 +272,27 @@ class _MainScreenState extends State<MainScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(t('info_title'),
             style: TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: 18)),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Copyable like the source dialog (v0.4.48): one SelectionArea, plain
+        // Text inside, the JoinedSelection inside the scroll view. Copied as
+        // "Version: v0.4.48", one entry per line.
+        content: SelectionArea(child: SingleChildScrollView(child: JoinedSelection(
+          separator: '\n',
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           _iRow(Icons.tag,                 t('info_version'), 'v$kAppVersion'),
           const SizedBox(height: 10),
           _iRow(Icons.gavel_outlined,      t('info_license'), 'GNU General Public License v3.0'),
           const SizedBox(height: 10),
           _iRow(Icons.smart_toy_outlined,  t('info_created'), t('info_created_value')),
           const SizedBox(height: 10),
-          _iRow(Icons.code,                t('info_github'),  'github.com/ThePerfusionist/perfusioncalc'),
+          _iRow(Icons.code,                t('info_github'),  'github.com/ThePerfusionist/perfusioncalc',
+              onTap: () => _openFromInfo(ctx, Uri.https('github.com', '/ThePerfusionist/perfusioncalc'),
+                  'https://github.com/ThePerfusionist/perfusioncalc')),
           const SizedBox(height: 10),
-          _iRow(Icons.mail_outline,        t('info_contact'), 'perfusioncalc@unbox.at'),
-        ]),
+          _iRow(Icons.mail_outline,        t('info_contact'), 'perfusioncalc@unbox.at',
+              onTap: () => _openFromInfo(ctx, Uri(scheme: 'mailto', path: 'perfusioncalc@unbox.at'),
+                  'perfusioncalc@unbox.at')),
+          ]),
+        ))),
         actions: [TextButton(
           onPressed: () => Navigator.pop(ctx),
           child: Text(t('close'), style: TextStyle(color: kGold)),
@@ -290,17 +301,45 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-  Widget _iRow(IconData icon, String label, String value) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(icon, color: kGold, size: 18),
-      const SizedBox(width: 10),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: TextStyle(color: kTextMuted, fontSize: 11, fontWeight: FontWeight.w600)),
-        Text(value, style: TextStyle(color: kText, fontSize: 14)),
-      ])),
-    ],
-  );
+  /// Opens a link from the info dialog. If nothing on the device can open it
+  /// (no mail program, say), the address goes to the clipboard instead, so
+  /// the tap is never without effect. The dialog closes first in that case:
+  /// a SnackBar would otherwise sit behind its barrier.
+  Future<void> _openFromInfo(BuildContext dialogContext, Uri uri, String address) async {
+    if (await openExternalLink(uri)) return;
+    await Clipboard.setData(ClipboardData(text: address));
+    if (dialogContext.mounted) Navigator.pop(dialogContext);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${t('link_open_failed')}: $address'), duration: const Duration(seconds: 6)),
+    );
+  }
+
+  /// One entry of the info dialog. With [onTap] the whole row is a link; a
+  /// long press or mouse drag on it still selects the text.
+  Widget _iRow(IconData icon, String label, String value, {VoidCallback? onTap}) {
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: kGold, size: 18),
+        const SizedBox(width: 10),
+        Expanded(child: JoinedSelection(
+          separator: ': ',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: TextStyle(color: kTextMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+            Text(value, style: onTap == null
+                ? TextStyle(color: kText, fontSize: 14)
+                : TextStyle(color: kLink, fontSize: 14,
+                    decoration: TextDecoration.underline, decorationColor: kLink)),
+          ]),
+        )),
+      ],
+    );
+    if (onTap == null) return row;
+    return MergeSemantics(
+      child: Semantics(link: true, child: InkWell(onTap: onTap, child: row)),
+    );
+  }
 
   // ── Combined report (combined PDF export across multiple tabs) ─────────────
   //

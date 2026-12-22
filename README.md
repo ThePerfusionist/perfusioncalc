@@ -4,13 +4,13 @@
 
 **A comprehensive, evidence-based medical calculator for perfusionists**
 
-[![Version](https://img.shields.io/badge/version-0.4.47-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.48-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.38-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-378%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-386%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -642,6 +642,7 @@ lib/
 │   ├── reference_pressure_screen.dart
 │   └── heart_anatomy_screen.dart
 ├── utils/
+│   ├── external_link.dart          # Opens browser / mail program (info dialog)
 │   ├── pdf_export.dart             # Central PDF generator (Roboto-based)
 │   ├── pdf_download_web.dart       # Browser download via Blob + <a download>
 │   └── pdf_download_stub.dart      # Mobile/desktop save dialog (file_picker)
@@ -675,6 +676,7 @@ assets/
 - [shared_preferences](https://pub.dev/packages/shared_preferences) — locale & settings persistence
 - [pdf](https://pub.dev/packages/pdf) — PDF generation
 - [file_picker](https://pub.dev/packages/file_picker) — native save dialog on Android/iOS
+- [url_launcher](https://pub.dev/packages/url_launcher) — opens the repository and contact links of the info dialog
 - [web](https://pub.dev/packages/web) — DOM access for browser PDF download
 
 ---

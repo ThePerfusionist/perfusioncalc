@@ -172,6 +172,8 @@ class Strings {
                                AppLocale.de: 'mit \u{1F916} von ThePerfusionist'},
     'info_contact':           {AppLocale.en: 'Contact', AppLocale.de: 'Kontakt'},
     'info_github':            {AppLocale.en: 'GitHub', AppLocale.de: 'GitHub'},
+    'link_open_failed':       {AppLocale.en: 'Could not be opened, address copied',
+                               AppLocale.de: 'Konnte nicht geöffnet werden, Adresse kopiert'},
     'close':                  {AppLocale.en: 'Close', AppLocale.de: 'Schließen'},
 
     // ── Plausibility tooltip (warning in InputCard) ─────────────────────────

@@ -732,7 +732,7 @@ class SourceButton extends StatelessWidget {
         // only child of ours and glue the references together again.
         content: SelectionArea(
           child: SingleChildScrollView(
-            child: _JoinedSelection(
+            child: JoinedSelection(
               separator: '\n\n',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -771,7 +771,7 @@ class SourceButton extends StatelessWidget {
   /// selection across lines and references, and on a phone browser Flutter
   /// draws its own menu. "Cut" is not offered — the text is not editable.
   ///
-  /// The lines of a reference are copied one per line (_JoinedSelection);
+  /// The lines of a reference are copied one per line (JoinedSelection);
   /// without it a SelectionArea glues separate Texts together, and the
   /// clipboard held "Despopoulos A.Taschenatlas Physiologie".
   ///
@@ -795,7 +795,7 @@ class SourceButton extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _JoinedSelection(
+          child: JoinedSelection(
             separator: '\n',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(r.authors,
@@ -827,17 +827,17 @@ class SourceButton extends StatelessWidget {
 /// "Despopoulos A." + "Taschenatlas Physiologie" into one word on the
 /// clipboard. Children that are containers themselves count as one entry,
 /// so nesting gives two levels: lines within a reference, references
-/// within the list.
-class _JoinedSelection extends StatefulWidget {
+/// within the list. Also used by the info dialog (main.dart).
+class JoinedSelection extends StatefulWidget {
   final String separator;
   final Widget child;
-  const _JoinedSelection({required this.separator, required this.child});
+  const JoinedSelection({super.key, required this.separator, required this.child});
 
   @override
-  State<_JoinedSelection> createState() => _JoinedSelectionState();
+  State<JoinedSelection> createState() => _JoinedSelectionState();
 }
 
-class _JoinedSelectionState extends State<_JoinedSelection> {
+class _JoinedSelectionState extends State<JoinedSelection> {
   late final _JoiningDelegate _delegate = _JoiningDelegate(widget.separator);
 
   @override

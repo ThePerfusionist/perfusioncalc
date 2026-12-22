@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.47+69 · 12 tabs · **378 tests** (19 files, incl. widget tests) · i18n complete
+**State:** v0.4.48+70 · 12 tabs · **386 tests** (20 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -291,6 +291,7 @@ its protocol-specific pressure instead.
 | **Flutter pin 3.44.8 → 3.50.2** | done in v0.4.43 (§ 7.5h): `material_ui` / `cupertino_ui`, AGP 9.3.1, Gradle 9.5.1, built-in Kotlin. |
 | **`flutter_local_notifications` 23** | done in v0.4.46 (§ 7.5k): 23.2.0, `compileSdk` 37, target stays 36. Dependabot keeps holding back its majors (24+). |
 | **Re-dose alarm (v0.4.47)** | works on the maintainer's devices (§ 7.5l). Ring limit fixed at 5 min (`kRingLimit`); a setting for it only if asked for. |
+| **Info dialog links (v0.4.48)** | to try on a device: GitHub → browser, contact → mail program, long press → copy menu. See § 7.5m. |
 | **Finck full-flow band boundaries (v0.4.45)** | to confirm by the maintainer: 10 kg → 7 – 10, 20 kg → 10 – 20, 25 kg → ≥ 25. See § 7.5j. |
 | St. Thomas' and Eppendorf protocols · perfusion log with timestamps · heparin/protamine + ACT calculator · native share sheet | ideas |
 
@@ -979,6 +980,29 @@ test here shows it: silent mode and do-not-disturb, the update from 0.4.46
 with a reminder pending (the old channel disappears with the next „Gabe
 jetzt"), the channel list under *App info → Notifications*.
 
+### 7.5m Info dialog: copyable, links open (v0.4.48)
+
+Maintainer request: the contents of the info dialog should be copyable like
+the source dialog; GitHub should open the browser, the contact address the
+mail program.
+
+- Copying as in § 7.5f: one `SelectionArea`, plain `Text`, menu in the app
+  language. `_JoinedSelection` became public (`JoinedSelection`) for it.
+  Copied as "Version: v0.4.48", one entry per line. The content scrolls now,
+  which it did not before (landscape phone, large system font).
+- The whole GitHub and contact rows are links: a tap opens, a long press or a
+  mouse drag selects. Link colour plus underline, announced as a link.
+- New dependency `url_launcher`, wrapped in `utils/external_link.dart`:
+  `externalApplication` (real browser, no embedded tab), `_self` for
+  `mailto:` on the web (a new window would leave an empty tab), and no
+  `canLaunchUrl` (it needs `<queries>` entries on Android 11+ and says "no"
+  without them). No new permission; the release build stays without
+  `INTERNET`.
+- If nothing can open the address, it is copied and a message says so. On the
+  web a missing mail program cannot be detected.
+
+Tests: `test/info_dialog_test.dart` (8).
+
 ### 7.6 Rules for future audits
 
 1. **Do not implement a finding that declares a resource "unused" without a
@@ -1116,6 +1140,6 @@ version used `SelectableText` inside the area, and the assumption written
 here then (the combination allows a drag across lines) was wrong: each
 `SelectableText` stayed its own island, and on a phone browser the copy menu
 never appeared. Details in § 7.5f. Copied text keeps one line per line and a
-blank line between references (`_JoinedSelection` in `common.dart`). The
+blank line between references (`JoinedSelection` in `common.dart`). The
 bracketed number is wrapped in `SelectionContainer.disabled`: "[35]" labels
 the dialog, it is not part of the citation.
