@@ -84,7 +84,6 @@ class Strings {
 
     // ── App / Navigation ──────────────────────────────────────────────────
     'app_title':              {AppLocale.en: 'PerfusionCalc', AppLocale.de: 'PerfusionCalc'},
-    'navigation':             {AppLocale.en: 'Navigation', AppLocale.de: 'Navigation'},
     'language':               {AppLocale.en: 'Language', AppLocale.de: 'Sprache'},
     'theme':                  {AppLocale.en: 'Appearance', AppLocale.de: 'Darstellung'},
     'theme_system':           {AppLocale.en: 'System', AppLocale.de: 'System'},
@@ -103,6 +102,7 @@ class Strings {
                                AppLocale.de: 'PDF-Export fehlgeschlagen'},
     'combined_report_button': {AppLocale.en: 'Export combined report',
                                AppLocale.de: 'Gesamtbericht exportieren'},
+    'combined_report_short':  {AppLocale.en: 'Full report', AppLocale.de: 'Gesamtbericht'},
     'combined_report_empty':  {AppLocale.en: 'No data entered yet - please fill in at least one tab first.',
                                AppLocale.de: 'Noch keine Daten erfasst - bitte zuerst mindestens einen Tab ausfüllen.'},
 

@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.49+71 · 12 tabs · **415 tests** (21 files, incl. widget tests) · i18n complete
+**State:** v0.4.50+72 · 12 tabs · **417 tests** (21 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -89,7 +89,7 @@ lib/
                          alarm_sound_web/_stub (Web Audio tone)
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    21 files, 415 tests
+test/                    21 files, 417 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 tool/sounds/             make_alarm_tone.py (writes both copies of the alarm tone)
@@ -1063,6 +1063,24 @@ without findings, 415 tests green (29 new in `test/onboarding_test.dart`),
 consistency check green, `flutter build web` with the deploy flags, and the
 start-up sequence, help, example and favourites looked at in headless Chromium.
 No Android build in that session: nothing under `android/` changed.
+
+### 7.5o Compact menu (v0.4.50)
+
+Maintainer feedback from his phone: everything below "Export combined report"
+took half of the menu, and "Kurzanleitung" / "Abkürzungen" wrapped their last
+letter. Reproduced at a system font size of 130 %.
+
+- Below the tab list there are now two rows: actions (combined report, short
+  guide, abbreviations; icon above label) and settings (three theme icons,
+  EN / DE). The version moved next to the title, the caption "Navigation" is
+  gone. All 12 tabs fit an 800 dp screen at normal font size.
+- Labels in these rows shrink instead of wrapping (`FittedBox`), so the height
+  is the same at every font size; the 60 % cap of v0.4.49 is no longer needed.
+- Full wording ("Export combined report", "Appearance: Dark") stays in the
+  semantics label. A test keeps the tab list above 70 % of the menu height at
+  100, 130 and 200 % text size.
+
+New entries belong in the tab list or in the info dialog, not in a third row.
 
 ### 7.6 Rules for future audits
 

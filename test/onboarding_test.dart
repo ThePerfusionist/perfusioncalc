@@ -6,6 +6,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,7 @@ import 'package:perfusion_calc/models/example_case.dart';
 import 'package:perfusion_calc/models/favourite_tabs.dart';
 import 'package:perfusion_calc/models/intro_state.dart';
 import 'package:perfusion_calc/models/patient_data.dart';
+import 'package:perfusion_calc/theme/app_theme.dart';
 import 'package:perfusion_calc/widgets/common.dart';
 import 'package:perfusion_calc/widgets/tab_help.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -417,6 +419,41 @@ void main() {
         }
         expect(tester.takeException(), isNull, reason: MainScreen.kTabs[i].key);
       }
+    });
+
+    testWidgets('Menu: the tabs get most of the height, no label wraps',
+        (tester) async {
+      for (final scale in [1.0, 1.3, 2.0]) {
+        await _startApp(tester, _seen, textScale: scale);
+        await _acceptDisclaimer(tester);
+        await tester.tap(find.byTooltip(t('a11y_open_menu')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final drawer = tester.getSize(find.byType(Drawer)).height;
+        final list = tester.getSize(find.descendant(
+            of: find.byType(Drawer), matching: find.byType(ListView))).height;
+        expect(list / drawer, greaterThan(0.7), reason: 'text scale $scale');
+        for (final key in ['combined_report_short', 'intro_menu', 'glossary_title']) {
+          final label = tester.renderObject<RenderParagraph>(find.descendant(
+              of: find.byType(Drawer), matching: find.text(t(key))));
+          expect(label.size.height, lessThan(2 * 12 * scale), reason: '$key at $scale');
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('Menu: language and theme can be switched', (tester) async {
+      await _startApp(tester, _seen);
+      await _acceptDisclaimer(tester);
+      await tester.tap(find.byTooltip(t('a11y_open_menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Abbreviations'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.light_mode));
+      await tester.pumpAndSettle();
+      expect(ThemeNotifier.instance.mode, ThemeMode.light);
+      await ThemeNotifier.instance.setMode(ThemeMode.dark);
     });
 
     testWidgets('Abbreviations open from the menu and can be filtered', (tester) async {

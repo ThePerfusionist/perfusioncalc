@@ -34,9 +34,9 @@ import 'theme/app_theme.dart';
 import 'utils/external_link.dart';
 import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
-    kTextTertiary, kTextMuted, kTextFaint, kTextGhost, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection;
+    kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection;
 
-const kAppVersion = '0.4.49';
+const kAppVersion = '0.4.50';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -465,16 +465,20 @@ class _MainScreenState extends State<MainScreen>
       child: AnimatedBuilder(
         animation: Listenable.merge([LocaleNotifier.instance, ThemeNotifier.instance]),
         builder: (context, _) => SafeArea(
-          child: LayoutBuilder(builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-            child: Text('PerfusionCalc',
-                style: TextStyle(color: kGold, fontSize: 22, fontWeight: FontWeight.bold)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            child: Text(t('navigation'),
-                style: TextStyle(color: kTextFaint, fontSize: 12)),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic, children: [
+              Expanded(child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text('PerfusionCalc',
+                    style: TextStyle(color: kGold, fontSize: 22, fontWeight: FontWeight.bold)),
+              )),
+              const SizedBox(width: 8),
+              Text('v$kAppVersion', style: TextStyle(color: kTextFaint, fontSize: 11)),
+            ]),
           ),
           Divider(color: kDivider, height: 1),
           Expanded(
@@ -532,179 +536,120 @@ class _MainScreenState extends State<MainScreen>
               },
             ),
           ),
-          // Everything below the tab list. At most 60 % of the height and
-          // scrollable beyond that (v0.4.49): on a small phone with large
-          // text it would otherwise leave no room for the tabs at all.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: box.maxHeight * 0.6),
-            child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // ── Combined report (combined PDF export) ────────────────────────────
-          Divider(color: kDivider, height: 1),
-          InkWell(
-            onTap: () {
-              Navigator.pop(context); // close the drawer, then trigger the export
-              _exportCombinedReport();
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              child: Row(children: [
-                Icon(Icons.picture_as_pdf_outlined, color: kGold, size: 20),
-                const SizedBox(width: 14),
-                Expanded(child: Text(t('combined_report_button'),
-                    style: TextStyle(color: kText, fontWeight: FontWeight.w600, fontSize: 14))),
-              ]),
-            ),
-          ),
-          // ── Short guide and abbreviations ─────────────────────────────────
-          // One row for both: two full rows would take the space from the
-          // tab list on a small phone.
+          // ── Below the tab list: two rows, no more (v0.4.50) ───────────────
+          // The menu is for navigating. Everything else used to take half of
+          // it on a phone, so it is kept to one row of actions and one row
+          // of settings. Labels shrink instead of wrapping, which also keeps
+          // the height the same at every system font size.
           Divider(color: kDivider, height: 1),
           Row(children: [
-            _drawerLink(Icons.menu_book_outlined, t('intro_menu'), () => showIntro(context)),
-            _drawerLink(Icons.abc, t('glossary_title'), () => showGlossary(context)),
+            _drawerAction(Icons.picture_as_pdf_outlined, t('combined_report_short'),
+                _exportCombinedReport, description: t('combined_report_button')),
+            _drawerAction(Icons.menu_book_outlined, t('intro_menu'), () => showIntro(context)),
+            _drawerAction(Icons.abc, t('glossary_title'), () => showGlossary(context)),
           ]),
-          // ── Theme switcher ────────────────────────────────────────────────
           Divider(color: kDivider, height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-            child: Text(t('theme'),
-                style: TextStyle(color: kTextFaint,
-                    fontSize: 11, fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             child: Row(children: [
-              (ThemeMode.system, Icons.brightness_auto, 'theme_system'),
-              (ThemeMode.light, Icons.light_mode, 'theme_light'),
-              (ThemeMode.dark, Icons.dark_mode, 'theme_dark'),
-            ].map((entry) {
-              final (mode, icon, labelKey) = entry;
-              final isActive = ThemeNotifier.instance.mode == mode;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Semantics(
-                    button: true,
-                    selected: isActive,
-                    label: '${t(labelKey)}${isActive ? ", ${t('a11y_selected')}" : ""}',
-                    excludeSemantics: true,
-                    child: InkWell(
-                    onTap: () async {
-                      await ThemeNotifier.instance.setMode(mode);
-                    },
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isActive ? kGold.withValues(alpha: 0.18) : kSurfaceWash,
-                        border: Border.all(
-                          color: isActive ? kGold : Colors.transparent,
-                          width: 1,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(icon, size: 16, color: isActive ? kGold : kTextSecondary),
-                        const SizedBox(height: 3),
-                        Text(
-                          t(labelKey),
-                          style: TextStyle(
-                            color: isActive ? kGold : kTextSecondary,
-                            fontSize: 11,
-                            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ]),
-                    ),
-                    ),
-                  ),
+              for (final (mode, icon, labelKey) in const [
+                (ThemeMode.system, Icons.brightness_auto, 'theme_system'),
+                (ThemeMode.light, Icons.light_mode, 'theme_light'),
+                (ThemeMode.dark, Icons.dark_mode, 'theme_dark'),
+              ])
+                _drawerOption(
+                  description: '${t('theme')}: ${t(labelKey)}',
+                  isActive: ThemeNotifier.instance.mode == mode,
+                  onTap: () => ThemeNotifier.instance.setMode(mode),
+                  child: (color) => Icon(icon, size: 18, color: color),
                 ),
-              );
-            }).toList()),
-          ),
-          // ── Language switcher ────────────────────────────────────────────
-          Divider(color: kDivider, height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-            child: Text(t('language'),
-                style: TextStyle(color: kTextFaint,
-                    fontSize: 11, fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Row(children: AppLocale.values.map((loc) {
-              final isActive = LocaleNotifier.instance.current == loc;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Semantics(
-                    button: true,
-                    selected: isActive,
-                    label: '${loc.displayName}${isActive ? ", ${t('a11y_selected')}" : ""}',
-                    excludeSemantics: true,
-                    child: InkWell(
-                    onTap: () async {
-                      await LocaleNotifier.instance.setLocale(loc);
-                    },
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isActive ? kGold.withValues(alpha: 0.18) : kSurfaceWash,
-                        border: Border.all(
-                          color: isActive ? kGold : Colors.transparent,
-                          width: 1,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '${loc.flag}  ${loc.displayName}',
-                          style: TextStyle(
-                            color: isActive ? kGold : kTextSecondary,
-                            fontSize: 12,
-                            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  ),
+              const SizedBox(width: 14),
+              for (final loc in AppLocale.values)
+                _drawerOption(
+                  description: '${t('language')}: ${loc.displayName}',
+                  isActive: LocaleNotifier.instance.current == loc,
+                  onTap: () => LocaleNotifier.instance.setLocale(loc),
+                  // The code, not the flag: Windows has no flag glyphs.
+                  child: (color) => Text(loc.name.toUpperCase(),
+                      style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold)),
                 ),
-              );
-            }).toList()),
+            ]),
           ),
-          Divider(color: kDivider, height: 1),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text('v$kAppVersion',
-                style: TextStyle(color: kTextGhost, fontSize: 11)),
-          ),
-            ])),
-          ),
-        ])),
+        ]),
       ),
       ),
     );
   }
 
-  /// Half-width entry at the end of the drawer. [open] runs with the
-  /// drawer already closed, so "back" leads to the tab, not to the menu.
-  Widget _drawerLink(IconData icon, String label, VoidCallback open) => Expanded(
-        child: InkWell(
-          onTap: () {
-            Navigator.pop(context);
-            open();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            child: Row(children: [
-              Icon(icon, color: kGold, size: 20),
-              const SizedBox(width: 8),
-              Expanded(child: Text(label, style: TextStyle(color: kText, fontSize: 13))),
-            ]),
+  /// One of the three actions below the tab list: icon above a one-line
+  /// label. [open] runs with the drawer already closed, so "back" leads to
+  /// the tab, not to the menu.
+  Widget _drawerAction(IconData icon, String label, VoidCallback open, {String? description}) =>
+      Expanded(
+        child: Semantics(
+          button: true,
+          label: description ?? label,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: () {
+              Navigator.pop(context);
+              open();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, color: kGold, size: 20),
+                const SizedBox(height: 3),
+                SizedBox(
+                  height: 16,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label,
+                        maxLines: 1, style: TextStyle(color: kText, fontSize: 12)),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  /// One choice in the settings row. The visible box is 36 dp high, the
+  /// touch target 48.
+  Widget _drawerOption({
+    required String description,
+    required bool isActive,
+    required VoidCallback onTap,
+    required Widget Function(Color color) child,
+  }) =>
+      Expanded(
+        child: Tooltip(
+          message: description,
+          excludeFromSemantics: true,
+          child: Semantics(
+            button: true,
+            selected: isActive,
+            label: '$description${isActive ? ", ${t('a11y_selected')}" : ""}',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                height: 36,
+                margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isActive ? kGold.withValues(alpha: 0.18) : kSurfaceWash,
+                  border: Border.all(color: isActive ? kGold : Colors.transparent),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: child(isActive ? kGold : kTextSecondary),
+                ),
+              ),
+            ),
           ),
         ),
       );
