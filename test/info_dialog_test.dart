@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perfusion_calc/i18n/app_strings.dart';
 import 'package:perfusion_calc/main.dart';
+import 'package:perfusion_calc/models/intro_state.dart';
 import 'package:perfusion_calc/utils/external_link.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,6 +29,8 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await LocaleNotifier.instance.setLocale(AppLocale.en);
+    // Not a first start: the short guide would come before the disclaimer.
+    await IntroState.instance.markSeen();
     clipboard = null;
     opened = [];
     externalLinkLauncher = (uri) async {

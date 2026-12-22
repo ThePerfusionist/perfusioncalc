@@ -1,6 +1,6 @@
 # Datenschutzerklärung / Privacy Policy — PerfusionCalc
 
-**Stand / Last updated:** 31.10.2026 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
+**Stand / Last updated:** 22.12.2026 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
 
 Online-Fassung / online version: **https://perfusioncalc.de/privacy.html**
 
@@ -37,6 +37,8 @@ In der geräteeigenen Ablage (Android/iOS: `SharedPreferences`; Web: `localStora
 | del-Nido-Mischungsverhältnis | Einstellung der Einrichtung für die del-Nido-Mischung |
 | Zusammensetzung der Calafiore-Perfusorspritze (KCl- und MgSO₄-Volumen und -Konzentration, Eingabeeinheit) | Einstellung der Einrichtung, damit die Spritze nicht bei jedem Start neu eingegeben werden muss |
 | Hämatokrit des Erythrozytenkonzentrats | Einstellung der Einrichtung für die pädiatrische Transfusionsberechnung |
+| Favorisierte Reiter | Reihenfolge der Reiter |
+| Vermerk, dass die Kurzanleitung gezeigt wurde | damit sie nur beim ersten Start von selbst erscheint |
 
 Diese Einträge enthalten keine personenbezogenen Daten. Sie lassen sich durch Deinstallation der App bzw. durch Löschen der Websitedaten im Browser vollständig entfernen.
 
@@ -125,6 +127,8 @@ Only application settings are written to device storage (Android/iOS: `SharedPre
 | del Nido mixing ratio | institutional setting for the del Nido mixture |
 | Calafiore Perfusor syringe composition (KCl and MgSO₄ volume and concentration, entry unit) | institutional setting, so the syringe does not have to be re-entered on every start |
 | Hematocrit of the RBC concentrate | institutional setting for the pediatric transfusion calculation |
+| Favourite tabs | order of the tabs |
+| Note that the short guide has been shown | so it opens by itself on the first start only |
 
 None of these contain personal data. They are removed completely by uninstalling the app or clearing site data in the browser.
 

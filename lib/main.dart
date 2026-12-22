@@ -14,14 +14,20 @@ import 'screens/cardioplegia_screen.dart';
 import 'screens/pediatric_screen.dart';
 import 'screens/reference_pressure_screen.dart';
 import 'screens/heart_anatomy_screen.dart';
+import 'screens/glossary_screen.dart';
+import 'screens/intro_screen.dart';
 import 'models/patient_data.dart';
 import 'models/bga_model.dart';
 import 'models/cardioplegia_alarm_settings.dart';
 import 'models/cardioplegia_settings.dart';
+import 'models/example_case.dart';
+import 'models/favourite_tabs.dart';
+import 'models/intro_state.dart';
 import 'models/transfusion_settings.dart';
 import 'utils/cardioplegia_alarm.dart';
 import 'utils/notification_service.dart';
 import 'widgets/in_app_alert.dart';
+import 'widgets/tab_help.dart';
 import 'i18n/app_strings.dart';
 import 'i18n/material_labels.dart';
 import 'theme/app_theme.dart';
@@ -30,7 +36,7 @@ import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
     kTextTertiary, kTextMuted, kTextFaint, kTextGhost, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection;
 
-const kAppVersion = '0.4.48';
+const kAppVersion = '0.4.49';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -41,6 +47,8 @@ void main() async {
   await CardioplegiaAlarmSettings.instance.load();
   await CardioplegiaSettings.instance.load();
   await TransfusionSettings.instance.load();
+  await FavouriteTabs.instance.load();
+  await IntroState.instance.load();
   await CardioplegiaNotifications.instance.initialise();
   runApp(const PerfusionCalcApp());
 }
@@ -94,18 +102,22 @@ class PerfusionCalcApp extends StatelessWidget {
 /// here: `tab_reference` and `tab_anatomy` show static reference material
 /// only and have no PDF sections. A test asserts exactly that difference.
 @visibleForTesting
-List<PdfTabReport> buildCombinedReportCandidates(PatientData pd, BgaModel bga) => [
-  PdfTabReport(tabTitle: t('tab_bsa'),             sections: buildBsaPdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_o2'),              sections: buildO2PdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_hypothermia'),     sections: buildHypothermiaPdfSections(bga)),
-  PdfTabReport(tabTitle: t('tab_cardioplegia'),    sections: buildCardioplegiaPdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_electrolytes'),    sections: buildElectrolytesPdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_ultrafiltration'), sections: buildUltrafiltrationPdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_resistances'),     sections: buildResistancesPdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_pediatric'),       sections: buildPediatricPdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_tube_volume'),     sections: buildTubeVolumePdfSections(pd)),
-  PdfTabReport(tabTitle: t('tab_zoll'),            sections: buildZollPdfSections(pd)),
-];
+List<PdfTabReport> buildCombinedReportCandidates(PatientData pd, BgaModel bga) {
+  // Chapters filled from the example patient say so in their title.
+  final title = ExampleCase.instance.reportTitle;
+  return [
+  PdfTabReport(tabTitle: title('tab_bsa'),             sections: buildBsaPdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_o2'),              sections: buildO2PdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_hypothermia'),     sections: buildHypothermiaPdfSections(bga)),
+  PdfTabReport(tabTitle: title('tab_cardioplegia'),    sections: buildCardioplegiaPdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_electrolytes'),    sections: buildElectrolytesPdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_ultrafiltration'), sections: buildUltrafiltrationPdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_resistances'),     sections: buildResistancesPdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_pediatric'),       sections: buildPediatricPdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_tube_volume'),     sections: buildTubeVolumePdfSections(pd)),
+  PdfTabReport(tabTitle: title('tab_zoll'),            sections: buildZollPdfSections(pd)),
+  ];
+}
 
 /// Tabs without calculated results — pure reference material.
 @visibleForTesting
@@ -148,8 +160,22 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
+
+  /// The tabs in display order: favourites first, then [MainScreen.kTabs].
+  /// Everything on this screen that works with a tab INDEX refers to this
+  /// list; kTabs stays the canonical order (and that of the PDF report).
+  late List<({String key, IconData icon})> _tabs = _orderedTabs();
+
+  static List<({String key, IconData icon})> _orderedTabs() {
+    final byKey = {for (final tab in MainScreen.kTabs) tab.key: tab};
+    return [
+      for (final key in FavouriteTabs.order(byKey.keys.toList(), FavouriteTabs.instance.keys))
+        byKey[key]!,
+    ];
+  }
+
   final PatientData _patientData = PatientData();
   final BgaModel _bgaModel = BgaModel();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -163,16 +189,56 @@ class _MainScreenState extends State<MainScreen>
     // where PatientData lives - not in the cardioplegia screen, whose State
     // is disposed whenever another tab is shown.
     CardioplegiaAlarm.instance.attach(_patientData);
+    ExampleCase.instance.attach(_patientData, _bgaModel);
+    ExampleCase.instance.addListener(_onExampleChanged);
+    FavouriteTabs.instance.addListener(_onFavouritesChanged);
     // Derived, not a literal 12 next to a 12-entry list - the classic way
     // for a new tab to be added and the controller to be forgotten.
-    _tabController = TabController(length: MainScreen.kTabs.length, vsync: this);
+    _tabController = TabController(length: _tabs.length, vsync: this);
     // IMPORTANT for performance: the listener must NOT trigger setState on
     // every animation frame, or the entire widget tree (AppBar, TabBar, all
     // 12 TabBarView children) would rebuild 60x/second. We only rebuild
     // when the target index actually changes - that's only needed for the
     // active highlight in the drawer.
     _tabController.addListener(_onTabChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showDisclaimerDialog());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
+  }
+
+  /// First start: the short guide, language selection included, then the
+  /// disclaimer. Every further start: the disclaimer alone. The disclaimer
+  /// follows whichever way the guide is left (finished, skipped, back).
+  Future<void> _welcome() async {
+    if (!IntroState.instance.seen) {
+      await showIntro(context, animated: false);
+      await IntroState.instance.markSeen();
+      if (!mounted) return;
+    }
+    _showDisclaimerDialog();
+  }
+
+  /// The example patient changes inputs from outside the screens, so they
+  /// all have to rebuild once.
+  void _onExampleChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// Re-sorts the tabs and stays on the one currently shown. A new
+  /// controller rather than a new index on the old one: assigning an index
+  /// would first animate through the re-sorted tabs.
+  void _onFavouritesChanged() {
+    if (!mounted) return;
+    final current = _tabs[_tabController.index].key;
+    final old = _tabController;
+    old.removeListener(_onTabChanged);
+    setState(() {
+      _tabs = _orderedTabs();
+      final index = _tabs.indexWhere((tab) => tab.key == current);
+      _lastTabIndex = index;
+      _tabController = TabController(length: _tabs.length, initialIndex: index, vsync: this)
+        ..addListener(_onTabChanged);
+    });
+    // TabBar and TabBarView let go of the old controller in this rebuild.
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
   /// Called by the OS when light/dark changes (e.g. an automatic switch at
@@ -198,6 +264,9 @@ class _MainScreenState extends State<MainScreen>
   @override
   void dispose() {
     CardioplegiaAlarm.instance.detach();
+    ExampleCase.instance.removeListener(_onExampleChanged);
+    ExampleCase.instance.detach();
+    FavouriteTabs.instance.removeListener(_onFavouritesChanged);
     WidgetsBinding.instance.removeObserver(this);
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
@@ -396,7 +465,7 @@ class _MainScreenState extends State<MainScreen>
       child: AnimatedBuilder(
         animation: Listenable.merge([LocaleNotifier.instance, ThemeNotifier.instance]),
         builder: (context, _) => SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: LayoutBuilder(builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
             child: Text('PerfusionCalc',
@@ -412,27 +481,30 @@ class _MainScreenState extends State<MainScreen>
             child: Builder(
               builder: (context) {
                 // fetch tabs once per build, so it's not re-evaluated 11x.
-                final tabs = MainScreen.kTabs;
+                final tabs = _tabs;
                 return ListView.builder(
                   padding: EdgeInsets.zero,
                   itemCount: tabs.length,
                   itemBuilder: (ctx, i) {
                     final isActive = _tabController.index == i;
-                    return Semantics(
+                    final isFavourite = FavouriteTabs.instance.contains(tabs[i].key);
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: isActive ? kGold.withValues(alpha: 0.12) : Colors.transparent,
+                        border: isActive
+                            ? Border(left: BorderSide(color: kGold, width: 3))
+                            : const Border(left: BorderSide(color: Colors.transparent, width: 3)),
+                      ),
+                      child: Row(children: [
+                      Expanded(child: Semantics(
                       button: true,
                       selected: isActive,
                       label: t(tabs[i].key),
                       excludeSemantics: true,
                       child: InkWell(
                       onTap: () => _goToTab(i),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isActive ? kGold.withValues(alpha: 0.12) : Colors.transparent,
-                          border: isActive
-                              ? Border(left: BorderSide(color: kGold, width: 3))
-                              : const Border(left: BorderSide(color: Colors.transparent, width: 3)),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 14, 0, 14),
                         child: Row(children: [
                           Icon(tabs[i].icon,
                               color: isActive ? kGold : kTextMuted, size: 20),
@@ -443,17 +515,29 @@ class _MainScreenState extends State<MainScreen>
                                 fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                                 fontSize: 14,
                               ))),
-                          if (isActive)
-                            Icon(Icons.chevron_right, color: kGold, size: 18),
                         ]),
                       ),
                       ),
+                      )),
+                      IconButton(
+                        icon: Icon(isFavourite ? Icons.star : Icons.star_border,
+                            color: isFavourite ? kGold : kTextFaint, size: 20),
+                        tooltip: '${t(isFavourite ? 'fav_remove' : 'fav_add')}: ${t(tabs[i].key)}',
+                        onPressed: () => FavouriteTabs.instance.toggle(tabs[i].key),
+                      ),
+                      ]),
                     );
                   },
                 );
               },
             ),
           ),
+          // Everything below the tab list. At most 60 % of the height and
+          // scrollable beyond that (v0.4.49): on a small phone with large
+          // text it would otherwise leave no room for the tabs at all.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight * 0.6),
+            child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // ── Combined report (combined PDF export) ────────────────────────────
           Divider(color: kDivider, height: 1),
           InkWell(
@@ -471,6 +555,14 @@ class _MainScreenState extends State<MainScreen>
               ]),
             ),
           ),
+          // ── Short guide and abbreviations ─────────────────────────────────
+          // One row for both: two full rows would take the space from the
+          // tab list on a small phone.
+          Divider(color: kDivider, height: 1),
+          Row(children: [
+            _drawerLink(Icons.menu_book_outlined, t('intro_menu'), () => showIntro(context)),
+            _drawerLink(Icons.abc, t('glossary_title'), () => showGlossary(context)),
+          ]),
           // ── Theme switcher ────────────────────────────────────────────────
           Divider(color: kDivider, height: 1),
           Padding(
@@ -590,11 +682,54 @@ class _MainScreenState extends State<MainScreen>
             child: Text('v$kAppVersion',
                 style: TextStyle(color: kTextGhost, fontSize: 11)),
           ),
-        ]),
+            ])),
+          ),
+        ])),
       ),
       ),
     );
   }
+
+  /// Half-width entry at the end of the drawer. [open] runs with the
+  /// drawer already closed, so "back" leads to the tab, not to the menu.
+  Widget _drawerLink(IconData icon, String label, VoidCallback open) => Expanded(
+        child: InkWell(
+          onTap: () {
+            Navigator.pop(context);
+            open();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            child: Row(children: [
+              Icon(icon, color: kGold, size: 20),
+              const SizedBox(width: 8),
+              Expanded(child: Text(label, style: TextStyle(color: kText, fontSize: 13))),
+            ]),
+          ),
+        ),
+      );
+
+  /// The screen belonging to a tab key.
+  ///
+  /// onChanged is deliberately a no-op: each screen updates its own results
+  /// via a local setState. A global rebuild of MainScreen (and thus all 12
+  /// tabs) is not necessary and was the main cause of the janky typing
+  /// behavior.
+  Widget _screenFor(String key) => switch (key) {
+        'tab_bsa' => BSAScreen(patientData: _patientData, onChanged: _noop),
+        'tab_o2' => O2DeliveryScreen(patientData: _patientData, onChanged: _noop),
+        'tab_hypothermia' => HypothermiaScreen(bgaModel: _bgaModel, onChanged: _noop),
+        'tab_cardioplegia' => CardioplegiaScreen(patientData: _patientData, onChanged: _noop),
+        'tab_electrolytes' => ElectrolytesScreen(patientData: _patientData, onChanged: _noop),
+        'tab_ultrafiltration' => UltrafiltrationScreen(patientData: _patientData, onChanged: _noop),
+        'tab_resistances' => ResistancesScreen(patientData: _patientData, onChanged: _noop),
+        'tab_pediatric' => PediatricScreen(patientData: _patientData, onChanged: _noop),
+        'tab_tube_volume' => TubeVolumeScreen(patientData: _patientData, onChanged: _noop),
+        'tab_zoll' => ZollChairreScreen(patientData: _patientData, onChanged: _noop),
+        'tab_reference' => ReferencePressureScreen(),
+        'tab_anatomy' => HeartAnatomyScreen(),
+        _ => throw ArgumentError.value(key, 'key', 'tab without a screen'),
+      };
 
   // ── Build ────────────────────────────────────────────────────────────────
   @override
@@ -620,9 +755,23 @@ class _MainScreenState extends State<MainScreen>
             constraints: const BoxConstraints(),
           ),
           const SizedBox(width: 8),
-          const Text('PerfusionCalc', style: TextStyle(fontWeight: FontWeight.bold)),
+          // Shrinks instead of overflowing: with three actions next to it
+          // the title no longer fits a 320 dp phone or a large text size.
+          const Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text('PerfusionCalc', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ),
         ]),
         actions: [
+          // Help for the tab currently shown, incl. example patient
+          IconButton(
+            icon: Icon(Icons.help_outline, color: kText),
+            onPressed: () => showTabHelp(context, _tabs[_tabController.index].key),
+            tooltip: t('help_button'),
+          ),
           // Info button
           IconButton(
             icon: Icon(Icons.info_outline, color: kText),
@@ -652,7 +801,18 @@ class _MainScreenState extends State<MainScreen>
               unselectedLabelColor: kTextMuted,
               labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               unselectedLabelStyle: const TextStyle(fontSize: 13),
-              tabs: MainScreen.kTabs.map((tab) => Tab(text: t(tab.key))).toList(),
+              tabs: [
+                for (final tab in _tabs)
+                  Tab(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (FavouriteTabs.instance.contains(tab.key)) ...[
+                        const Icon(Icons.star, color: kGold, size: 13),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(t(tab.key)),
+                    ]),
+                  ),
+              ],
             ),
           ),
         ),
@@ -662,22 +822,13 @@ class _MainScreenState extends State<MainScreen>
           controller: _tabController,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            // onChanged is deliberately a no-op: each screen updates its own
-            // results via a local setState. A global rebuild of MainScreen
-            // (and thus all 12 tabs) is not necessary and was the main
-            // cause of the janky typing behavior.
-            BSAScreen(patientData: _patientData, onChanged: _noop),
-            O2DeliveryScreen(patientData: _patientData, onChanged: _noop),
-            HypothermiaScreen(bgaModel: _bgaModel, onChanged: _noop),
-            CardioplegiaScreen(patientData: _patientData, onChanged: _noop),
-            ElectrolytesScreen(patientData: _patientData, onChanged: _noop),
-            UltrafiltrationScreen(patientData: _patientData, onChanged: _noop),
-            ResistancesScreen(patientData: _patientData, onChanged: _noop),
-            PediatricScreen(patientData: _patientData, onChanged: _noop),
-            TubeVolumeScreen(patientData: _patientData, onChanged: _noop),
-            ZollChairreScreen(patientData: _patientData, onChanged: _noop),
-            ReferencePressureScreen(),
-            HeartAnatomyScreen(),
+            for (final tab in _tabs)
+              // The banner slot is always there, so the screen below keeps
+              // its State when the example is filled in or removed.
+              Column(key: ValueKey(tab.key), children: [
+                ExampleBanner(tabKey: tab.key),
+                Expanded(child: _screenFor(tab.key)),
+              ]),
           ],
         ),
       ),

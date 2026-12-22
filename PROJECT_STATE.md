@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.48+70 · 12 tabs · **386 tests** (20 files, incl. widget tests) · i18n complete
+**State:** v0.4.49+71 · 12 tabs · **415 tests** (21 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -70,20 +70,26 @@ lib/
     calafiore_syringe.dart          pure value object: syringe composition + derived [K+]/[Mg2+]
     cardioplegia_alarm_settings.dart persisted re-dose alarm + firing schedule
     transfusion_settings.dart        persisted RBC unit haematocrit
+    example_case.dart                example patient: fill, restore, PDF marking
+    favourite_tabs.dart              persisted favourites + tab order
+    intro_state.dart                 "short guide shown" flag
     finck_cannula_tables.dart        Finck 2025 V-A/V-V cannula tables (transcribed)
   i18n/app_strings.dart  EN/DE maps + t() helper + LocaleNotifier
+  i18n/glossary.dart     list of abbreviations, EN/DE
   i18n/material_labels.dart  copy-menu labels (Copy/Kopieren …) via t()
   theme/app_theme.dart   ThemeNotifier (system/light/dark) + buildAppTheme()
   widgets/frozen_column_table.dart  wide reference table, fixed first column
   widgets/common.dart    InputCard, ResultCard, SectionHeader,
                          PdfExportButton, SourceButton, AppSources, colour tokens
+  widgets/tab_help.dart  "?" help per tab + example patient banner
   widgets/in_app_alert.dart  re-dose alarm banner + its host (MaterialApp.builder)
   utils/                 pdf_export, duration_format, step_clamp,
                          decimal_input_formatter, notification_service,
                          cardioplegia_alarm (alarm state machine),
                          alarm_sound_web/_stub (Web Audio tone)
-  screens/*.dart         one screen per tab
-test/                    19 files, 378 tests
+  screens/*.dart         one screen per tab, plus intro_screen (short guide)
+                         and glossary_screen
+test/                    21 files, 415 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 tool/sounds/             make_alarm_tone.py (writes both copies of the alarm tone)
@@ -293,6 +299,7 @@ its protocol-specific pressure instead.
 | **Re-dose alarm (v0.4.47)** | works on the maintainer's devices (§ 7.5l). Ring limit fixed at 5 min (`kRingLimit`); a setting for it only if asked for. |
 | **Info dialog links (v0.4.48)** | to try on a device: GitHub → browser, contact → mail program, long press → copy menu. See § 7.5m. |
 | **Finck full-flow band boundaries (v0.4.45)** | to confirm by the maintainer: 10 kg → 7 – 10, 20 kg → 10 – 20, 25 kg → ≥ 25. See § 7.5j. |
+| **Start page with tiles** (all tabs with icon and one-line description) · **search across tabs** ("SVR" → Resistances) | on the list since v0.4.49, deliberately not built yet (maintainer decision, Dec 2026). |
 | St. Thomas' and Eppendorf protocols · perfusion log with timestamps · heparin/protamine + ACT calculator · native share sheet | ideas |
 
 **Version numbers** are raised on request in three places: `pubspec.yaml`,
@@ -1002,6 +1009,60 @@ mail program.
   web a missing mail program cannot be detected.
 
 Tests: `test/info_dialog_test.dart` (8).
+
+### 7.5n Onboarding: short guide, help per tab, example patient, favourites (v0.4.49)
+
+Maintainer request: make the start easier for new users. No formula or range
+changed; in the reference table only the CVP unit, see below.
+
+- **Short guide** (`screens/intro_screen.dart`): language selection first, then
+  four pages, on the first start **before** the disclaimer — his decision, so
+  that the guide and the disclaimer are already in the chosen language. The
+  disclaimer still appears on every start, whichever way the guide is left
+  (finished, skipped, system back). Existing installations see the guide once
+  after the update, because the flag `intro_seen` does not exist yet.
+- **"?" in the app bar** (`widgets/tab_help.dart`): purpose, inputs, reading
+  the results, for all 12 tabs. The example patient is started from there —
+  also his decision, instead of a separate button on the tab.
+- **Example patient** (`models/example_case.dart`): fills the current tab only.
+  Previous inputs are kept and restored; a value typed over the example stays,
+  a value still equal to the example never does. Banner on the tab, chapter
+  title marked in the PDF. Nothing persisted: the Calafiore syringe is overlaid
+  (`CardioplegiaSettings.setExampleSyringe`), only if the user has none of his
+  own, and dropped by the first edit. Timer, dose number and settings with a
+  default stay untouched. The numbers are illustrative, not reference values; a
+  widget test asserts that none of them raises a plausibility warning.
+- **Abbreviations** (`i18n/glossary.dart`): only what the app itself uses, only
+  what the letters stand for. New abbreviations on a screen belong in there.
+- **Favourites** (`models/favourite_tabs.dart`): star in the menu, order as
+  starred, first favourite opens on start. Keys are stored, not positions.
+  `MainScreen.kTabs` stays the canonical order (and that of the PDF report);
+  `_tabs` is the display order, and every tab index on that screen refers to it.
+
+**Found on the way and fixed:**
+
+- O2 tab: after entering a CI and switching tabs, the toggle was back on CO with
+  an empty field while the CI was still used for the results. The toggle now
+  follows the data.
+- `FocusScope.unfocus()` (the fields' `onTapOutside`) only unfocuses the scope;
+  the field gets the cursor back when a sheet or dialog closes, and a field with
+  the cursor does not take over new values. See `_releaseField()`.
+- Overflows on small phones: hint line on the hypothermia tab (already at normal
+  text size), cardiac index card and drawer footer at large text sizes. The
+  footer now takes at most 60 % of the drawer and scrolls beyond that.
+
+**Reference pressures in mmHg only** (maintainer request, same version): the CVP
+section listed 2 – 8 cmH₂O and, below it, 1 – 6 mmHg for spontaneous breathing.
+Converted (1 mmHg = 1.36 cmH₂O) both are the same range, so the cmH₂O row was
+removed instead of relabelled; "2 – 8 mmHg" would have been a different value.
+
+Not built, on the list in § 6: start page with tiles, search across tabs.
+
+Verified with Flutter 3.50.2 in a Claude cloud session: `flutter analyze`
+without findings, 415 tests green (29 new in `test/onboarding_test.dart`),
+consistency check green, `flutter build web` with the deploy flags, and the
+start-up sequence, help, example and favourites looked at in headless Chromium.
+No Android build in that session: nothing under `android/` changed.
 
 ### 7.6 Rules for future audits
 

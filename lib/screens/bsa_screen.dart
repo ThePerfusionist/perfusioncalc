@@ -239,15 +239,17 @@ class _CIInputCardState extends State<_CIInputCard> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Row(children: [
-              Text(t('bsa_cardiac_index'), style:  TextStyle(color: kText, fontSize: 14)),
+            // Flexible (v0.4.49): overflowed a small phone at large text sizes.
+            Flexible(child: Row(children: [
+              Flexible(child: Text(t('bsa_cardiac_index'), style:  TextStyle(color: kText, fontSize: 14))),
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(color: kGold.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(4)),
                 child: Text(t('bsa_saved'), style: const TextStyle(color: kGold, fontSize: 10, fontWeight: FontWeight.bold)),
               ),
-            ]),
+            ])),
+            const SizedBox(width: 8),
              Text('l/min/m\u00b2', style: TextStyle(color: kTextSecondary, fontSize: 13)),
           ]),
           const SizedBox(height: 4),

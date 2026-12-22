@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart' show SelectedContent;
 
 import '../utils/decimal_input_formatter.dart';
 import '../utils/step_clamp.dart';
+import '../models/example_case.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
 import '../theme/app_theme.dart';
@@ -641,7 +642,8 @@ class PdfExportButton extends StatelessWidget {
   Future<void> _onPressed(BuildContext context) async {
     try {
       await exportTabAsPdf(
-        tabTitle: t(tabTitleKey),
+        // Marked while the tab holds the example patient.
+        tabTitle: ExampleCase.instance.reportTitle(tabTitleKey),
         filename: filename,
         sections: buildSections(),
       );

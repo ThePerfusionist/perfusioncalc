@@ -19,6 +19,31 @@ class _O2DeliveryScreenState extends State<O2DeliveryScreen> {
   _CoMode _mode = _CoMode.co;
   PatientData get pd => widget.patientData;
 
+  /// Only one of the two values is ever set; the toggle has to show that
+  /// one. Matters after a tab switch (this State is rebuilt, the entered CI
+  /// was still in effect but hidden behind an empty CO field) and when the
+  /// example patient is filled in or removed. With neither set, the user's
+  /// choice stays.
+  void _syncModeWithData() {
+    if (pd.cardiacIndex != null) {
+      _mode = _CoMode.ci;
+    } else if (pd.hzv != null) {
+      _mode = _CoMode.co;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _syncModeWithData();
+  }
+
+  @override
+  void didUpdateWidget(O2DeliveryScreen old) {
+    super.didUpdateWidget(old);
+    _syncModeWithData();
+  }
+
   /// Local rebuild of this screen instead of a global MainScreen rebuild.
   void _recalc() {
     if (mounted) setState(() {});

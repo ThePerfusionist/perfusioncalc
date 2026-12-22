@@ -67,7 +67,9 @@ class ReferencePressureScreen extends StatelessWidget {
     (
       title: t('ref_section_cvp'),
       rows: [
-        (label: 'CVP', typical: '', range: '2 – 8 cmH\u2082O'),
+        // mmHg only, like the rest of the table (maintainer request,
+        // v0.4.49). The former row "2 – 8 cmH2O" was this same range in the
+        // other unit (1 mmHg = 1.36 cmH2O).
         (label: t('ref_spontaneous'), typical: '', range: '1 – 6 mmHg'),
       ],
     ),

@@ -68,7 +68,20 @@ class CardioplegiaSettings extends ChangeNotifier {
   bool _calafioreKclInPercent = false;
   bool _calafioreMgInPercent = false;
 
-  CalafioreSyringe get calafioreSyringe => _calafioreSyringe;
+  /// Syringe of the example patient (models/example_case.dart), laid over the
+  /// stored one while the example is active. Never persisted, and dropped by
+  /// the first edit of a syringe field: from then on the user's own entries
+  /// count, without example numbers mixed in.
+  CalafioreSyringe? _exampleSyringe;
+
+  CalafioreSyringe get calafioreSyringe => _exampleSyringe ?? _calafioreSyringe;
+
+  void setExampleSyringe(CalafioreSyringe? v) {
+    if (_exampleSyringe == v) return;
+    _exampleSyringe = v;
+    notifyListeners();
+  }
+
   bool get calafioreKclInPercent => _calafioreKclInPercent;
   bool get calafioreMgInPercent => _calafioreMgInPercent;
 
@@ -196,7 +209,8 @@ class CardioplegiaSettings extends ChangeNotifier {
   ) async {
     final v = sanitizeSyringeValue(raw);
     final next = apply(_calafioreSyringe, v);
-    if (next == _calafioreSyringe) return;
+    if (next == _calafioreSyringe && _exampleSyringe == null) return;
+    _exampleSyringe = null;
     _calafioreSyringe = next;
     notifyListeners();
     try {

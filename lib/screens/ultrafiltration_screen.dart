@@ -28,6 +28,19 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen> {
       ? _UfMetric.hb
       : _UfMetric.hct;
 
+  /// Follows the data when it changes from outside, i.e. when the example
+  /// patient is filled in or removed. With neither pair set, the user's
+  /// choice stays.
+  @override
+  void didUpdateWidget(UltrafiltrationScreen old) {
+    super.didUpdateWidget(old);
+    if (patientData.ufCurrentHb != null || patientData.ufTargetHb != null) {
+      _metric = _UfMetric.hb;
+    } else if (patientData.ufCurrentHct != null || patientData.ufTargetHct != null) {
+      _metric = _UfMetric.hct;
+    }
+  }
+
   /// Local rebuild: updates only this screen, not the whole MainScreen.
   /// The (no-op) parent callback is then notified.
   void onChanged() {

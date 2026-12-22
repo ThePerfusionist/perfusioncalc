@@ -162,10 +162,11 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
           child: Row(children: [
              Icon(Icons.info_outline, color: kTextGhost, size: 14),
             const SizedBox(width: 6),
-            Text(
+            // Expanded (v0.4.49): ran off the right edge on a phone.
+            Expanded(child: Text(
               t('hypo_hint_enter'),
               style:  TextStyle(color: kTextFaint, fontSize: 12),
-            ),
+            )),
           ]),
         ),
 

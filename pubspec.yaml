@@ -9,7 +9,7 @@ description: >-
 
 publish_to: 'none'
 
-version: 0.4.48+70
+version: 0.4.49+71
 
 environment:
   # Dart 3.13 / Flutter 3.47 at least: material_ui and cupertino_ui need it.
@@ -67,6 +67,9 @@ flutter:
     # launcher/PWA icons) and would otherwise add 210 KB to the web bundle
     # for nothing.
     - assets/o2_chart.png
+    # First page of the short guide; rendered at 288 px from
+    # assets/branding/pcalc-icon.svg.
+    - assets/intro_icon.png
     # The Finck tables are native tables in the app since v0.4.40; the two
     # screenshots stay because web/cannulas.html (fallback page without
     # WebGL) shows them and the service worker precaches them for it.
