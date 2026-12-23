@@ -7,6 +7,8 @@
 # RESULT: a GitHub release with the APK (direct install) AND the AAB (Play
 # Store) as assets.
 #   APK file name:  PerfusionCalc-v0.2.1.apk
+#                   PerfusionCalc.apk (same file, fixed name) for the link
+#                   .../releases/latest/download/PerfusionCalc.apk
 #   AAB file name:  PerfusionCalc-v0.2.1.aab
 #   Release notes:  generated from the commits since the previous tag.
 #
@@ -306,6 +308,8 @@ jobs:
           VERSION="${{ github.ref_name }}"
           cp build/app/outputs/flutter-apk/app-release.apk \
              "PerfusionCalc-${VERSION}.apk"
+          # Stable name for the permanent releases/latest/download link
+          cp "PerfusionCalc-${VERSION}.apk" PerfusionCalc.apk
           cp build/app/outputs/bundle/release/app-release.aab \
              "PerfusionCalc-${VERSION}.aab"
           (cd bundle && zip -rq "../PerfusionCalc-Offline-Windows-${VERSION}.zip" .)
@@ -322,6 +326,7 @@ jobs:
           generate_release_notes: true
           files: |
             ${{ env.APK_PATH }}
+            PerfusionCalc.apk
             ${{ env.AAB_PATH }}
             ${{ env.OFFLINE_PATH }}
           body: |
