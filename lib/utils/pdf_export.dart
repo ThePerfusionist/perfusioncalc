@@ -31,6 +31,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../i18n/app_strings.dart';
+import '../models/unit_settings.dart';
 import '../main.dart' show kAppVersion;
 import 'pdf_download_stub.dart'
     if (dart.library.js_interop) 'pdf_download_web.dart';
@@ -85,6 +86,24 @@ class PdfRow {
         (value == 0 && !zeroIsValid);
     final str = missing ? '—' : value.toStringAsFixed(decimals);
     return PdfRow(label: label, value: str, unit: unit, note: note);
+  }
+
+  /// Like [PdfRow.numeric] for a quantity with a selectable unit: takes the
+  /// value in the base unit and prints it in the one chosen on screen.
+  /// [decimals] applies to the base unit.
+  factory PdfRow.quantity({
+    required UnitKind kind,
+    required String label,
+    required double? value,
+    int decimals = 2,
+  }) {
+    final u = UnitSettings.instance.of(kind);
+    return PdfRow.numeric(
+      label: label,
+      value: value == null ? null : u.fromBase(value),
+      unit: u.symbol,
+      decimals: u.decimals ?? decimals,
+    );
   }
 }
 
@@ -170,8 +189,8 @@ Future<void> exportTabAsPdf({
 // ════════════════════════════════════════════════════════════════════════════
 //
 // Combines several already-filled-in tabs (BSA, O2 delivery, electrolytes,
-// ...) into a single PDF - handy for OR documentation when several
-// parameter categories were captured for the same patient, instead of
+// ...) into a single PDF - handy when a training case covers several
+// parameter categories, instead of
 // exporting each category separately.
 //
 // Usage:
@@ -292,6 +311,10 @@ class _PdfLabels {
   final String version;
   final String reportTitle;
 
+  /// Printed in the header of every page: the PDF is the one artefact that
+  /// leaves the app, so its purpose has to be readable without the footer.
+  final String trainingMark;
+
   const _PdfLabels({
     required this.dateStr,
     required this.disclaimer,
@@ -299,6 +322,7 @@ class _PdfLabels {
     required this.exported,
     required this.version,
     required this.reportTitle,
+    required this.trainingMark,
   });
 
   factory _PdfLabels.forCurrentLocale(DateTime now) {
@@ -307,12 +331,15 @@ class _PdfLabels {
     return _PdfLabels(
       dateStr: _formatDateTime(now, locale),
       disclaimer: de
-          ? 'Nur zu Ausbildungszwecken. Keine klinische Verwendung. Keine Garantie auf Richtigkeit der Ergebnisse.'
-          : 'For educational use only. Not for clinical use. No guarantee of result accuracy.',
+          ? 'Nur zu Ausbildungszwecken. Nicht für die Anwendung am Patienten und nicht für die Patientenakte. Keine Garantie auf Richtigkeit der Ergebnisse.'
+          : 'For educational use only. Not for use on patients and not for the patient record. No guarantee of result accuracy.',
       page: de ? 'Seite' : 'Page',
       exported: de ? 'Exportiert am' : 'Exported on',
       version: 'Version',
-      reportTitle: de ? 'Perfusionsbericht' : 'Perfusion report',
+      reportTitle: de ? 'Übungsbericht' : 'Training report',
+      trainingMark: de
+          ? 'ÜBUNG – nicht für echte Patienten'
+          : 'TRAINING – not for real patients',
     );
   }
 }
@@ -345,6 +372,12 @@ pw.Widget _buildHeader({required String subtitle, required _PdfLabels labels}) {
           )),
         ]),
         pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+          pw.Text(labels.trainingMark, style: pw.TextStyle(
+            color: PdfColors.red800,
+            fontSize: 10,
+            fontWeight: pw.FontWeight.bold,
+          )),
+          pw.SizedBox(height: 2),
           pw.Text('${labels.exported} ${labels.dateStr}',
               style: const pw.TextStyle(color: PdfColors.grey600, fontSize: 9)),
         ]),

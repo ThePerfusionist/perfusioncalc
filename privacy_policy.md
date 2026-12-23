@@ -1,6 +1,6 @@
 # Datenschutzerklärung / Privacy Policy — PerfusionCalc
 
-**Stand / Last updated:** 22.12.2026 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
+**Stand / Last updated:** 23.12.2026 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
 
 Online-Fassung / online version: **https://perfusioncalc.de/privacy.html**
 
@@ -33,10 +33,10 @@ In der geräteeigenen Ablage (Android/iOS: `SharedPreferences`; Web: `localStora
 |---|---|
 | Sprachauswahl (DE/EN) | Oberflächensprache über Neustarts hinweg |
 | Design (Hell/Dunkel/System) | Darstellung |
-| Kardioplegie-Alarmeinstellungen (Intervall, Ton, Vibration, Wiederholung) | Erinnerungsfunktion |
-| del-Nido-Mischungsverhältnis | Einstellung der Einrichtung für die del-Nido-Mischung |
-| Zusammensetzung der Calafiore-Perfusorspritze (KCl- und MgSO₄-Volumen und -Konzentration, Eingabeeinheit) | Einstellung der Einrichtung, damit die Spritze nicht bei jedem Start neu eingegeben werden muss |
-| Hämatokrit des Erythrozytenkonzentrats | Einstellung der Einrichtung für die pädiatrische Transfusionsberechnung |
+| del-Nido-Mischungsverhältnis | gespeicherte Einstellung für die del-Nido-Mischung |
+| Zusammensetzung der Calafiore-Perfusorspritze (KCl- und MgSO₄-Volumen und -Konzentration, Eingabeeinheit) | gespeicherte Einstellung, damit die Spritze nicht bei jedem Start neu eingegeben werden muss |
+| Hämatokrit des Erythrozytenkonzentrats | gespeicherte Einstellung für die pädiatrische Transfusionsberechnung |
+| Gewählte Einheiten (PO₂/PCO₂, Hb, Calcium, Widerstände) | Anzeige der Werte |
 | Favorisierte Reiter | Reihenfolge der Reiter |
 | Vermerk, dass die Kurzanleitung gezeigt wurde | damit sie nur beim ersten Start von selbst erscheint |
 
@@ -46,25 +46,13 @@ Die Android-App ist ausdrücklich von der Google-Cloud-Sicherung und von der Ger
 
 ## 5. Berechtigungen der Android-App
 
-| Berechtigung | Zweck |
-|---|---|
-| `POST_NOTIFICATIONS` | Anzeige der Kardioplegie-Re-Dosis-Erinnerung |
-| `SCHEDULE_EXACT_ALARM` | zeitgenaue Auslösung dieser Erinnerung |
-| `RECEIVE_BOOT_COMPLETED` | Wiederherstellung geplanter Erinnerungen nach einem Neustart |
-| `WAKE_LOCK` | Aufwecken des Displays bei Auslösung |
-| `VIBRATE` | optionale Vibration |
-
-Die Erinnerungsfunktion ist optional und wird ausschließlich lokal auf dem Gerät geplant. Es gibt keinen Push-Dienst und keinen Server.
-
-**Der Release-Build der Android-App deklariert keine `INTERNET`-Berechtigung.** Die App ist damit technisch außerstande, Daten zu übertragen. Das ist im Manifest der veröffentlichten Fassung nachprüfbar.
+**Die Android-App verlangt keine Berechtigungen**, insbesondere keine `INTERNET`-Berechtigung. Sie ist damit technisch außerstande, Daten zu übertragen. Das ist im Manifest der veröffentlichten Fassung nachprüfbar.
 
 ## 6. Web-App (perfusioncalc.de)
 
 Die Web-App wird als statische Seite über GitHub Pages ausgeliefert (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Abruf verarbeitet GitHub als Hosting-Dienstleister technisch notwendige Verbindungsdaten — insbesondere IP-Adresse, Zeitpunkt, angeforderte Ressource und User-Agent — in Server-Logfiles. Auf diese Verarbeitung besteht kein Einfluss; sie ist für die Auslieferung jeder Webseite unvermeidbar. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am technischen Betrieb). Einzelheiten: [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) und [GitHub Pages Data Collection](https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection).
 
 Die Anwendung selbst lädt **keine** externen Ressourcen: keine CDNs, keine Schriftarten von Drittanbietern, keine Analyse-Skripte, keine Cookies. Die verwendete Schriftart (Roboto, Apache-2.0) ist seit Version 0.4.3 im Programm enthalten und wird nicht von einem Google-Server nachgeladen. Ein Service Worker legt die Programmdateien im Browser-Cache ab, damit die Anwendung offline funktioniert; dabei werden keine Eingabedaten gespeichert.
-
-Der Browser fragt beim Aktivieren der Erinnerungsfunktion nach der Berechtigung für Benachrichtigungen. Diese wird lokal erteilt und lokal ausgewertet.
 
 ## 7. Offline-Windows-Distribution
 
@@ -84,11 +72,11 @@ Ihnen stehen die Rechte nach Art. 15–21 DSGVO zu (Auskunft, Berichtigung, Lös
 
 ## 11. Kinder
 
-Die Anwendung richtet sich an medizinisches Fachpersonal und Auszubildende in der Kardiotechnik. Sie ist nicht für Kinder bestimmt und erhebt keine Daten von Kindern.
+Die Anwendung richtet sich an Erwachsene, die Kardiotechnik lernen oder lehren. Sie ist nicht für Kinder bestimmt und erhebt keine Daten von Kindern.
 
 ## 12. Kein Medizinprodukt
 
-PerfusionCalc ist ein Werkzeug für Ausbildung und persönliche Nutzung. Es ist **kein Medizinprodukt** im Sinne der Verordnung (EU) 2017/745 (MDR), ist nicht für die klinische Anwendung validiert und darf nicht als Grundlage für Diagnose, Therapieentscheidung oder Patientenbehandlung dienen. Ergebnisse sind stets gegen die Primärliteratur und die Vorgaben der eigenen Einrichtung zu prüfen.
+PerfusionCalc ist ausschließlich für Aus-, Fort- und Weiterbildung bestimmt. Es hat keine medizinische Zweckbestimmung, trägt keine CE-Kennzeichnung und ist **kein Medizinprodukt** im Sinne der Verordnung (EU) 2017/745 (MDR). Es darf nicht an Patienten angewendet werden: nicht zum Berechnen, Gegenrechnen, Überwachen oder Dokumentieren und nicht als Grundlage für Diagnose oder Therapieentscheidungen.
 
 ## 13. Änderungen
 
@@ -123,10 +111,10 @@ Only application settings are written to device storage (Android/iOS: `SharedPre
 |---|---|
 | Language (DE/EN) | interface language across restarts |
 | Theme (light/dark/system) | appearance |
-| Cardioplegia alarm settings (interval, sound, vibration, repeat) | reminder feature |
-| del Nido mixing ratio | institutional setting for the del Nido mixture |
-| Calafiore Perfusor syringe composition (KCl and MgSO₄ volume and concentration, entry unit) | institutional setting, so the syringe does not have to be re-entered on every start |
-| Hematocrit of the RBC concentrate | institutional setting for the pediatric transfusion calculation |
+| del Nido mixing ratio | saved setting for the del Nido mixture |
+| Calafiore Perfusor syringe composition (KCl and MgSO₄ volume and concentration, entry unit) | saved setting, so the syringe does not have to be re-entered on every start |
+| Hematocrit of the RBC concentrate | saved setting for the pediatric transfusion calculation |
+| Selected units (PO₂/PCO₂, Hb, calcium, resistances) | how values are displayed |
 | Favourite tabs | order of the tabs |
 | Note that the short guide has been shown | so it opens by itself on the first start only |
 
@@ -136,25 +124,13 @@ The Android app is explicitly excluded from Google cloud backup and from device-
 
 ## 5. Android permissions
 
-| Permission | Purpose |
-|---|---|
-| `POST_NOTIFICATIONS` | display the cardioplegia re-dose reminder |
-| `SCHEDULE_EXACT_ALARM` | fire that reminder on time |
-| `RECEIVE_BOOT_COMPLETED` | restore pending reminders after a restart |
-| `WAKE_LOCK` | wake the screen when a reminder fires |
-| `VIBRATE` | optional vibration |
-
-The reminder is optional and is scheduled locally on the device. There is no push service and no server.
-
-**The release build of the Android app declares no `INTERNET` permission,** which makes data transmission technically impossible. This is verifiable in the manifest of the published build.
+**The Android app requests no permissions**, in particular no `INTERNET` permission, which makes data transmission technically impossible. This is verifiable in the manifest of the published build.
 
 ## 6. Web app (perfusioncalc.de)
 
 The web app is served as a static site via GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). As hosting provider, GitHub processes technically necessary connection data in server log files — IP address, timestamp, requested resource and user agent. This processing is outside our control and is unavoidable for the delivery of any web page. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in technical operation). Details: [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) and [GitHub Pages Data Collection](https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection).
 
 The application itself loads **no** external resources: no CDNs, no third-party fonts, no analytics scripts, no cookies. The typeface used (Roboto, Apache-2.0) has been bundled with the program since version 0.4.3 and is not fetched from a Google server. A service worker caches the program files in the browser so the app works offline; no entered data is cached.
-
-When the reminder feature is enabled, the browser asks for notification permission. It is granted locally and evaluated locally.
 
 ## 7. Offline Windows distribution
 
@@ -174,11 +150,11 @@ You have the rights set out in Art. 15–21 GDPR (access, rectification, erasure
 
 ## 11. Children
 
-The application is aimed at clinical perfusion professionals and students. It is not directed at children and collects no data from children.
+The application is aimed at adults learning or teaching perfusion. It is not directed at children and collects no data from children.
 
 ## 12. Not a medical device
 
-PerfusionCalc is a tool for education and personal use. It is **not a medical device** within the meaning of Regulation (EU) 2017/745 (MDR), is not validated for clinical use, and must not be relied upon for diagnosis, treatment decisions or patient management. Results must always be verified against the primary literature and your institution's own protocols.
+PerfusionCalc is intended exclusively for education and training. It has no medical purpose, carries no CE marking and is **not a medical device** within the meaning of Regulation (EU) 2017/745 (MDR). It must not be used on patients: not for calculating, cross-checking, monitoring or documenting, and not as a basis for diagnosis or treatment decisions.
 
 ## 13. Changes
 

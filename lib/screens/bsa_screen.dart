@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/common.dart';
+import '../widgets/unit_cards.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
+import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
@@ -10,19 +12,18 @@ const _kCiKey = 'bsa_cardiac_index';
 
 class BSAScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const BSAScreen({super.key, required this.patientData, required this.onChanged});
+  const BSAScreen({super.key, required this.patientData});
   @override
   State<BSAScreen> createState() => _BSAScreenState();
 }
 
-class _BSAScreenState extends State<BSAScreen> {
+class _BSAScreenState extends State<BSAScreen>
+    with RebuildOnUnitChange {
   bool _loaded = false;
 
   /// Local rebuild of this screen instead of a global MainScreen rebuild.
   void _recalc() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   @override
@@ -39,7 +40,6 @@ class _BSAScreenState extends State<BSAScreen> {
     });
     // If the stored value was invalid, overwrite with the safe default
     if (safe != raw) await prefs.setDouble(_kCiKey, safe);
-    widget.onChanged();
   }
 
   Future<void> _saveCI(double v) async {
@@ -62,7 +62,7 @@ class _BSAScreenState extends State<BSAScreen> {
         InputCard(label: t('bsa_body_weight'), unit: 'kg', value: pd.weight,
             range: Ranges.weight,
             onChanged: (v) { pd.weight = v; _recalc(); }),
-        InputCard(label: t('bsa_current_hb'), unit: 'g/dl', value: pd.currentHb,
+        UnitInputCard(kind: UnitKind.hemoglobin, label: t('bsa_current_hb'), value: pd.currentHb,
             range: Ranges.hb,
             onChanged: (v) { pd.currentHb = v; _recalc(); }),
         InputCard(label: t('bsa_current_hct'), unit: '%', value: pd.currentHct,
@@ -126,15 +126,15 @@ class _BSAScreenState extends State<BSAScreen> {
               missingInputs: missing([hWeight]),
             ),
             SectionHeader(t('bsa_section_expected')),
-            ResultCard(
+            UnitResultCard(
+              kind: UnitKind.hemoglobin,
               label: t('bsa_expected_hb_m'),
-              unit: 'g/dl',
               value: pd.expectedHbMale,
               missingInputs: missing([hWeight, hHb, hPrim]),
             ),
-            ResultCard(
+            UnitResultCard(
+              kind: UnitKind.hemoglobin,
               label: t('bsa_expected_hb_f'),
-              unit: 'g/dl',
               value: pd.expectedHbFemale,
               missingInputs: missing([hWeight, hHb, hPrim]),
             ),
@@ -162,6 +162,7 @@ class _BSAScreenState extends State<BSAScreen> {
           AppSources.dubois,
           AppSources.silbernagl,
           AppSources.nadler,
+          AppSources.icshZwart1996,
         ]),
         const SizedBox(height: 16),
       ]),
@@ -301,7 +302,7 @@ List<PdfSection> buildBsaPdfSections(PatientData pd) => [
   PdfSection(title: t('pdf_inputs'), rows: [
     PdfRow.numeric(label: t('bsa_body_height'),     value: pd.height,         unit: 'cm'),
     PdfRow.numeric(label: t('bsa_body_weight'),     value: pd.weight,         unit: 'kg'),
-    PdfRow.numeric(label: t('bsa_current_hb'),      value: pd.currentHb,      unit: 'g/dl'),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('bsa_current_hb'), value: pd.currentHb),
     PdfRow.numeric(label: t('bsa_current_hct'),     value: pd.currentHct,     unit: '%'),
     PdfRow.numeric(label: t('bsa_priming_volume'),  value: pd.primingVolume,  unit: 'ml', decimals: 0),
     PdfRow.numeric(label: t('bsa_cardiac_index'),
@@ -313,8 +314,8 @@ List<PdfSection> buildBsaPdfSections(PatientData pd) => [
     PdfRow.numeric(label: t('bsa_result_co'),         value: pd.cardiacOutput,   unit: 'l/min'),
     PdfRow.numeric(label: t('bsa_result_bv_male'),    value: pd.bloodVolumeMale,   unit: 'l'),
     PdfRow.numeric(label: t('bsa_result_bv_female'),  value: pd.bloodVolumeFemale, unit: 'l'),
-    PdfRow.numeric(label: t('bsa_expected_hb_m'),     value: pd.expectedHbMale,    unit: 'g/dl'),
-    PdfRow.numeric(label: t('bsa_expected_hb_f'),     value: pd.expectedHbFemale,  unit: 'g/dl'),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('bsa_expected_hb_m'), value: pd.expectedHbMale),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('bsa_expected_hb_f'), value: pd.expectedHbFemale),
     PdfRow.numeric(label: t('bsa_expected_hct_m'),    value: pd.expectedHctMale,   unit: '%'),
     PdfRow.numeric(label: t('bsa_expected_hct_f'),    value: pd.expectedHctFemale, unit: '%'),
   ]),

@@ -1,24 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/unit_cards.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
+import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
 class ResistancesScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const ResistancesScreen({super.key, required this.patientData, required this.onChanged});
+  const ResistancesScreen({super.key, required this.patientData});
   @override
   State<ResistancesScreen> createState() => _ResistancesScreenState();
 }
 
-class _ResistancesScreenState extends State<ResistancesScreen> {
+class _ResistancesScreenState extends State<ResistancesScreen>
+    with RebuildOnUnitChange {
   PatientData get patientData => widget.patientData;
 
   void onChanged() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   @override
@@ -47,8 +48,8 @@ class _ResistancesScreenState extends State<ResistancesScreen> {
         InputCard(label: 'CVP', unit: 'mmHg', value: patientData.cvp,
             range: Ranges.cvp,
             onChanged: (v) { patientData.cvp = v; onChanged(); }),
-        ResultCard(label: 'SVR', unit: 'dyns/cm\u2075', value: patientData.svr,
-            rangeHint: '(900-1200 dyns/cm\u2075)', decimals: 0,
+        UnitResultCard(kind: UnitKind.resistance, switchable: true, label: 'SVR', value: patientData.svr,
+            rangeHint: unitRangeHint(UnitKind.resistance, 900, 1200), decimals: 0,
             missingInputs: missing([hCo, hMap, hCvp])),
         // ── Pulmonary ── a small gap sets the second block apart.
         const SizedBox(height: 20),
@@ -58,8 +59,8 @@ class _ResistancesScreenState extends State<ResistancesScreen> {
         InputCard(label: 'LAP', unit: 'mmHg', value: patientData.lap,
             range: Ranges.lap,
             onChanged: (v) { patientData.lap = v; onChanged(); }),
-        ResultCard(label: 'PVR', unit: 'dyns/cm\u2075', value: patientData.pvr,
-            rangeHint: '(150-300 dyns/cm\u2075)', decimals: 0,
+        UnitResultCard(kind: UnitKind.resistance, switchable: true, label: 'PVR', value: patientData.pvr,
+            rangeHint: unitRangeHint(UnitKind.resistance, 150, 300), decimals: 0,
             missingInputs: missing([hCo, hPap, hLap])),
         const SizedBox(height: 8),
         PdfExportButton(
@@ -89,7 +90,7 @@ List<PdfSection> buildResistancesPdfSections(PatientData pd) => [
     PdfRow.numeric(label: 'LAP',       value: pd.lap,    unit: 'mmHg', zeroIsValid: true),
   ]),
   PdfSection(title: t('pdf_results'), rows: [
-    PdfRow.numeric(label: 'SVR', value: pd.svr, unit: 'dyns/cm\u2075', decimals: 0),
-    PdfRow.numeric(label: 'PVR', value: pd.pvr, unit: 'dyns/cm\u2075', decimals: 0),
+    PdfRow.quantity(kind: UnitKind.resistance, label: 'SVR', value: pd.svr, decimals: 0),
+    PdfRow.quantity(kind: UnitKind.resistance, label: 'PVR', value: pd.pvr, decimals: 0),
   ]),
 ];

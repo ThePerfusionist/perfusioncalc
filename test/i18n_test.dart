@@ -29,6 +29,12 @@ void main() {
           'Not for clinical use!');
       expect(Strings.of('disclaimer_clinical', AppLocale.de),
           'Nicht für den klinischen Einsatz!');
+      // Cross-checking is named on purpose: without it, "not for clinical
+      // use" reads as if a second look at a real case were fine.
+      expect(Strings.of('disclaimer_patients', AppLocale.en),
+          contains('cross-checking'));
+      expect(Strings.of('disclaimer_patients', AppLocale.de),
+          contains('Gegenrechnen'));
     });
 
     test('Tab labels have sensible translations', () {

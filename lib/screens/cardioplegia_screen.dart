@@ -1,15 +1,8 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
 import '../models/patient_data.dart';
-import '../models/cardioplegia_alarm_settings.dart';
 import '../models/cardioplegia_settings.dart';
 import '../models/calafiore_syringe.dart';
-import '../utils/cardioplegia_alarm.dart';
-import '../utils/duration_format.dart';
-import '../utils/notification_service.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
@@ -35,8 +28,7 @@ double _percentToMmolPerMl(double percent, double molarMass) => percent * 10 / m
 
 class CardioplegiaScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const CardioplegiaScreen({super.key, required this.patientData, required this.onChanged});
+  const CardioplegiaScreen({super.key, required this.patientData});
   @override
   State<CardioplegiaScreen> createState() => _CardioplegiaScreenState();
 }
@@ -75,102 +67,25 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
   // unambiguous conversion via a fixed molar mass, so there's no reason to
   // clear the field on switch).
 
-  /// 1-second ticker that only redraws the elapsed-time readout. It is
-  /// started/stopped on demand so no timer runs while no delivery has been
-  /// recorded - and it is always cancelled in dispose(), otherwise it would
-  /// keep firing setState on a disposed State.
-  ///
-  /// It no longer raises the alarm (v0.4.47): this State is disposed
-  /// whenever another tab is shown, and the alarm went with it.
-  /// CardioplegiaAlarm does that now, ticked by the app-wide banner host.
-  Timer? _ticker;
-
-  /// Whether the OS currently permits notifications. Checked on init and
-  /// after a permission request, so the UI can point the user at the
-  /// system setting instead of silently failing to alert.
-  bool _notificationsAllowed = true;
-
-  /// Whether the notification service itself came up. Distinguished from
-  /// [_notificationsAllowed] so a failed service start is reported as such
-  /// instead of masquerading as a denied permission.
-  bool _notificationsAvailable = true;
-
-  /// The alarm settings are collapsed by default: this tab is about
-  /// cardioplegia, and the reminder is a side feature that should not
-  /// dominate the screen. Expanded state is per-session only - it is a view
-  /// preference, not a clinical setting worth persisting.
-  bool _alarmExpanded = false;
-
   @override
   void initState() {
     super.initState();
-    _syncTicker();
-    _refreshPermission();
-    // Rebuild when alarm settings change (they live in a global notifier).
-    CardioplegiaAlarmSettings.instance.addListener(_onSettingsChanged);
     CardioplegiaSettings.instance.addListener(_onSettingsChanged);
-    // ... and when a delivery is recorded from the alarm banner.
-    CardioplegiaAlarm.instance.addListener(_onAlarmChanged);
   }
 
-  Future<void> _refreshPermission() async {
-    final svc = CardioplegiaNotifications.instance;
-    await svc.ensureReady();
-    final ok = await svc.areNotificationsEnabled();
-    if (mounted) {
-      setState(() {
-        _notificationsAllowed = ok;
-        _notificationsAvailable = svc.isAvailable;
-      });
-    }
-  }
-
-  /// Rescheduling on a settings change is CardioplegiaAlarm's job (it
-  /// listens to the same notifier); the screen only redraws.
   void _onSettingsChanged() {
-    if (mounted) setState(() {});
-  }
-
-  void _onAlarmChanged() {
-    _syncTicker();
-    if (mounted) setState(() {});
-  }
-
-  /// After a permission change: what the OS holds has to follow.
-  Future<void> _reschedule() async {
-    await CardioplegiaAlarm.instance.reschedule();
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    _ticker?.cancel();
-    // The banner is NOT dismissed here any more (v0.4.47): it belongs to
-    // the whole app and has to survive a tab switch.
-    CardioplegiaAlarmSettings.instance.removeListener(_onSettingsChanged);
     CardioplegiaSettings.instance.removeListener(_onSettingsChanged);
-    CardioplegiaAlarm.instance.removeListener(_onAlarmChanged);
     super.dispose();
   }
 
-  void _syncTicker() {
-    final needsTicker = patientData.cardioplegiaLastDoseAt != null;
-    if (needsTicker && _ticker == null) {
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (!mounted) return;
-        setState(() {});
-      });
-    } else if (!needsTicker && _ticker != null) {
-      _ticker!.cancel();
-      _ticker = null;
-    }
-  }
-
   /// Local rebuild: updates only this screen, not the whole MainScreen.
-  /// The (no-op) parent callback is then notified.
   void onChanged() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   void _switchProtocol(_CardioProtocol protocol) {
@@ -224,7 +139,7 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
 
         // Protocol background (grey box) sits at the end, directly above the
         // PDF export: it is reference text that does not change during a
-        // case, so it should not push the timer and the inputs down the
+        // case, so it should not push the inputs down the
         // screen (moved from the top of each section in v0.4.38).
         _protocolInfoCard(lines: _protocolInfoLines()),
 
@@ -333,7 +248,7 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
   // resistance - so the Perfusor rate must track the CURRENT flow to keep
   // the delivered [K+] constant for whichever dose is currently selected.
   //
-  // Layout order (v0.4.38): timer -> dose -> per-dose targets -> flow ->
+  // Layout order (v0.4.38): dose -> per-dose targets -> flow ->
   // results ("Kardioplegievolumen") -> syringe. The syringe is prepared once
   // and persisted (CardioplegiaSettings), so it moved below the values that
   // actually change from dose to dose.
@@ -376,14 +291,6 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
         : mgConcMmol;
 
     return Column(children: [
-      // Re-dose stopwatch: Calafiore is intermittent, the window opens at
-      // 15 min and is exceeded past 20 min.
-      _doseTimerCard(
-        dueAfterMin: 15,
-        overdueAfterMin: 20,
-        windowText: t('cardio_timer_window_calafiore'),
-      ),
-
       // ── Dose number selector (1-6, intermittent sequence) ───────────────
       Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -504,15 +411,6 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
     final hTime = (v: patientData.cardioplegiaBretschneiderTime, label: t('cardio_bret_time'));
 
     return Column(children: [
-      // Re-dose stopwatch: Bretschneider is a single shot whose protection
-      // window closes at ~180 min - warn 30 min ahead so there is time to
-      // prepare a re-infusion rather than being surprised at the limit.
-      _doseTimerCard(
-        dueAfterMin: 150,
-        overdueAfterMin: 180,
-        windowText: t('cardio_timer_window_bret'),
-      ),
-
       SectionHeader(t('cardio_bret_pump_section')),
       InputCard(label: t('cardio_bret_flow'), unit: 'ml/min', value: patientData.cardioplegiaBretschneiderFlow,
           range: Ranges.cardioplegiaBretschneiderFlow,
@@ -524,325 +422,6 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
           decimals: 0, missingInputs: missing([hFlow, hTime])),
     ]);
   }
-
-  /// The test button rings the real alarm - own tone, banner, and on
-  /// Android the insistent notification - until "Stop alarm" or the ring
-  /// limit, so the user hears exactly what a case will sound like.
-  Future<void> _testAlert() async {
-    await CardioplegiaAlarm.instance.startTest();
-    // Rebuild so a failure message appears right after pressing the button
-    // instead of only on the next repaint.
-    if (mounted) setState(() {});
-  }
-
-  Widget _doseTimerCard({required double dueAfterMin, required double overdueAfterMin, required String windowText}) {
-    final last = patientData.cardioplegiaLastDoseAt;
-    final elapsed = last == null ? null : DateTime.now().difference(last);
-    final status = elapsed == null
-        ? null
-        : PatientData.cardioplegiaDoseStatus(
-            elapsed: elapsed,
-            dueAfterMin: dueAfterMin,
-            overdueAfterMin: overdueAfterMin,
-          );
-
-    final (statusColor, statusText) = switch (status) {
-      CardioplegiaDoseStatus.overdue => (const Color(0xFFE57373), t('cardio_timer_status_overdue')),
-      CardioplegiaDoseStatus.due => (const Color(0xFFFFA726), t('cardio_timer_status_due')),
-      CardioplegiaDoseStatus.ok => (kGold, t('cardio_timer_status_ok')),
-      null => (kTextFaint, t('cardio_timer_never')),
-    };
-
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: kCardColor,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: status == CardioplegiaDoseStatus.ok || status == null
-                ? Colors.transparent
-                : statusColor,
-            width: 1.5,
-          ),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('cardio_timer_section'), style: TextStyle(color: kText, fontSize: 14)),
-              Text(windowText, style: TextStyle(color: kTextMuted, fontSize: 11)),
-            ])),
-            const SizedBox(width: 10),
-            Text(elapsed == null ? '—' : formatElapsed(elapsed),
-                style: TextStyle(color: statusColor, fontSize: 26, fontWeight: FontWeight.w500)),
-          ]),
-          const SizedBox(height: 4),
-          Row(children: [
-            Icon(
-              status == CardioplegiaDoseStatus.overdue
-                  ? Icons.warning_amber_rounded
-                  : (status == CardioplegiaDoseStatus.due ? Icons.notifications_active_outlined : Icons.info_outline),
-              color: statusColor, size: 14),
-            const SizedBox(width: 6),
-            Expanded(child: Text(statusText, style: TextStyle(color: statusColor, fontSize: 12))),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: _timerBtn(
-              icon: Icons.play_arrow_rounded,
-              label: t('cardio_timer_dose_now'),
-              filled: true,
-              onTap: () {
-                // Records the timestamp in PatientData, restarts the alarm
-                // schedule and closes a banner that may be up.
-                unawaited(CardioplegiaAlarm.instance.recordDelivery(patientData));
-                _syncTicker();
-                widget.onChanged();
-              },
-            )),
-            if (last != null) ...[
-              const SizedBox(width: 8),
-              Expanded(child: _timerBtn(
-                icon: Icons.restart_alt,
-                label: t('cardio_timer_reset'),
-                filled: false,
-                onTap: () {
-                  unawaited(CardioplegiaAlarm.instance.resetDelivery(patientData));
-                  _syncTicker();
-                  widget.onChanged();
-                },
-              )),
-            ],
-          ]),
-          const SizedBox(height: 6),
-          Text(t('cardio_timer_hint'), style: TextStyle(color: kTextFaint, fontSize: 10.5)),
-          Divider(color: kDivider, height: 20),
-          _alarmSettings(),
-        ]),
-      ),
-    );
-  }
-
-  /// Alert configuration. Lives inside the timer card because it only ever
-  /// governs that timer; all values are persisted by
-  /// CardioplegiaAlarmSettings and restored on the next app start.
-  Widget _alarmSettings() {
-    final st = CardioplegiaAlarmSettings.instance;
-
-    // One-line summary so the collapsed state still shows what is armed.
-    final summary = st.enabled
-        ? '${st.triggerMinutes.toStringAsFixed(0)} min'
-            '${st.sound ? " · ${t('cardio_alarm_sound')}" : ""}'
-            '${st.vibration ? " · ${t('cardio_alarm_vibration')}" : ""}'
-        : t('cardio_alarm_off');
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      // Header row doubles as the expand/collapse control.
-      InkWell(
-        onTap: () => setState(() => _alarmExpanded = !_alarmExpanded),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(children: [
-            Icon(st.enabled ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
-                size: 16, color: st.enabled ? kGold : kTextMuted),
-            const SizedBox(width: 8),
-            Text(t('cardio_alarm_section'), style: TextStyle(color: kText, fontSize: 13)),
-            const SizedBox(width: 8),
-            Expanded(child: Text(summary,
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: st.enabled ? kGold : kTextFaint, fontSize: 12))),
-            Switch(value: st.enabled, onChanged: (v) {
-              // Switching on is a user gesture: the browser lets the alarm
-              // tone play later only if audio was unlocked by one.
-              if (v) unawaited(CardioplegiaAlarm.instance.primeSound());
-              st.setEnabled(v);
-              if (v) setState(() => _alarmExpanded = true);
-            }),
-            Icon(_alarmExpanded ? Icons.expand_less : Icons.expand_more,
-                size: 18, color: kTextMuted),
-          ]),
-        ),
-      ),
-
-      // Problems stay visible even when collapsed - they need action.
-      // The raw platform message is shown whenever there is one, not only
-      // when the service failed to start: a notification that silently does
-      // not appear is just as broken, and the message names the reason.
-      if (CardioplegiaNotifications.instance.lastError != null)
-        // SelectionArea + Text rather than SelectableText (v0.4.41): the
-        // message is there to be copied into a bug report, and on a phone
-        // browser a SelectableText never shows its copy menu (see
-        // SourceButton._refTile).
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: SelectionArea(
-            child: Text(
-              CardioplegiaNotifications.instance.lastError!,
-              style: TextStyle(color: kTextFaint, fontSize: 10.5),
-            ),
-          ),
-        ),
-      if (!_notificationsAvailable) ...[
-        _noteRow(Icons.error_outline, t('cardio_alarm_unavailable'),
-            color: const Color(0xFFE57373), textColor: kTextSecondary),
-        // No "retry" on platforms where it can never succeed
-        // (Windows/Linux, audit R-2). A button that is guaranteed to fail
-        // sends troubleshooting in the wrong direction — the message next to
-        // it already says the platform is unsupported.
-        if (!CardioplegiaNotifications.instance.platformUnsupported) ...[
-          const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: _timerBtn(
-              icon: Icons.refresh,
-              label: t('cardio_alarm_retry'),
-              filled: false,
-              onTap: () async {
-                await CardioplegiaNotifications.instance.ensureReady();
-                await _refreshPermission();
-                await _reschedule();
-              },
-            ),
-          ),
-        ],
-      ],
-      if (_notificationsAvailable && !_notificationsAllowed && st.enabled) ...[
-        _noteRow(Icons.notifications_off_outlined, t('cardio_alarm_perm_missing'),
-            color: const Color(0xFFFFA726), textColor: kTextSecondary),
-        const SizedBox(height: 4),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: _timerBtn(
-            icon: Icons.notifications_active_outlined,
-            label: t('cardio_alarm_grant'),
-            filled: true,
-            onTap: () async {
-              await CardioplegiaNotifications.instance.requestPermission();
-              await _refreshPermission();
-              await _reschedule();
-            },
-          ),
-        ),
-      ],
-
-      if (st.enabled && _alarmExpanded) ...[
-        const SizedBox(height: 8),
-        // Trigger time: stepper plus presets instead of a full-width slider,
-        // which took a disproportionate amount of vertical space.
-        Row(children: [
-          Expanded(child: Text(t('cardio_alarm_trigger'),
-              style: TextStyle(color: kTextSecondary, fontSize: 12))),
-          _stepBtn(Icons.remove, () => st.setTriggerMinutes(st.triggerMinutes - 1)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('${st.triggerMinutes.toStringAsFixed(0)} min',
-                style: TextStyle(color: kGold, fontSize: 14, fontWeight: FontWeight.w500)),
-          ),
-          _stepBtn(Icons.add, () => st.setTriggerMinutes(st.triggerMinutes + 1)),
-        ]),
-        const SizedBox(height: 4),
-        Wrap(spacing: 4, runSpacing: 4, children: [
-          for (final m in const [5.0, 10.0, 15.0, 20.0, 30.0, 60.0])
-            _presetChip(m, st.triggerMinutes == m, () => st.setTriggerMinutes(m)),
-        ]),
-        const SizedBox(height: 8),
-        // Three toggles as chips in one wrapped row instead of three
-        // full-width switch rows.
-        Wrap(spacing: 4, runSpacing: 4, children: [
-          _optionChip(t('cardio_alarm_sound'), st.sound, (v) => st.setSound(v)),
-          _optionChip(t('cardio_alarm_vibration'), st.vibration, (v) => st.setVibration(v)),
-          _optionChip(t('cardio_alarm_repeat'), st.repeat, (v) => st.setRepeat(v)),
-          _plainChip(Icons.play_arrow_rounded, t('cardio_alarm_test'), _testAlert),
-        ]),
-        const SizedBox(height: 6),
-        Text(
-            (kIsWeb ? t('cardio_alarm_scope_web') : t('cardio_alarm_scope_hint'))
-                .replaceAll('{min}', '${CardioplegiaAlarm.kRingLimit.inMinutes}'),
-            style: TextStyle(color: kTextFaint, fontSize: 10)),
-      ],
-    ]);
-  }
-
-  Widget _stepBtn(IconData icon, VoidCallback onTap) => Semantics(
-    button: true,
-    excludeSemantics: true,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 26, height: 26,
-        decoration: BoxDecoration(color: kSurfaceWash, shape: BoxShape.circle),
-        child: Icon(icon, size: 15, color: kTextSecondary),
-      ),
-    ),
-  );
-
-  Widget _presetChip(double minutes, bool active, VoidCallback onTap) {
-    return Semantics(
-      button: true,
-      selected: active,
-      label: '${minutes.toStringAsFixed(0)} min',
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          decoration: BoxDecoration(
-            color: active ? kGold.withValues(alpha: 0.18) : kSurfaceWash,
-            border: Border.all(color: active ? kGold : Colors.transparent, width: 1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(minutes.toStringAsFixed(0),
-              style: TextStyle(color: active ? kGold : kTextSecondary, fontSize: 11.5,
-                  fontWeight: active ? FontWeight.bold : FontWeight.normal)),
-        ),
-      ),
-    );
-  }
-
-  Widget _optionChip(String label, bool active, ValueChanged<bool> onChanged) {
-    return Semantics(
-      toggled: active,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: () => onChanged(!active),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-          decoration: BoxDecoration(
-            color: active ? kGold.withValues(alpha: 0.18) : kSurfaceWash,
-            border: Border.all(color: active ? kGold : Colors.transparent, width: 1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(active ? Icons.check : Icons.close, size: 12,
-                color: active ? kGold : kTextMuted),
-            const SizedBox(width: 4),
-            Text(label, style: TextStyle(color: active ? kGold : kTextSecondary, fontSize: 11.5)),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Widget _plainChip(IconData icon, String label, VoidCallback onTap) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(color: kTableHeaderBg, borderRadius: BorderRadius.circular(12)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 13, color: kTextSecondary),
-          const SizedBox(width: 4),
-          Text(label, style: TextStyle(color: kTextSecondary, fontSize: 11.5)),
-        ]),
-      ),
-    ),
-  );
 
   // ── del Nido: ratio, mixture, delivery time and dose per kg ─────────────
   // The institutional setup drives both pumps from one setting: crystalloid
@@ -861,14 +440,6 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
     final hWeight = (v: patientData.cardioplegiaWeight, label: t('bsa_body_weight'));
 
     return Column(children: [
-      // Re-dose stopwatch: del Nido is a single dose effective for ~90 min,
-      // warn 15 min ahead of that.
-      _doseTimerCard(
-        dueAfterMin: 75,
-        overdueAfterMin: 90,
-        windowText: t('cardio_interval_delnido'),
-      ),
-
       // ── Persisted mixing ratio ──────────────────────────────────────────
       SectionHeader(t('cardio_dn_ratio_section')),
       InputCard(
@@ -945,33 +516,6 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
     );
   }
 
-  Widget _timerBtn({required IconData icon, required String label, required bool filled, required VoidCallback onTap}) {
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(
-            color: filled ? kGold : kSurfaceWash,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 16, color: filled ? Colors.black : kTextSecondary),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(
-              color: filled ? Colors.black : kTextSecondary,
-              fontSize: 12.5,
-              fontWeight: filled ? FontWeight.bold : FontWeight.normal,
-            )),
-          ]),
-        ),
-      ),
-    );
-  }
-
   Widget _noteRow(IconData icon, String text, {Color? color, Color? textColor}) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -998,7 +542,6 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
             // choice made for one dose never silently carries over.
             patientData.cardioplegiaCalafioreTargetKAlt = null;
           });
-          widget.onChanged();
         },
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),

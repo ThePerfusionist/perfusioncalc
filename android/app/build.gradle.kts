@@ -16,27 +16,18 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.perfusioncalc"
-    // flutter_local_notifications 23 is built against API 37; Flutter 3.50
-    // still defaults to 36. maxOf() keeps a later Flutter default if it
-    // rises past 37. Only the compile SDK moves: targetSdk (below) stays on
-    // Flutter's default, so runtime behaviour on devices does not change.
-    compileSdk = maxOf(37, flutter.compileSdkVersion)
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        // Required by flutter_local_notifications (it uses java.time APIs
-        // that need desugaring on older Android API levels).
-        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
         applicationId = "com.perfusioncalc"
-        // flutter_local_notifications v21 raised its floor to Android 7.0
-        // (API 24). Flutter's own default currently sits at 24 as well, but
-        // it is a moving target - taking the maximum keeps the build correct
-        // if Flutter ever lowers it, and follows Flutter upwards if it rises.
+        // Android 7.0 (API 24), Flutter's own default at the time of writing.
+        // Taking the maximum follows Flutter upwards but never below 24.
         minSdk = maxOf(24, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -74,10 +65,7 @@ android {
                 }
                 signingConfigs.getByName("debug")
             }
-            // R8 strips the generic signatures that Gson's TypeToken needs,
-            // which made every SCHEDULED notification crash the app with
-            // "Missing type parameter" the moment it fired. proguard-rules.pro
-            // keeps those signatures and the plugin's model classes.
+            // No project-specific keep rules at present, see the file.
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -97,9 +85,4 @@ kotlin {
 
 flutter {
     source = "../.."
-}
-
-dependencies {
-    // Needed for flutter_local_notifications' java.time usage on older APIs.
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

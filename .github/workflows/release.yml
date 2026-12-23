@@ -275,7 +275,7 @@ jobs:
           cp -r build/web/. bundle/web/
 
           # Ship a portable web server (Apache-2.0). Version AND hash are
-          # pinned: this caddy.exe is distributed to clinical workstations
+          # pinned: this caddy.exe is distributed to target machines
           # under our release name. Without a pin the build is not
           # reproducible (two builds of the same tag can contain different
           # binaries) and a delivered bundle cannot be verified afterwards.
@@ -350,8 +350,8 @@ jobs:
             [OFFLINE_WINDOWS.md](https://github.com/ThePerfusionist/perfusioncalc/blob/main/OFFLINE_WINDOWS.md)
             for details, including the checksums of the bundled Caddy.
 
-            > **⚠️ Disclaimer** This application is intended only for educational and personal use.
-            > It is not validated for clinical use and must not be used for medical diagnosis, treatment decisions, or patient management.
+            > **⚠️ Disclaimer** This application is intended exclusively for education and training.
+            > It has no medical purpose, carries no CE marking and must not be used on patients: not for calculating, cross-checking or documenting, and not for diagnosis or treatment decisions.
             > No guarantee of accuracy. Always verify results with primary sources and qualified professionals.
 
       # ── 11. Remove signing material from the runner workspace ─────────

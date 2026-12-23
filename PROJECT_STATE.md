@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.50+72 · 12 tabs · **417 tests** (21 files, incl. widget tests) · i18n complete
+**State:** v0.4.51+73 · 12 tabs · **366 tests** (19 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -16,15 +16,16 @@ EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 | Always deliver a **complete cumulative ZIP** of every file ever changed | partial diffs caused `flutter analyze` errors in the past |
 | **Compiler availability depends on the assistant's environment** — the claude.ai chat container cannot install Flutter (network allow-list); a Claude Code cloud session can (Flutter 3.44.8 cloned from GitHub for v0.4.38, downloaded from storage.googleapis.com for v0.4.42 and, as 3.50.2, for v0.4.43, each with an Android release build) | without a toolchain: substitute checks (`tool/verify/consistency_check.py` plus targeted greps) and no Dart delivered as ready-to-paste |
 | The maintainer runs `flutter analyze` / `flutter test` and reports back | the maintainer's run on the CI-pinned SDK stays the reference, even when the assistant compiled too |
-| Verify formulas numerically **before** implementing them | clinical app — arithmetic errors are safety relevant |
+| Verify formulas numerically **before** implementing them | people learn from these numbers — a plausible wrong one does damage |
 | **Peer-reviewed primary sources only**, no textbooks | explicit maintainer requirement |
 | A ZIP cannot delete files → list deletions explicitly in the accompanying text | packaging can only add and overwrite |
+| **Every delivery comes with a commit description**: title plus one short line per file, deleted files included | the maintainer matches changes to versions by it (request of 23 December 2026) |
 | **Never ship a generated file that cannot be correct here** (`pubspec.lock`) | see § 5, rule 15 |
 
 ### Standard verification after every change
 
 ```bash
-python3 tool/verify/consistency_check.py     # 15 cross-language checks
+python3 tool/verify/consistency_check.py     # 19 cross-language checks
 flutter analyze && flutter test              # on the maintainer's machine
 ```
 
@@ -68,8 +69,8 @@ lib/
     ranges.dart          plausibility ranges (UI warning only, never blocking)
     cardioplegia_settings.dart      persisted del Nido mixing ratio + Calafiore syringe
     calafiore_syringe.dart          pure value object: syringe composition + derived [K+]/[Mg2+]
-    cardioplegia_alarm_settings.dart persisted re-dose alarm + firing schedule
     transfusion_settings.dart        persisted RBC unit haematocrit
+    unit_settings.dart               persisted display units (§ 7.5q)
     example_case.dart                example patient: fill, restore, PDF marking
     favourite_tabs.dart              persisted favourites + tab order
     intro_state.dart                 "short guide shown" flag
@@ -82,27 +83,22 @@ lib/
   widgets/common.dart    InputCard, ResultCard, SectionHeader,
                          PdfExportButton, SourceButton, AppSources, colour tokens
   widgets/tab_help.dart  "?" help per tab + example patient banner
-  widgets/in_app_alert.dart  re-dose alarm banner + its host (MaterialApp.builder)
-  utils/                 pdf_export, duration_format, step_clamp,
-                         decimal_input_formatter, notification_service,
-                         cardioplegia_alarm (alarm state machine),
-                         alarm_sound_web/_stub (Web Audio tone)
+  widgets/unit_cards.dart  UnitInputCard, UnitResultCard, RebuildOnUnitChange
+  utils/                 pdf_export, step_clamp, decimal_input_formatter,
+                         external_link
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    21 files, 417 tests
+test/                    19 files, 366 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
-tool/sounds/             make_alarm_tone.py (writes both copies of the alarm tone)
 ```
 
 ### State handling
 
 - `PatientData` and `BgaModel` live in `MainScreen` and are passed down, which
   is why `_exportCombinedReport()` can reach them directly.
-- Screens call `setState` locally; the parent callback is `_noop`. A global
-  rebuild was the cause of stuttering while typing.
-- Timer and timestamp state belongs in `PatientData` so it survives tab
-  switches.
+- Screens call `setState` locally and report nothing to `MainScreen`. A
+  global rebuild was the cause of stuttering while typing.
 
 ### Critical pitfalls
 
@@ -114,6 +110,9 @@ tool/sounds/             make_alarm_tone.py (writes both copies of the alarm ton
 - Colour tokens in `common.dart` are **getters** (theme dependent), not
   `const` — so `Color?` plus `?? kText` in default parameters.
 - `debugPrint`, never `print` (lint `avoid_print`).
+- **Values in models and formulas are always in the base unit.** A field for
+  PO₂, PCO₂, Hb, calcium or a resistance is a `UnitInputCard` /
+  `UnitResultCard`, its PDF row a `PdfRow.quantity`, never a hard-coded unit.
 
 ---
 
@@ -207,49 +206,11 @@ getters — which keeps `PatientData` free of singleton dependencies and
 testable. At 80 % the numbers match the old 4:1 values exactly (backward
 compatibility covered by a test).
 
-### Interval timer
+### No timer, no alarm
 
-⚠️ **Chrome for Android throws on `new Notification()`** ("Illegal
-constructor") — there `ServiceWorkerRegistration.showNotification()` is
-mandatory. Order: **constructor first** (desktop, free), service worker as a
-fallback with a 2 s timeout, otherwise `ready` hangs forever when none is
-registered.
-
-A click on a notification raised through the service worker path is delivered
-to the **worker**, not the page, so the Dart `onclick` cannot work for it. The
-`notificationclick` handler in `web/sw.js` focuses or opens the window
-instead — **do not remove one without the other.**
-
-**Alarm since v0.4.47** (§ 7.5l): the app's own tone, repeated until
-acknowledged, for at most `CardioplegiaAlarm.kRingLimit` (5 min); after that
-the banner stays, amber, until someone taps **Delivery now** or **Stop
-alarm**. Nothing ends an episode on a timer.
-
-- **State machine:** `utils/cardioplegia_alarm.dart` (`CardioplegiaAlarm`).
-  Bound to `PatientData` in `MainScreen`, ticked once a second by the banner
-  host — **not** by the cardioplegia screen, whose State is disposed on every
-  tab switch (it took the old alarm with it).
-- **Android sound:** scheduled with the OS when the delivery is recorded. One
-  alarm channel per sound/vibration combination (Android 8+ ignores the
-  per-notification flags), tone `res/raw/cardioplegia_alarm.wav` on the
-  **alarm** stream, `FLAG_INSISTENT`, `timeoutAfter` = ring time, then a
-  silent follow-up notification (ids 4221–4232) so the lock screen still
-  shows it. `res/raw/keep.xml` protects the tone from resource shrinking.
-- **Web sound:** placed on the **AudioContext clock** in advance
-  (`utils/alarm_sound_web.dart`) — Chrome throttles timers in hidden tabs to
-  once a minute, the audio clock is not throttled. Needs a prior tap
-  (autoplay rule): "Delivery now", the alarm switch and the test button prime
-  it.
-- **Banner** (`widgets/in_app_alert.dart`, `CardioplegiaAlarmHost` in
-  `MaterialApp.builder`): above every tab, route and dialog; still not a
-  modal, so the calculators stay usable. Red while ringing, amber when quiet
-  („Noch nicht quittiert · Alarmton beendet", „Fällig seit HH:MM").
-  `liveRegion: true` for screen readers.
-- **The tone** is generated by `tool/sounds/make_alarm_tone.py` (stdlib only,
-  deterministic): a glockenspiel-like G-major arpeggio above 750 Hz, on
-  purpose unlike any IEC 60601-1-8 alarm melody, so nobody in theatre mistakes
-  it for the HLM or a monitor. Both copies must be byte-identical
-  (consistency check 13b).
+Removed in v0.4.51 (§ 7.5p). The published re-dose intervals are reference text
+in the grey info box. **Do not reintroduce a stopwatch, reminder or
+notification**: it is the part that spoke most clearly for use during surgery.
 
 **Windows build:** plugins need symlink support → enable developer mode
 (`start ms-settings:developers`).
@@ -291,12 +252,10 @@ its protocol-specific pressure instead.
 | **Play Data safety form** | fill in using `docs/PLAY_DATA_SAFETY.md`. Category **Education**, not Medical. |
 | **RBC unit haematocrit 0.55** | deliberately left as is. Configurable in the pediatric tab since v0.4.4 and printed in the PDF. |
 | **Postal address in the privacy policy** | deliberately omitted by the controller. Art. 13(1)(a) GDPR formally requires it. |
-| **ProGuard `-keep` rules** | deliberately kept. Cost: a few hundred KB of APK size. Removing them only shows its effect in a release build and the failure mode is a crash when a scheduled reminder fires. Test recipe in `proguard-rules.pro`. |
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
 | Safari PDF export | the only fix from block E without confirmation — needs a Mac or iPhone. |
 | **Flutter pin 3.44.8 → 3.50.2** | done in v0.4.43 (§ 7.5h): `material_ui` / `cupertino_ui`, AGP 9.3.1, Gradle 9.5.1, built-in Kotlin. |
-| **`flutter_local_notifications` 23** | done in v0.4.46 (§ 7.5k): 23.2.0, `compileSdk` 37, target stays 36. Dependabot keeps holding back its majors (24+). |
-| **Re-dose alarm (v0.4.47)** | works on the maintainer's devices (§ 7.5l). Ring limit fixed at 5 min (`kRingLimit`); a setting for it only if asked for. |
+| **Dosing calculators in a learning app** | cardioplegia, electrolytes and transfusion stay as they are for now (maintainer decision, 23 December 2026). To be discussed with a specialist lawyer. See § 7.5p. |
 | **Info dialog links (v0.4.48)** | to try on a device: GitHub → browser, contact → mail program, long press → copy menu. See § 7.5m. |
 | **Finck full-flow band boundaries (v0.4.45)** | to confirm by the maintainer: 10 kg → 7 – 10, 20 kg → 10 – 20, 25 kg → ≥ 25. See § 7.5j. |
 | **Start page with tiles** (all tabs with icon and one-line description) · **search across tabs** ("SVR" → Resistances) | on the list since v0.4.49, deliberately not built yet (maintainer decision, Dec 2026). |
@@ -1081,6 +1040,82 @@ letter. Reproduced at a system font size of 130 %.
   100, 130 and 200 % text size.
 
 New entries belong in the tab list or in the info dialog, not in a third row.
+
+### 7.5p Intended purpose: education only (v0.4.51)
+
+Maintainer decision of 23 December 2026, after a review of the medical device
+question (Regulation (EU) 2017/745): PerfusionCalc is and stays a **learning
+app**. It is not to be used on patients, and that includes cross-checking.
+
+The intended purpose follows from what the manufacturer states in the app, the
+instructions and the descriptions (Art. 2(12)), and a disclaimer does not help
+if other statements contradict it. Up to v0.4.50 some did: README (dark theme
+"used in the operating theatre", report "for OR documentation"), SECURITY.md
+("used to check numbers that inform clinical work"), OFFLINE_WINDOWS.md. These
+and the matching code comments were changed. Older entries in this file are
+left as they were written.
+
+- Disclaimer: "Only for personal use!" replaced by "Not for calculating,
+  cross-checking or documenting on real patients!".
+- Tab help and saved settings speak of practising.
+- PDF: every page is marked "TRAINING – not for real patients"; the combined
+  report is called "Training report".
+- `manifest.json`: category *education* only.
+- Consistency check 19 fails on wording that contradicts the purpose.
+
+**Re-dose alarm and stopwatch removed** (same version, maintainer decision).
+Both existed to time a real case and had little to teach; the intervals are
+still there as text. Gone with them:
+
+- `flutter_local_notifications` and `timezone`, the alarm tone and its
+  generator, the banner host, the notification handler in `web/sw.js`,
+  consistency check 13b.
+- **Every Android permission.** The release manifest requests none.
+- Core library desugaring, `compileSdk` 37 (back to Flutter's default) and the
+  Gson keep rules in `proguard-rules.pro` — all three were there for the
+  notification plugin only.
+- The stored alarm settings (`cpl_alarm_*`): `CardioplegiaSettings.load()`
+  deletes them once.
+
+§§ 7.5k and 7.5l describe the removed state and stay as history.
+
+**No formula or range changed.** Whether the remaining dosing calculators fit a
+learning app in their present form is open, see § 6.
+
+### 7.5q Selectable units, cleanup (v0.4.51)
+
+**Units** (maintainer request, 23 December 2026). Switch on the card, choice
+shared by all tabs and the PDF, persisted (`unit_*` keys):
+
+| Quantity | Base unit | Alternatives | Factor |
+|---|---|---|---|
+| PO₂, PCO₂ | mmHg | kPa | 0.133322 |
+| Hb | g/dl | g/l, mmol/l | 10 · 0.6206 (monomer, ICSH 1995, [40]) |
+| Calcium | mmol/l | mg/dl | 4.008 |
+| SVR, PVR | dyn·s/cm⁵ | WU | 1/80 |
+
+- Conversion happens in `unit_cards.dart` and `PdfRow.quantity` only. No
+  formula, range or stored value changed.
+- `InputCard` rewrites its text when the unit changes **even with the cursor in
+  the field**: otherwise the old number would stand next to the new unit. The
+  KCl/MgSO₄ switch uses the same card and gets this, too.
+- Blood pressures stay in mmHg. Lactate was considered and left out: the app has
+  no lactate field.
+- Corrected along the way: sodium, potassium and calcium were labelled "mmol"
+  instead of "mmol/l"; "mmol/L", "L/min" and "dyns/cm⁵" unified; the PaCO₂
+  tooltip carried the note for mixed venous PO₂.
+
+**Sign error in the rule-of-thumb table** (hypothermia tab), found while looking
+at the kPa display: the total column multiplied the per-degree rule by
+`temp - 37`, although the rules are stated per degree *below* 37 °C. At 28 °C it
+read +45 mmHg, +18 mmHg and −0.135 instead of −45, −18 and +0.135. Only that
+column was affected; the corrected values above it come from `BgaModel` and were
+right. The rules themselves are unchanged. Now covered by a test.
+
+**Cleanup.** Removed: the `onChanged` callback every screen took and
+`MainScreen` answered with an empty function, five unused icon files. The DOI
+and PMID of Skimming 1997 [14] were wrong and are corrected. Kept on purpose:
+the hidden Buckberg protocol with its tests.
 
 ### 7.6 Rules for future audits
 

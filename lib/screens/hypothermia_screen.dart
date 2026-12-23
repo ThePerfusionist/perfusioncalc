@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/bga_model.dart';
 import '../widgets/common.dart';
+import '../widgets/unit_cards.dart';
 import '../models/ranges.dart';
+import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
@@ -10,20 +12,19 @@ import '../utils/pdf_export.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 class HypothermiaScreen extends StatefulWidget {
   final BgaModel bgaModel;
-  final VoidCallback onChanged;
-  const HypothermiaScreen({super.key, required this.bgaModel, required this.onChanged});
+  const HypothermiaScreen({super.key, required this.bgaModel});
   @override
   State<HypothermiaScreen> createState() => _HypothermiaScreenState();
 }
 
-class _HypothermiaScreenState extends State<HypothermiaScreen> {
+class _HypothermiaScreenState extends State<HypothermiaScreen>
+    with RebuildOnUnitChange {
   // The model belongs to MainScreen (like PatientData for the other tabs),
   // so the combined report can reach it; this is only a shorthand.
   BgaModel get _model => widget.bgaModel;
 
   void _rebuild() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   // Table data: [Level, Range, Circulatory arrest, O2 requirement]
@@ -136,16 +137,16 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
         range: Ranges.temperature,
         onChanged: (v) { _model.temp = v; _rebuild(); },
       ),
-      InputCard(
-        label: t('hypo_pao2'), unit: 'mmHg',
+      UnitInputCard(
+        kind: UnitKind.gasPressure, label: t('hypo_pao2'),
         value: _model.paO2, step: 1.0,
         range: Ranges.paO2,
         onChanged: (v) { _model.paO2 = v; _rebuild(); },
       ),
-      InputCard(
-        label: t('hypo_paco2'), unit: 'mmHg',
+      UnitInputCard(
+        kind: UnitKind.gasPressure, label: t('hypo_paco2'),
         value: _model.paCO2, step: 1.0,
-        range: const Range(10, 100, 'mmHg', noteKey: 'range_note_pv_o2'),
+        range: Ranges.paCO2,
         onChanged: (v) { _model.paCO2 = v; _rebuild(); },
       ),
       InputCard(
@@ -175,9 +176,9 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
         SectionHeader(t('hypo_section_corrected')),
 
         if (hasCorrPaO2) ...[
-          ResultCard(
+          UnitResultCard(
+            kind: UnitKind.gasPressure,
             label: t('hypo_corr_pao2'),
-            unit: 'mmHg',
             value: _model.corrPaO2!,
             decimals: 1,
             rangeHint: 'PO\u2082(T) = PO\u2082(37) \u00d7 e^(f\u1d40\u00d7\u0394T)  ·  Severinghaus 1979, Eq. 3',
@@ -190,9 +191,9 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
         ],
 
         if (hasCorrCO2)
-          ResultCard(
+          UnitResultCard(
+            kind: UnitKind.gasPressure,
             label: t('hypo_corr_paco2'),
-            unit: 'mmHg',
             value: _model.corrPaCO2!,
             decimals: 1,
             rangeHint: 'PCO\u2082(T) = PCO\u2082(37) \u00d7 10^(0.0185\u00d7\u0394T)  ·  Bradley & Severinghaus 1956',
@@ -210,10 +211,10 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
         if (_model.hco3 != null)
           ResultCard(
             label: t('hypo_hco3'),
-            unit: 'mmol/L',
+            unit: 'mmol/l',
             value: _model.hco3!,
             decimals: 1,
-            rangeHint: 'HCO\u2083\u207b = 0.0307 \u00d7 PCO\u2082 \u00d7 10^(pH\u22126.105)  ·  Severinghaus 1966',
+            rangeHint: 'HCO\u2083\u207b = 0.0307 \u00d7 PCO\u2082 \u00d7 10^(pH\u22126.105), PCO\u2082 in mmHg  ·  Severinghaus 1966',
           ),
 
         if (_model.satFromPaO2 != null)
@@ -222,7 +223,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
             unit: '%',
             value: _model.satFromPaO2!,
             decimals: 1,
-            rangeHint: 'S = (23400\u00d7(PO\u2082\u00b3+150\u00d7PO\u2082)\u207b\u00b9 + 1)\u207b\u00b9  ·  Severinghaus 1979, Eq. 1',
+            rangeHint: 'S = (23400\u00d7(PO\u2082\u00b3+150\u00d7PO\u2082)\u207b\u00b9 + 1)\u207b\u00b9, PO\u2082 in mmHg  ·  Severinghaus 1979, Eq. 1',
           ),
 
         // Clinical thumb rules
@@ -242,17 +243,31 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
 
   // ── Thumb-rule table (same style as hypo table) ───────────────────────────
   Widget _thumbRuleTable() {
-    final dT = _model.temp != null ? _model.temp! - 37.0 : null;
+    // Degrees BELOW 37 °C, as the heading of the table states the rules. Up to
+    // v0.4.50 this was temp - 37, which turned every sign in the total column
+    // around: +45 mmHg for PaO2 at 28 °C, while the corrected value above the
+    // table fell.
+    final below = _model.temp != null ? 37.0 - _model.temp! : null;
 
-    String delta(double factor, int dec) {
-      if (dT == null) return '–';
-      final v = dT * factor;
-      return '${v >= 0 ? '+' : ''}${v.toStringAsFixed(dec)}';
+    String delta(double perDegree, int dec) {
+      if (below == null) return '–';
+      final v = below * perDegree;
+      return '${v < 0 ? '\u2212' : '+'}${v.abs().toStringAsFixed(dec)}';
     }
 
+    // The rules are stated in mmHg; in kPa they get two decimals.
+    final u = UnitSettings.instance.of(UnitKind.gasPressure);
+    final dec = u.decimals ?? 0;
+    List<String> gasRow(String name, double perDegree) => [
+          name,
+          '\u2212 ${u.fromBase(perDegree).toStringAsFixed(dec)} ${u.symbol} / °C',
+          delta(-u.fromBase(perDegree), dec),
+          u.symbol,
+        ];
+
     final rows = [
-      ['PaO\u2082',  '\u2212 5 mmHg / °C', delta(-5, 0),    'mmHg'],
-      ['PaCO\u2082', '\u2212 2 mmHg / °C', delta(-2, 0),    'mmHg'],
+      gasRow('PaO\u2082', 5),
+      gasRow('PaCO\u2082', 2),
       ['pH',         '+0.015 / °C',         delta(0.015, 3), ''],
     ];
 
@@ -279,7 +294,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
           final i = e.key;
           final r = e.value;
           final isLast = i == rows.length - 1;
-          final isDelta = dT != null && r[2] != '–';
+          final isDelta = below != null && r[2] != '–';
           return Container(
             decoration: BoxDecoration(
               color: i.isOdd ? kRowStripeA : kRowStripeB,
@@ -366,15 +381,15 @@ class _HypothermiaScreenState extends State<HypothermiaScreen> {
 List<PdfSection> buildHypothermiaPdfSections(BgaModel model) => [
   PdfSection(title: t('pdf_inputs'), rows: [
     PdfRow.numeric(label: t('hypo_temp'),  value: model.temp,  unit: '°C',   decimals: 1),
-    PdfRow.numeric(label: t('hypo_pao2'),  value: model.paO2,  unit: 'mmHg', decimals: 0),
-    PdfRow.numeric(label: t('hypo_paco2'), value: model.paCO2, unit: 'mmHg', decimals: 0),
+    PdfRow.quantity(kind: UnitKind.gasPressure, label: t('hypo_pao2'), value: model.paO2, decimals: 0),
+    PdfRow.quantity(kind: UnitKind.gasPressure, label: t('hypo_paco2'), value: model.paCO2, decimals: 0),
     PdfRow.numeric(label: t('hypo_ph'),    value: model.pH,    unit: '',     decimals: 2),
   ]),
   PdfSection(title: t('pdf_results'), rows: [
-    PdfRow.numeric(label: t('hypo_corr_pao2'),  value: model.corrPaO2,  unit: 'mmHg',  decimals: 1),
-    PdfRow.numeric(label: t('hypo_corr_paco2'), value: model.corrPaCO2, unit: 'mmHg',  decimals: 1),
+    PdfRow.quantity(kind: UnitKind.gasPressure, label: t('hypo_corr_pao2'), value: model.corrPaO2, decimals: 1),
+    PdfRow.quantity(kind: UnitKind.gasPressure, label: t('hypo_corr_paco2'), value: model.corrPaCO2, decimals: 1),
     PdfRow.numeric(label: t('hypo_corr_ph'),    value: model.corrPH,    unit: '',      decimals: 3),
-    PdfRow.numeric(label: t('hypo_hco3'),       value: model.hco3,      unit: 'mmol/L',decimals: 1),
+    PdfRow.numeric(label: t('hypo_hco3'),       value: model.hco3,      unit: 'mmol/l',decimals: 1),
     PdfRow.numeric(label: t('hypo_sat'),        value: model.satFromPaO2, unit: '%',  decimals: 1),
   ]),
 ];

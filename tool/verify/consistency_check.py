@@ -401,8 +401,7 @@ def check_privacy_pair() -> None:
 
 # ═══════════════════════════════════════════════════════════════════════════
 # 11. Standalone HTML pages carry a CSP
-#     K-3: they sit in the hard precache and are served offline on clinical
-#     devices.
+#     K-3: they sit in the hard precache and are served offline.
 # ═══════════════════════════════════════════════════════════════════════════
 def check_html_csp() -> None:
     section("CSP")
@@ -522,55 +521,6 @@ def check_sdk_table() -> None:
     if stale:
         warn("SDK table", f"assessed in {doc_rel} but no longer in "
                           f"pubspec.yaml: {stale}")
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 13b. Re-dose alarm tone: one sound, two copies, kept from shrinking
-#      v0.4.47: Android plays res/raw/cardioplegia_alarm.wav through the
-#      notification channel, the web build plays assets/sounds/… through Web
-#      Audio. Both are written by tool/sounds/make_alarm_tone.py. Three ways
-#      for this to break silently:
-#        * the copies drift apart - the platforms then sound different,
-#        * the Dart code names a resource that does not exist - the channel
-#          falls back to the default sound, with no error anywhere,
-#        * resource shrinking (on by default in Flutter release builds)
-#          drops the file, because it is only referenced by name - same
-#          symptom, and only in release builds.
-# ═══════════════════════════════════════════════════════════════════════════
-def check_alarm_tone() -> None:
-    section("Alarm tone")
-    raw_rel = "android/app/src/main/res/raw/cardioplegia_alarm.wav"
-    web_rel = "assets/sounds/cardioplegia_alarm.wav"
-    missing = [r for r in (raw_rel, web_rel) if not os.path.exists(os.path.join(ROOT, r))]
-    if missing:
-        return fail("Alarm tone", f"missing: {missing} - run tool/sounds/make_alarm_tone.py")
-    with open(os.path.join(ROOT, raw_rel), "rb") as a, open(os.path.join(ROOT, web_rel), "rb") as b:
-        if a.read() != b.read():
-            fail("Alarm tone", f"{raw_rel} and {web_rel} differ - regenerate both "
-                               f"with tool/sounds/make_alarm_tone.py")
-        else:
-            ok("Android and web copies are identical")
-
-    svc = read("lib/utils/notification_service.dart")
-    name = re.search(r"alarmSoundResource\s*=\s*'([a-z0-9_]+)'", svc)
-    if not name or name.group(1) != "cardioplegia_alarm":
-        fail("Alarm tone", "notification_service.dart does not name the raw resource "
-                           "'cardioplegia_alarm'")
-    else:
-        ok("notification channel names the existing raw resource")
-
-    keep_rel = "android/app/src/main/res/raw/keep.xml"
-    keep = read(keep_rel) if os.path.exists(os.path.join(ROOT, keep_rel)) else ""
-    if "@raw/cardioplegia_alarm" not in keep:
-        fail("Alarm tone", f"{keep_rel} does not keep @raw/cardioplegia_alarm - "
-                           f"release builds would drop the tone")
-    else:
-        ok("raw resource protected from resource shrinking")
-
-    if web_rel not in read("pubspec.yaml"):
-        fail("Alarm tone", f"{web_rel} is not listed under assets: in pubspec.yaml")
-    else:
-        ok("web copy is a declared asset")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -715,7 +665,7 @@ def check_source_refs() -> None:
 #
 #     Deliberately limited to workflows. The console output of start.bat and
 #     serve.ps1 stays German on purpose (PROJECT_STATE § 7.8): it is read by
-#     staff at the clinical workstation.
+#     the people who use the offline package.
 # ═══════════════════════════════════════════════════════════════════════════
 def check_published_strings() -> None:
     section("Published strings")
@@ -804,6 +754,35 @@ def check_workflows() -> None:
             ok(f"{name}: valid YAML, all run blocks syntactically correct")
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# 19. Intended purpose: published texts must not contradict it
+#     The app is intended for education only (PROJECT_STATE § 7.5p). What the
+#     manufacturer writes in instructions and descriptions defines that
+#     purpose, so one sentence about use in theatre undoes the disclaimer.
+#     Up to v0.4.50 README, SECURITY and OFFLINE_WINDOWS each had one.
+# ═══════════════════════════════════════════════════════════════════════════
+def check_intended_purpose() -> None:
+    section("Intended purpose")
+    files = ("README.md", "SECURITY.md", "OFFLINE_WINDOWS.md", "pubspec.yaml",
+             "privacy_policy.md", "web/privacy.html", "web/manifest.json",
+             "web/index.html", "lib/i18n/app_strings.dart",
+             "lib/utils/pdf_export.dart", ".github/workflows/release.yml")
+    contradicting = re.compile(
+        r"operating (?:theatre|room)|\bOR (?:documentation|tablet|table)\b"
+        r"|medical calculator|clinical tool|clinical workstation"
+        r"|inform clinical work|personal use(?! but cannot be published)"
+        r"|persönliche[nr]? Nutzung|Perfusionsbericht|Perfusion report"
+        r"|\bim OP\b|OP-Dokumentation", re.I)
+    hits = [f"{f}: {m.group(0)}" for f in files
+            for m in contradicting.finditer(read(f))]
+    if hits:
+        fail("Intended purpose",
+             "wording that contradicts 'education only':\n        "
+             + "\n        ".join(hits))
+    else:
+        ok(f"{len(files)} published files state education only")
+
+
 def main() -> int:
     print(f"\n{DIM}PerfusionCalc — repository consistency check{OFF}")
     print(f"{DIM}Repository: {ROOT}{OFF}")
@@ -812,8 +791,9 @@ def main() -> int:
                   check_defaults_not_in_pdf, check_listeners, check_code_hygiene,
                   check_privacy_pair, check_html_csp,
                   check_unreferenced_web_files, check_sdk_table,
-                  check_alarm_tone, check_lockfile, check_source_refs,
-                  check_published_strings, check_workflows):
+                  check_lockfile, check_source_refs,
+                  check_published_strings, check_workflows,
+                  check_intended_purpose):
         try:
             check()
         except Exception as e:  # a broken check must not abort the run

@@ -15,7 +15,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perfusion_calc/models/patient_data.dart';
 import 'package:perfusion_calc/models/calafiore_syringe.dart';
-import 'package:perfusion_calc/models/cardioplegia_alarm_settings.dart';
 
 void main() {
   // ════════════════════════════════════════════════════════════════════════
@@ -845,89 +844,6 @@ void main() {
       expect((PatientData()..cardioplegiaDelNidoCrystalloid = 800).delNidoDeliveryTimeMin, 0);
       // Total per kg needs the weight as well as the volume
       expect((PatientData()..cardioplegiaDelNidoCrystalloid = 800).delNidoTotalPerKg(80), 0);
-    });
-  });
-
-  group('Cardioplegia - alarm fire schedule', () {
-    // Pure schedule function, so the firing behaviour is testable without a
-    // clock or a real alarm.
-    int fires(Duration d, {bool enabled = true, double trigger = 15, bool repeat = false}) =>
-        CardioplegiaAlarmSettings.expectedFireCount(
-            elapsed: d, enabled: enabled, triggerMinutes: trigger, repeat: repeat);
-
-    test('Disabled alarm never fires', () {
-      expect(fires(const Duration(minutes: 60), enabled: false), 0);
-    });
-
-    test('Does not fire before the trigger point', () {
-      expect(fires(const Duration(minutes: 14, seconds: 59)), 0);
-    });
-
-    test('Fires once at the trigger point and stays at one without repeat', () {
-      expect(fires(const Duration(minutes: 15)), 1);
-      expect(fires(const Duration(minutes: 90)), 1);
-    });
-
-    test('With repeat enabled it fires once per completed interval', () {
-      expect(fires(const Duration(minutes: 15), repeat: true), 1);
-      expect(fires(const Duration(minutes: 30), repeat: true), 2);
-      expect(fires(const Duration(minutes: 44), repeat: true), 2);
-      expect(fires(const Duration(minutes: 45), repeat: true), 3);
-    });
-
-    test('A custom trigger time is honoured', () {
-      expect(fires(const Duration(minutes: 20), trigger: 25), 0);
-      expect(fires(const Duration(minutes: 25), trigger: 25), 1);
-    });
-
-    test('Zero or negative trigger time never fires (guards against div/0)', () {
-      expect(fires(const Duration(minutes: 60), trigger: 0), 0);
-      expect(fires(const Duration(minutes: 60), trigger: -5), 0);
-    });
-  });
-
-  group('Cardioplegia - re-dose interval timer', () {
-    // Pure status function, deliberately taking an elapsed Duration rather
-    // than reading the clock, so the thresholds are deterministic here.
-    // Calafiore thresholds: due at 15 min, overdue past 20 min.
-    // Bretschneider thresholds: due at 150 min, overdue past 180 min.
-
-    CardioplegiaDoseStatus calafiore(Duration d) => PatientData.cardioplegiaDoseStatus(
-        elapsed: d, dueAfterMin: 15, overdueAfterMin: 20);
-
-    test('Calafiore: fresh dose is within the interval', () {
-      expect(calafiore(const Duration(minutes: 0)), CardioplegiaDoseStatus.ok);
-      expect(calafiore(const Duration(minutes: 14, seconds: 59)), CardioplegiaDoseStatus.ok);
-    });
-
-    test('Calafiore: re-dose window opens exactly at 15 min', () {
-      expect(calafiore(const Duration(minutes: 15)), CardioplegiaDoseStatus.due);
-      expect(calafiore(const Duration(minutes: 19, seconds: 59)), CardioplegiaDoseStatus.due);
-    });
-
-    test('Calafiore: interval is exceeded from 20 min on', () {
-      expect(calafiore(const Duration(minutes: 20)), CardioplegiaDoseStatus.overdue);
-      expect(calafiore(const Duration(minutes: 45)), CardioplegiaDoseStatus.overdue);
-    });
-
-    test('Bretschneider: 180 min single-shot window with a 30 min warning lead', () {
-      CardioplegiaDoseStatus bret(Duration d) => PatientData.cardioplegiaDoseStatus(
-          elapsed: d, dueAfterMin: 150, overdueAfterMin: 180);
-      expect(bret(const Duration(minutes: 60)), CardioplegiaDoseStatus.ok);
-      expect(bret(const Duration(minutes: 150)), CardioplegiaDoseStatus.due);
-      expect(bret(const Duration(minutes: 179)), CardioplegiaDoseStatus.due);
-      expect(bret(const Duration(minutes: 180)), CardioplegiaDoseStatus.overdue);
-    });
-
-    test('Sub-minute resolution: seconds are honoured, not truncated to whole minutes', () {
-      // 14:30 must still be "ok" and 15:00 must flip to "due" - a
-      // minutes-only implementation would round 14:30 up and fire early.
-      expect(calafiore(const Duration(minutes: 14, seconds: 30)), CardioplegiaDoseStatus.ok);
-      expect(calafiore(const Duration(minutes: 15, seconds: 1)), CardioplegiaDoseStatus.due);
-    });
-
-    test('No delivery recorded by default', () {
-      expect(PatientData().cardioplegiaLastDoseAt, isNull);
     });
   });
 

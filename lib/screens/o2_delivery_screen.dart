@@ -1,21 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/unit_cards.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
+import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
 class O2DeliveryScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const O2DeliveryScreen({super.key, required this.patientData, required this.onChanged});
+  const O2DeliveryScreen({super.key, required this.patientData});
   @override
   State<O2DeliveryScreen> createState() => _O2DeliveryScreenState();
 }
 
 enum _CoMode { co, ci }
 
-class _O2DeliveryScreenState extends State<O2DeliveryScreen> {
+class _O2DeliveryScreenState extends State<O2DeliveryScreen>
+    with RebuildOnUnitChange {
   _CoMode _mode = _CoMode.co;
   PatientData get pd => widget.patientData;
 
@@ -47,7 +49,6 @@ class _O2DeliveryScreenState extends State<O2DeliveryScreen> {
   /// Local rebuild of this screen instead of a global MainScreen rebuild.
   void _recalc() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   void _switchMode(_CoMode mode) {
@@ -56,7 +57,6 @@ class _O2DeliveryScreenState extends State<O2DeliveryScreen> {
       if (mode == _CoMode.co) { pd.cardiacIndex = null; }
       else { pd.hzv = null; }
     });
-    widget.onChanged();
   }
 
   @override
@@ -73,22 +73,22 @@ class _O2DeliveryScreenState extends State<O2DeliveryScreen> {
         InputCard(label: t('o2_bsa'), unit: 'm\u00b2', value: pd.kof, step: 0.01,
             range: Ranges.bsa,
             onChanged: (v) { pd.kof = v; _recalc(); }),
-        InputCard(label: 'PaO\u2082', unit: 'mmHg', value: pd.paO2,
+        UnitInputCard(kind: UnitKind.gasPressure, label: 'PaO\u2082', value: pd.paO2,
             range: Ranges.paO2,
             onChanged: (v) { pd.paO2 = v; _recalc(); }),
         InputCard(label: 'SaO\u2082', unit: '%', value: pd.saO2,
             range: Ranges.saO2,
             onChanged: (v) { pd.saO2 = v; _recalc(); }),
-        InputCard(label: t('o2_art_hb'), unit: 'g/dl', value: pd.artHb,
+        UnitInputCard(kind: UnitKind.hemoglobin, label: t('o2_art_hb'), value: pd.artHb,
             range: Ranges.hb,
             onChanged: (v) { pd.artHb = v; _recalc(); }),
-        InputCard(label: 'PvO\u2082', unit: 'mmHg', value: pd.pvO2,
+        UnitInputCard(kind: UnitKind.gasPressure, label: 'PvO\u2082', value: pd.pvO2,
             range: Ranges.pvO2,
             onChanged: (v) { pd.pvO2 = v; _recalc(); }),
         InputCard(label: 'SvO\u2082', unit: '%', value: pd.svO2,
             range: Ranges.svO2,
             onChanged: (v) { pd.svO2 = v; _recalc(); }),
-        InputCard(label: t('o2_ven_hb'), unit: 'g/dl', value: pd.venHb,
+        UnitInputCard(kind: UnitKind.hemoglobin, label: t('o2_ven_hb'), value: pd.venHb,
             range: Ranges.hb,
             onChanged: (v) { pd.venHb = v; _recalc(); }),
         // ── Calculated results ────────────────────────────────────────────
@@ -155,11 +155,11 @@ class _O2DeliveryScreenState extends State<O2DeliveryScreen> {
             ResultCard(label: 'O\u2082-ER',   unit: '%',              value: pd.o2er,
                 rangeHint: '(22-35%)',
                 missingInputs: [...missing(cavInputs), ...coDerivedMissing()]),
-            ResultCard(label: t('o2_min_co'), unit: 'L/min',
+            ResultCard(label: t('o2_min_co'), unit: 'l/min',
                 value: pd.minCardiacOutput,
                 rangeHint: t('o2_min_at'),
                 missingInputs: missing([hArtHb, hSaO2, hPaO2, hBsa])),
-            ResultCard(label: t('o2_min_hb'), unit: 'g/dl',
+            UnitResultCard(kind: UnitKind.hemoglobin, label: t('o2_min_hb'),
                 value: pd.minHb,
                 rangeHint: t('o2_min_at'),
                 missingInputs: [...missing([hSaO2, hPaO2, hBsa]), ...coDerivedMissing()]),
@@ -196,6 +196,7 @@ class _O2DeliveryScreenState extends State<O2DeliveryScreen> {
           AppSources.huefner,
           AppSources.dijkhuizen1977,
           AppSources.eactsKunst2024,
+          AppSources.icshZwart1996,
         ]),
         const SizedBox(height: 16),
       ]),
@@ -413,12 +414,12 @@ class _CoCiCardState extends State<_CoCiCard> {
 List<PdfSection> buildO2PdfSections(PatientData pd) => [
   PdfSection(title: t('pdf_inputs'), rows: [
     PdfRow.numeric(label: t('o2_bsa'),    value: pd.kof,    unit: 'm²'),
-    PdfRow.numeric(label: 'PaO\u2082',    value: pd.paO2,   unit: 'mmHg'),
+    PdfRow.quantity(kind: UnitKind.gasPressure, label: 'PaO\u2082', value: pd.paO2),
     PdfRow.numeric(label: 'SaO\u2082',    value: pd.saO2,   unit: '%'),
-    PdfRow.numeric(label: t('o2_art_hb'), value: pd.artHb,  unit: 'g/dl'),
-    PdfRow.numeric(label: 'PvO\u2082',    value: pd.pvO2,   unit: 'mmHg'),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('o2_art_hb'), value: pd.artHb),
+    PdfRow.quantity(kind: UnitKind.gasPressure, label: 'PvO\u2082', value: pd.pvO2),
     PdfRow.numeric(label: 'SvO\u2082',    value: pd.svO2,   unit: '%'),
-    PdfRow.numeric(label: t('o2_ven_hb'), value: pd.venHb,  unit: 'g/dl'),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('o2_ven_hb'), value: pd.venHb),
     PdfRow.numeric(label: t('o2_co_label'), value: pd.hzv,  unit: 'l/min'),
     PdfRow.numeric(label: t('o2_ci_label'), value: pd.cardiacIndex, unit: 'l/min/m²'),
   ]),
@@ -432,6 +433,6 @@ List<PdfSection> buildO2PdfSections(PatientData pd) => [
     PdfRow.numeric(label: 'VO\u2082i',     value: pd.vo2i,   unit: 'ml/min/m²',      decimals: 0),
     PdfRow.numeric(label: 'O\u2082-ER',    value: pd.o2er,   unit: '%'),
     PdfRow.numeric(label: t('o2_min_co'),  value: pd.minCardiacOutput, unit: 'l/min'),
-    PdfRow.numeric(label: t('o2_min_hb'),  value: pd.minHb,  unit: 'g/dl'),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('o2_min_hb'), value: pd.minHb),
   ]),
 ];

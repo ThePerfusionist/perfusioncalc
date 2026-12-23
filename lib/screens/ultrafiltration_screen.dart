@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/unit_cards.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
+import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
 class UltrafiltrationScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const UltrafiltrationScreen({super.key, required this.patientData, required this.onChanged});
+  const UltrafiltrationScreen({super.key, required this.patientData});
   @override
   State<UltrafiltrationScreen> createState() => _UltrafiltrationScreenState();
 }
@@ -18,7 +19,8 @@ class UltrafiltrationScreen extends StatefulWidget {
 /// (Hct or Hb) is ever populated at a time, the other is cleared on switch.
 enum _UfMetric { hct, hb }
 
-class _UltrafiltrationScreenState extends State<UltrafiltrationScreen> {
+class _UltrafiltrationScreenState extends State<UltrafiltrationScreen>
+    with RebuildOnUnitChange {
   PatientData get patientData => widget.patientData;
 
   // Derive the initial toggle position from whatever data is already
@@ -42,10 +44,8 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen> {
   }
 
   /// Local rebuild: updates only this screen, not the whole MainScreen.
-  /// The (no-op) parent callback is then notified.
   void onChanged() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   void _switchMetric(_UfMetric metric) {
@@ -63,7 +63,6 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen> {
         patientData.ufTargetHct = null;
       }
     });
-    widget.onChanged();
   }
 
   @override
@@ -105,7 +104,9 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen> {
             border: Border.all(color: kGold.withValues(alpha: 0.3), width: 1),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text(t('uf_metric_label'), style: TextStyle(color: kText, fontSize: 14)),
+            // Flexible (v0.4.51): overflowed a small phone at large text sizes.
+            Flexible(child: Text(t('uf_metric_label'), style: TextStyle(color: kText, fontSize: 14))),
+            const SizedBox(width: 8),
             Container(
               decoration: BoxDecoration(color: kTableHeaderBg, borderRadius: const BorderRadius.all(Radius.circular(20))),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -116,26 +117,21 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen> {
           ]),
         ),
 
-        InputCard(
-          label: isHct ? t('uf_current_hct') : t('uf_current_hb'),
-          unit: isHct ? '%' : 'g/dl',
-          value: isHct ? patientData.ufCurrentHct : patientData.ufCurrentHb,
-          range: isHct ? Ranges.hct : Ranges.hb,
-          onChanged: (v) {
-            if (isHct) { patientData.ufCurrentHct = v; } else { patientData.ufCurrentHb = v; }
-            onChanged();
-          },
-        ),
-        InputCard(
-          label: isHct ? t('uf_target_hct') : t('uf_target_hb'),
-          unit: isHct ? '%' : 'g/dl',
-          value: isHct ? patientData.ufTargetHct : patientData.ufTargetHb,
-          range: isHct ? Ranges.hct : Ranges.hb,
-          onChanged: (v) {
-            if (isHct) { patientData.ufTargetHct = v; } else { patientData.ufTargetHb = v; }
-            onChanged();
-          },
-        ),
+        if (isHct) ...[
+          InputCard(label: t('uf_current_hct'), unit: '%', value: patientData.ufCurrentHct,
+              range: Ranges.hct,
+              onChanged: (v) { patientData.ufCurrentHct = v; onChanged(); }),
+          InputCard(label: t('uf_target_hct'), unit: '%', value: patientData.ufTargetHct,
+              range: Ranges.hct,
+              onChanged: (v) { patientData.ufTargetHct = v; onChanged(); }),
+        ] else ...[
+          UnitInputCard(kind: UnitKind.hemoglobin, label: t('uf_current_hb'), value: patientData.ufCurrentHb,
+              range: Ranges.hb,
+              onChanged: (v) { patientData.ufCurrentHb = v; onChanged(); }),
+          UnitInputCard(kind: UnitKind.hemoglobin, label: t('uf_target_hb'), value: patientData.ufTargetHb,
+              range: Ranges.hb,
+              onChanged: (v) { patientData.ufTargetHb = v; onChanged(); }),
+        ],
 
         if (showTargetWarning)
           Padding(
@@ -179,6 +175,7 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen> {
         SourceButton(refs: [
           AppSources.klineberg1984,
           AppSources.hensley2024,
+          AppSources.icshZwart1996,
         ]),
         const SizedBox(height: 16),
       ]),
@@ -220,8 +217,8 @@ List<PdfSection> buildUltrafiltrationPdfSections(PatientData pd) => [
     PdfRow.numeric(label: t('uf_current_volume'), value: pd.ufCurrentVolume, unit: 'ml', decimals: 0),
     PdfRow.numeric(label: t('uf_current_hct'),    value: pd.ufCurrentHct,    unit: '%'),
     PdfRow.numeric(label: t('uf_target_hct'),     value: pd.ufTargetHct,     unit: '%'),
-    PdfRow.numeric(label: t('uf_current_hb'),     value: pd.ufCurrentHb,     unit: 'g/dl'),
-    PdfRow.numeric(label: t('uf_target_hb'),      value: pd.ufTargetHb,      unit: 'g/dl'),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('uf_current_hb'), value: pd.ufCurrentHb),
+    PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('uf_target_hb'), value: pd.ufTargetHb),
   ]),
   // 0 ml is a result here: "the target is not reachable by filtration, or
   // has already been reached". The screen showed 0, the PDF showed "—".

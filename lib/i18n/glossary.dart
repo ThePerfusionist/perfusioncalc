@@ -84,6 +84,7 @@ const List<GlossaryEntry> kGlossary = [
   GlossaryEntry.same('V-V', 'Veno-venous (ECMO)', 'Venovenös (ECMO)'),
   GlossaryEntry.same('VO₂', 'Oxygen consumption', 'Sauerstoffverbrauch'),
   GlossaryEntry.same('VO₂i', 'Oxygen consumption index – per m² body surface area', 'Sauerstoffverbrauchs-Index – pro m² Körperoberfläche'),
+  GlossaryEntry.same('WU', 'Wood unit, 1 mmHg·min/l = 80 dyn·s/cm⁵', 'Wood-Einheit, 1 mmHg·min/l = 80 dyn·s/cm⁵'),
 ];
 
 /// Lower case, subscripts as plain digits, umlauts folded, separators

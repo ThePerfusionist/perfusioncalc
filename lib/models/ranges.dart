@@ -41,11 +41,13 @@ class Range {
 
   /// For tooltip display: "5–20 g/dl".
   ///
-  /// Whole numbers print without a decimal tail - Range(30, 230, 'cm')
-  /// rendered as "30.0–230.0 cm" before, and that string appears in every
-  /// plausibility tooltip.
-  static String _n(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  /// At most two decimals, no trailing zeros: "30–230 cm", and "2.48–13.65
+  /// mmol/l" for a range converted into another unit (models/
+  /// unit_settings.dart).
+  static String _n(double v) => v
+      .toStringAsFixed(2)
+      .replaceAll(RegExp(r'0+$'), '')
+      .replaceAll(RegExp(r'\.$'), '');
 
   String get display => '${_n(min)}–${_n(max)} $unit';
 }
@@ -78,6 +80,8 @@ class Ranges {
       noteKey: 'range_note_pa_o2');
   static const pvO2 = Range(10, 80, 'mmHg',
       noteKey: 'range_note_pv_o2');
+  static const paCO2 = Range(10, 100, 'mmHg',
+      noteKey: 'range_note_pa_co2');
   static const saO2 = Range(50, 100, '%',
       noteKey: 'range_note_sa_o2');
   static const svO2 = Range(30, 90, '%',

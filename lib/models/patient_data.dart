@@ -659,42 +659,4 @@ class PatientData {
     if (flow == null || time == null || flow <= 0 || time <= 0) return 0;
     return _safe(flow * time);
   }
-
-  // ── Cardioplegia re-dose interval timer ─────────────────────────────────
-  // Both protocols are time-critical in opposite ways: Calafiore is
-  // intermittent and must be re-given every 15-20 min, while Bretschneider
-  // is a single shot whose protection window closes at ~180 min. A single
-  // "time since last dose" clock serves both - only the thresholds differ.
-  //
-  // The timestamp lives here (not in the screen's State) so it survives tab
-  // switches and rebuilds, exactly like every other case value.
-  DateTime? cardioplegiaLastDoseAt;
-
-  /// Status of the re-dose interval. Kept as a pure function of an elapsed
-  /// Duration rather than reading the clock internally, so it stays
-  /// deterministic and unit-testable; the screen supplies
-  /// DateTime.now().difference(cardioplegiaLastDoseAt).
-  static CardioplegiaDoseStatus cardioplegiaDoseStatus({
-    required Duration elapsed,
-    required double dueAfterMin,
-    required double overdueAfterMin,
-  }) {
-    final minutes = elapsed.inSeconds / 60.0;
-    if (minutes >= overdueAfterMin) return CardioplegiaDoseStatus.overdue;
-    if (minutes >= dueAfterMin) return CardioplegiaDoseStatus.due;
-    return CardioplegiaDoseStatus.ok;
-  }
-}
-
-/// Where the case currently sits inside the protocol's re-dose window.
-enum CardioplegiaDoseStatus {
-  /// Comfortably inside the interval.
-  ok,
-
-  /// The re-dose window has opened (Calafiore) or the protection window is
-  /// running short (Bretschneider) - prepare the next delivery.
-  due,
-
-  /// The interval has been exceeded.
-  overdue,
 }

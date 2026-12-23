@@ -1,28 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Cardioplegia re-dose reminder (scheduled local notifications).
-         POST_NOTIFICATIONS: required from Android 13 to post at all.
-         SCHEDULE_EXACT_ALARM: on Android 12+ exact alarms need a separate,
-         user-revocable permission; without it the OS downgrades delivery to
-         inexact, which is not good enough for a timed clinical reminder.
-         NotificationService.requestPermission() asks for it explicitly and
-         zonedSchedule() falls back to inexactAllowWhileIdle if it is denied.
-
-         USE_EXACT_ALARM is deliberately NOT declared. It is a Play Store
-         restricted permission, granted only to apps whose CORE function is
-         alarms, timers or calendars (Play Console policy "Exact alarm
-         permissions"). PerfusionCalc is a calculator with an optional
-         re-dose reminder, so declaring it risks rejection of the release.
-         SCHEDULE_EXACT_ALARM covers the same functionality; the only
-         difference for the user is a one-time system prompt.
-
-         WAKE_LOCK: lets the reminder wake the screen.
-         RECEIVE_BOOT_COMPLETED: re-registers pending alarms after a
-         restart so a scheduled reminder is not lost. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <uses-permission android:name="android.permission.VIBRATE"/>
-    <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="PerfusionCalc"
         android:name="${applicationName}"
@@ -54,20 +30,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- flutter_local_notifications: delivers scheduled reminders and
-             restores them after a device restart. -->
-        <receiver android:exported="false"
-            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        <receiver android:exported="false"
-            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
-                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
-                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
-            </intent-filter>
-        </receiver>
-
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

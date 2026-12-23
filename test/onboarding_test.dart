@@ -193,9 +193,8 @@ void main() {
       expect(cfg.calafioreSyringe, const CalafioreSyringe(kclVolume: 45));
     });
 
-    test('The re-dose timer and the dose number are left alone', () {
+    test('The dose number is left alone', () {
       example.apply('tab_cardioplegia');
-      expect(pd.cardioplegiaLastDoseAt, isNull);
       expect(pd.cardioplegiaCalafioreDoseNumber, isNull);
     });
   });

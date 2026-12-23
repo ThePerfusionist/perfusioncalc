@@ -34,7 +34,6 @@ from one bitmap.
 | Web, `purpose: any` | `web/icons/Icon-{192,512}.png` | full SVG, rounded square on transparent |
 | Web, `purpose: maskable` | `web/icons/Icon-maskable-{192,512}.png` | full SVG, opaque; the heart stays inside the 80 % safe circle |
 | Web, other | `web/apple-touch-icon.png` (180, opaque), `web/favicon.png` (32), `web/favicon.ico` (16/32/48) | full SVG |
-| Repository | `assets/icon.png`, `assets/icon_foreground.png`, `assets/icon_background.png`, `assets/icon_rounded.png`, `android/app/src/main/res/ic_launcher_1024.png` | rendered copies for reference, referenced by no build |
 
 `flutter_launcher_icons` is not configured in this project; the platform
 files above are the delivered state. Regenerating them from the SVGs needs a
@@ -44,10 +43,9 @@ browser).
 ## When icons change
 
 Raise the cache buster in `web/index.html`, `web/manifest.json`,
-`web/sw.js` (`CORE_SHELL`), `web/anatomy.html`, `web/cannulas.html`,
-`web/privacy.html` and `lib/utils/web_notifications_web.dart` together
-(currently `?v=10`). Otherwise browsers and the service worker keep serving
-the old icon, and the web notification icon misses the precache.
+`web/sw.js` (`CORE_SHELL`), `web/anatomy.html`, `web/cannulas.html` and
+`web/privacy.html` together (currently `?v=10`). Otherwise browsers and the
+service worker keep serving the old icon.
 
 History: `?v=8` and `?v=9` belonged to the previous rendered heart with many
 small gears. Copies of its v8 favicons used to sit in this folder; they were

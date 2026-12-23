@@ -7,8 +7,7 @@ import '../utils/pdf_export.dart';
 
 class TubeVolumeScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const TubeVolumeScreen({super.key, required this.patientData, required this.onChanged});
+  const TubeVolumeScreen({super.key, required this.patientData});
   @override
   State<TubeVolumeScreen> createState() => _TubeVolumeScreenState();
 }
@@ -18,7 +17,6 @@ class _TubeVolumeScreenState extends State<TubeVolumeScreen> {
 
   void onChanged() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   // Reference table merged in from the former standalone Flow/Drainage-rate

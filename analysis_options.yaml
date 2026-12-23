@@ -8,14 +8,14 @@
 #                         casts that came from typing the tab list as
 #                         List<Map<String, dynamic>>
 #   avoid_dynamic_calls   same root cause, from the other direction
-#   unawaited_futures     a dropped Future made a try/catch in
-#                         CardioplegiaAlarmSettings._save catch nothing
+#   unawaited_futures     a dropped Future made a try/catch around
+#                         a settings write catch nothing
 #   use_build_context_synchronously
 #                         the single most common source of crashes in a
 #                         codebase with this many awaits inside widgets
 #
 # NOT enabled: strict-raw-types. It fires on legitimate third-party
-# signatures (pdf/widgets, flutter_local_notifications) and would drown the
+# signatures (pdf/widgets) and would drown the
 # useful findings.
 #
 # CI runs `flutter analyze --no-fatal-warnings`, so a new lint informs

@@ -21,7 +21,7 @@
 // VERSION used to be incremented by hand — tied to renderer changes, not to
 // app versions. The consequence: anyone who had opened perfusioncalc.de
 // before a deployment kept being served the old build indefinitely, without
-// noticing. On a clinical machine that is the most unpleasant failure mode
+// noticing. That is the most unpleasant failure mode
 // there is — worse than a visible crash.
 //
 // BUILD_ID is now replaced with the commit SHA by CI (deploy.yml and
@@ -130,7 +130,7 @@ const CORE_SHELL = [
   // Standalone pages outside the Flutter app. They used to be cached ONLY
   // if someone had opened them once — taking the app offline without having
   // visited the anatomy or cannula page first produced an error page there.
-  // On an OR tablet without network that is precisely the moment they are
+  // On a device without network that is precisely the moment they are
   // needed.
   './anatomy.html',
   './cannulas.html',
@@ -160,7 +160,7 @@ const CORE_SHELL = [
  * written the OLD file into the NEW cache after a deployment. For the hashed
  * Flutter assets that would be harmless, but flutter_bootstrap.js and
  * main.dart.js carry no hash in their names: the user would run an outdated
- * clinical build offline, and the SHA-tied cache name was meant to prevent
+ * build offline, and the SHA-tied cache name was meant to prevent
  * exactly that.
  *
  * `cache: 'reload'` bypasses the HTTP cache; the explicit throw preserves the
@@ -359,32 +359,4 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
-});
-
-// =============================================================================
-// Notification click (audit NEU-1)
-// =============================================================================
-// web_notifications_web.dart has two delivery paths. On the constructor path
-// the Dart code sets n.onclick and brings the window to the front. On the
-// service worker path that is structurally impossible: the click is
-// delivered to the worker, not to the page. Without this handler nothing at
-// all happened on Chrome for Android — precisely the platform this delivery
-// path was built for. The user sees the cardioplegia reminder, taps it, ends
-// up nowhere, and has to find the app by hand in the middle of a case.
-//
-// Behaviour: focus an existing window, otherwise open one.
-// includeUncontrolled: true is required because a tab opened before this
-// worker activated is not yet controlled by it.
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil((async () => {
-    const all = await self.clients.matchAll({
-      type: 'window',
-      includeUncontrolled: true,
-    });
-    for (const client of all) {
-      if ('focus' in client) return client.focus();
-    }
-    if (self.clients.openWindow) return self.clients.openWindow('./');
-  })());
 });

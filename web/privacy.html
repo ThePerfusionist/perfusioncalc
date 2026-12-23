@@ -70,7 +70,7 @@
     <button data-lang="en">EN</button>
   </div>
 </header>
-<p class="stand" id="stand">Stand: 22.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)</p>
+<p class="stand" id="stand">Stand: 23.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)</p>
 
 <!-- ===================== DEUTSCH ===================== -->
 <div id="content-de">
@@ -116,10 +116,10 @@
     <tr><th>Gespeichert</th><th>Zweck</th></tr>
     <tr><td>Sprachauswahl (DE/EN)</td><td>Oberflächensprache über Neustarts hinweg</td></tr>
     <tr><td>Design (Hell/Dunkel/System)</td><td>Darstellung</td></tr>
-    <tr><td>Kardioplegie-Alarmeinstellungen</td><td>Erinnerungsfunktion (Intervall, Ton, Vibration, Wiederholung)</td></tr>
-    <tr><td>del-Nido-Mischungsverhältnis</td><td>Einstellung der Einrichtung für die del-Nido-Mischung</td></tr>
-    <tr><td>Zusammensetzung der Calafiore-Perfusorspritze</td><td>Einstellung der Einrichtung (KCl- und MgSO₄-Volumen und -Konzentration, Eingabeeinheit), damit die Spritze nicht bei jedem Start neu eingegeben werden muss</td></tr>
-    <tr><td>Hkt des Erythrozytenkonzentrats</td><td>Einstellung der Einrichtung für die pädiatrische Transfusionsberechnung</td></tr>
+    <tr><td>del-Nido-Mischungsverhältnis</td><td>gespeicherte Einstellung für die del-Nido-Mischung</td></tr>
+    <tr><td>Zusammensetzung der Calafiore-Perfusorspritze</td><td>gespeicherte Einstellung (KCl- und MgSO₄-Volumen und -Konzentration, Eingabeeinheit), damit die Spritze nicht bei jedem Start neu eingegeben werden muss</td></tr>
+    <tr><td>Hkt des Erythrozytenkonzentrats</td><td>gespeicherte Einstellung für die pädiatrische Transfusionsberechnung</td></tr>
+    <tr><td>Gewählte Einheiten (PO₂/PCO₂, Hb, Calcium, Widerstände)</td><td>Anzeige der Werte</td></tr>
     <tr><td>Favorisierte Reiter</td><td>Reihenfolge der Reiter</td></tr>
     <tr><td>Vermerk, dass die Kurzanleitung gezeigt wurde</td><td>damit sie nur beim ersten Start von selbst erscheint</td></tr>
   </table>
@@ -132,19 +132,10 @@
   </p>
 
   <h2>5. Berechtigungen der Android-App</h2>
-  <table>
-    <tr><th>Berechtigung</th><th>Zweck</th></tr>
-    <tr><td><code>POST_NOTIFICATIONS</code></td><td>Anzeige der Kardioplegie-Re-Dosis-Erinnerung</td></tr>
-    <tr><td><code>SCHEDULE_EXACT_ALARM</code></td><td>zeitgenaue Auslösung dieser Erinnerung</td></tr>
-    <tr><td><code>RECEIVE_BOOT_COMPLETED</code></td><td>Wiederherstellung geplanter Erinnerungen nach Neustart</td></tr>
-    <tr><td><code>WAKE_LOCK</code></td><td>Aufwecken des Displays bei Auslösung</td></tr>
-    <tr><td><code>VIBRATE</code></td><td>optionale Vibration</td></tr>
-  </table>
   <p>
-    Die Erinnerungsfunktion ist optional und wird ausschließlich lokal geplant. Es gibt
-    keinen Push-Dienst und keinen Server. <strong>Der Release-Build deklariert keine
-    <code>INTERNET</code>-Berechtigung</strong> – die App ist damit technisch außerstande,
-    Daten zu übertragen.
+    <strong>Die Android-App verlangt keine Berechtigungen</strong>, insbesondere keine
+    <code>INTERNET</code>-Berechtigung. Sie ist damit technisch außerstande, Daten zu
+    übertragen.
   </p>
 
   <h2>6. Web-App (perfusioncalc.de)</h2>
@@ -197,17 +188,18 @@
 
   <h2>11. Kinder</h2>
   <p>
-    Die Anwendung richtet sich an medizinisches Fachpersonal und Auszubildende in der
-    Kardiotechnik. Sie ist nicht für Kinder bestimmt und erhebt keine Daten von Kindern.
+    Die Anwendung richtet sich an Erwachsene, die Kardiotechnik lernen oder lehren. Sie
+    ist nicht für Kinder bestimmt und erhebt keine Daten von Kindern.
   </p>
 
   <h2>12. Kein Medizinprodukt</h2>
   <p>
-    PerfusionCalc ist ein Werkzeug für Ausbildung und persönliche Nutzung. Es ist
-    <strong>kein Medizinprodukt</strong> im Sinne der Verordnung (EU) 2017/745 (MDR), ist
-    nicht für die klinische Anwendung validiert und darf nicht als Grundlage für Diagnose,
-    Therapieentscheidung oder Patientenbehandlung dienen. Ergebnisse sind stets gegen die
-    Primärliteratur und die Vorgaben der eigenen Einrichtung zu prüfen.
+    PerfusionCalc ist ausschließlich für Aus-, Fort- und Weiterbildung bestimmt. Es hat
+    keine medizinische Zweckbestimmung, trägt keine CE-Kennzeichnung und ist
+    <strong>kein Medizinprodukt</strong> im Sinne der Verordnung (EU) 2017/745 (MDR). Es
+    darf nicht an Patienten angewendet werden: nicht zum Berechnen, Gegenrechnen,
+    Überwachen oder Dokumentieren und nicht als Grundlage für Diagnose oder
+    Therapieentscheidungen.
   </p>
 
   <h2>13. Änderungen</h2>
@@ -259,10 +251,10 @@
     <tr><th>Stored</th><th>Purpose</th></tr>
     <tr><td>Language (DE/EN)</td><td>interface language across restarts</td></tr>
     <tr><td>Theme (light/dark/system)</td><td>appearance</td></tr>
-    <tr><td>Cardioplegia alarm settings</td><td>reminder feature (interval, sound, vibration, repeat)</td></tr>
-    <tr><td>del Nido mixing ratio</td><td>institutional setting for the del Nido mixture</td></tr>
-    <tr><td>Calafiore Perfusor syringe composition</td><td>institutional setting (KCl and MgSO₄ volume and concentration, entry unit), so the syringe does not have to be re-entered on every start</td></tr>
-    <tr><td>Hct of the RBC concentrate</td><td>institutional setting for the pediatric transfusion calculation</td></tr>
+    <tr><td>del Nido mixing ratio</td><td>saved setting for the del Nido mixture</td></tr>
+    <tr><td>Calafiore Perfusor syringe composition</td><td>saved setting (KCl and MgSO₄ volume and concentration, entry unit), so the syringe does not have to be re-entered on every start</td></tr>
+    <tr><td>Hct of the RBC concentrate</td><td>saved setting for the pediatric transfusion calculation</td></tr>
+    <tr><td>Selected units (PO₂/PCO₂, Hb, calcium, resistances)</td><td>how values are displayed</td></tr>
     <tr><td>Favourite tabs</td><td>order of the tabs</td></tr>
     <tr><td>Note that the short guide has been shown</td><td>so it opens by itself on the first start only</td></tr>
   </table>
@@ -274,18 +266,9 @@
   </p>
 
   <h2>5. Android permissions</h2>
-  <table>
-    <tr><th>Permission</th><th>Purpose</th></tr>
-    <tr><td><code>POST_NOTIFICATIONS</code></td><td>display the cardioplegia re-dose reminder</td></tr>
-    <tr><td><code>SCHEDULE_EXACT_ALARM</code></td><td>fire that reminder on time</td></tr>
-    <tr><td><code>RECEIVE_BOOT_COMPLETED</code></td><td>restore pending reminders after a restart</td></tr>
-    <tr><td><code>WAKE_LOCK</code></td><td>wake the screen when a reminder fires</td></tr>
-    <tr><td><code>VIBRATE</code></td><td>optional vibration</td></tr>
-  </table>
   <p>
-    The reminder is optional and scheduled locally. There is no push service and no server.
-    <strong>The release build declares no <code>INTERNET</code> permission</strong>, which
-    makes data transmission technically impossible.
+    <strong>The Android app requests no permissions</strong>, in particular no
+    <code>INTERNET</code> permission, which makes data transmission technically impossible.
   </p>
 
   <h2>6. Web app (perfusioncalc.de)</h2>
@@ -336,17 +319,17 @@
 
   <h2>11. Children</h2>
   <p>
-    The application is aimed at clinical perfusion professionals and students. It is not
+    The application is aimed at adults learning or teaching perfusion. It is not
     directed at children and collects no data from children.
   </p>
 
   <h2>12. Not a medical device</h2>
   <p>
-    PerfusionCalc is a tool for education and personal use. It is <strong>not a medical
-    device</strong> within the meaning of Regulation (EU) 2017/745 (MDR), is not validated
-    for clinical use, and must not be relied upon for diagnosis, treatment decisions or
-    patient management. Results must always be verified against the primary literature and
-    your institution's own protocols.
+    PerfusionCalc is intended exclusively for education and training. It has no medical
+    purpose, carries no CE marking and is <strong>not a medical device</strong> within
+    the meaning of Regulation (EU) 2017/745 (MDR). It must not be used on patients: not
+    for calculating, cross-checking, monitoring or documenting, and not as a basis for
+    diagnosis or treatment decisions.
   </p>
 
   <h2>13. Changes</h2>
@@ -365,7 +348,7 @@
 <script>
   var TITLES = { de: 'Datenschutzerklärung', en: 'Privacy Policy' };
   var STAND  = {
-    de: 'Stand: 22.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)',
+    de: 'Stand: 23.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)',
     en: 'Last updated: 22 Dec 2026 · PerfusionCalc (Android, iOS, web, offline Windows)'
   };
 

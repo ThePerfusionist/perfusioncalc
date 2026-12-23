@@ -45,14 +45,9 @@ HINWEISE
       Adresszeile - laeuft dann im eigenen Fenster ohne Adressleiste.
       Der Server muss weiterhin laufen.
 
-  Kardioplegie-Timer
-      Benachrichtigungen funktionieren, solange der Tab geoffnet
-      bleibt. Wird der Browser geschlossen, entfaellt die Erinnerung.
-      Die Android-App meldet sich dagegen auch im Hintergrund.
-
   Aktualisieren
       Neues Paket herunterladen und den Ordner ersetzen.
 
 
-Nur zu Ausbildungszwecken. Keine klinische Verwendung.
+Nur fuer Ausbildung und Training, nicht fuer die Anwendung am Patienten.
 Kontakt: perfusioncalc@unbox.at

@@ -23,7 +23,7 @@ Future<void> _pump(WidgetTester tester, PatientData pd,
   await tester.pumpWidget(MaterialApp(
     home: MediaQuery(
       data: MediaQueryData(size: Size(width, height), textScaler: TextScaler.linear(textScale)),
-      child: Scaffold(body: ResistancesScreen(patientData: pd, onChanged: () {})),
+      child: Scaffold(body: ResistancesScreen(patientData: pd)),
     ),
   ));
   await tester.pump();

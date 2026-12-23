@@ -2,15 +2,15 @@
 
 # 🫀 PerfusionCalc
 
-**A comprehensive, evidence-based medical calculator for perfusionists**
+**An evidence-based learning app for cardiopulmonary bypass calculations**
 
-[![Version](https://img.shields.io/badge/version-0.4.50-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.51-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.38-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-417%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-366%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -18,18 +18,22 @@
 ---
 
 > **⚠️ Disclaimer**
-> This application is intended **only for educational and personal use**.
-> It is **not validated for clinical use** and must **not** be used for medical diagnosis,
-> treatment decisions, or patient management. No guarantee of accuracy.
-> Always verify results with primary sources and qualified professionals.
+> **Intended purpose:** PerfusionCalc is intended **exclusively for education and training**
+> in perfusion. It lets learners work through published formulas with fictitious or
+> textbook cases and trace them to their sources.
+>
+> It is **not intended for any medical purpose**: not for calculating, cross-checking,
+> monitoring or documenting anything for a real patient, and not for diagnosis or
+> treatment decisions. It carries no CE marking, is not validated for clinical use and
+> comes without any guarantee of accuracy.
 
 ---
 
 ## 📖 About
 
-PerfusionCalc is a free, open-source mobile and web application designed to support
-**perfusionists, cardiac surgery students, and clinical perfusion teams** with
-quick reference calculations during education and training.
+PerfusionCalc is a free, open-source mobile and web application for **learning and
+teaching** the calculations used in cardiopulmonary bypass — for perfusion students,
+trainees, and anyone who teaches or refreshes this knowledge.
 
 All implemented formulas are derived from **peer-reviewed primary literature** —
 every formula is traceable to its original publication via the in-app **Source / Quelle**
@@ -39,13 +43,13 @@ temperature correction, pediatric perfusion parameters, and anatomical heart ref
 
 The app is bilingual (English / German), works fully offline as a Progressive Web App,
 runs in any modern browser including privacy-focused browsers without WebGL, and exports
-calculation snapshots as PDF for documentation or sharing during training sessions.
+calculation snapshots as PDF for sharing during training sessions.
 
 ---
 
 ## ✨ Features – 12 Tabs
 
-Tab order follows clinical workflow: core calculations first, then myocardial
+Tab order: core calculations first, then myocardial
 protection, then downstream/derived quantities, and finally the pure reference tabs.
 
 | Tab | Calculations |
@@ -53,10 +57,10 @@ protection, then downstream/derived quantities, and finally the pure reference t
 | 🫀 **BSA / CO / Hb / Hct** | Body surface area (DuBois), cardiac output, blood volume ♂/♀, expected Hb & Hct after priming |
 | 💨 **O₂ Delivery** | CaO₂, CvO₂, Ca-vDO₂, DO₂, DO₂i, VO₂, VO₂i, O₂-ER, min. cardiac output, min. Hb · CO/CI toggle · **DO₂i goal-directed-perfusion warning below 272 ml/min/m²** |
 | ❄️ **Hypothermia** | Level table (Light/Moderate/Deep/Profound) · **BGA temperature correction (Severinghaus)** |
-| 💉 **Cardioplegia** | **Calafiore** – pressure-controlled warm blood cardioplegia: live Perfusor rate that tracks the current pump flow, per-dose K⁺ schedule (dose 1–6), configurable K⁺/Mg²⁺ syringe with mmol/ml ⇄ % entry · **Bretschneider (HTK/Custodiol)** – delivered volume from flow × time · **del Nido** – configurable crystalloid:blood ratio (persisted), mixture, delivery time and dose per kg with the 20 ml/kg recommendation · **re-dose interval stopwatch with configurable alarm** for all protocols |
+| 💉 **Cardioplegia** | **Calafiore** – pressure-controlled warm blood cardioplegia: live Perfusor rate that tracks the current pump flow, per-dose K⁺ schedule (dose 1–6), configurable K⁺/Mg²⁺ syringe with mmol/ml ⇄ % entry · **Bretschneider (HTK/Custodiol)** – delivered volume from flow × time · **del Nido** – configurable crystalloid:blood ratio (persisted), mixture, delivery time and dose per kg with the 20 ml/kg recommendation · published re-dose intervals as reference text for all protocols |
 | ⚗️ **Electrolytes / Buffer** | Sodium, potassium, calcium needs · NaBic 8.4% · TRIS 36.34% |
 | 💧 **Ultrafiltration** | Volume to remove to reach a target haematocrit **or** haemoglobin, resulting circulating volume (mass-conservation principle) |
-| 🔁 **Resistances** | SVR and PVR in dyn·s·cm⁻⁵ from one shared cardiac output |
+| 🔁 **Resistances** | SVR and PVR in dyn·s/cm⁵ or Wood units from one shared cardiac output |
 | 👶 **Pediatric** | Tube sizes (Oldeen) · Perfusion rates (Ramakrishnan) · VA/VV cannula sizes (Finck) · Suggested full ECMO flow for the entered weight (Finck) · Blood volume (Linderkamp) · Transfusion volume (Davies) with a **configurable haematocrit of the red cell concentrate** (persisted, printed in the PDF — the calculated volume scales directly with it) |
 | 📏 **Tube Volume & Flow Rate** | Fill volume (ml) for 3/16", 1/4", 3/8", 1/2" per entered length · max. flow and drainage reference table by tube size |
 | 📐 **Zoll / Charrière** | Diameter reference table · Ch ↔ mm converter |
@@ -94,8 +98,9 @@ the original English to follow international convention.
 Each calculation tab has an **Export as PDF / Als PDF exportieren** button that
 generates a professional, branded PDF snapshot:
 
-- **Header:** PerfusionCalc logo (gold), tab title, export timestamp
-- **Inputs section:** all entered patient/clinical values
+- **Header:** PerfusionCalc logo (gold), tab title, export timestamp, and the mark
+  "TRAINING – not for real patients"
+- **Inputs section:** all entered values
 - **Results section:** all computed values
 - **Footer:** disclaimer, version, page numbers
 
@@ -114,6 +119,20 @@ cases in trauma or congenital defects).
 Every numeric input is range-checked, including the CO/CI field on the O₂ tab.
 The warning tooltip is fully translated (EN/DE).
 
+### 🔀 Selectable Units
+
+| Quantity | Units |
+|---|---|
+| PO₂, PCO₂ | mmHg · kPa |
+| Haemoglobin | g/dl · g/l · mmol/l (monomer, factor 0.6206 [40]) |
+| Calcium | mmol/l · mg/dl |
+| SVR, PVR | dyn·s/cm⁵ · Wood units |
+
+The switch sits on the card itself. The choice applies to that quantity on every
+tab and in the PDF, and it persists across sessions. Only the display is
+converted: stored values and formulas keep the first unit listed, so switching
+never changes a result. Blood pressures stay in mmHg.
+
 ### 🌓 Light / Dark / System Theme
 
 A theme switcher in the burger menu offers **Light**, **Dark** and **System**
@@ -121,8 +140,8 @@ A theme switcher in the burger menu offers **Light**, **Dark** and **System**
 persists across sessions. The gold accent colour stays identical in both themes
 for brand recognition.
 
-**Dark is the default on first start, on every platform** — the app is used in
-the operating theatre and in dimmed rooms, where a light screen is glaring.
+**Dark is the default on first start, on every platform** — a light
+screen is glaring in dimmed rooms.
 Only the absence of a stored choice falls back to dark; anyone who picks
 *System* or *Light* keeps it across restarts.
 
@@ -133,56 +152,13 @@ switchers) carry explicit `Semantics` labels, and selectable items report their
 selected state — so TalkBack/VoiceOver announce e.g. *"Increase: body weight"* or
 *"Light, selected"* instead of an unlabelled button.
 
-### ⏱️ Re-Dose Interval Alarm
-
-The cardioplegia tab includes a manual stopwatch for the time since the last
-delivery, with protocol-specific thresholds. An optional alarm can be enabled
-with a **freely selectable trigger time** and individual **sound** and
-**vibration** switches, plus an option to repeat every interval. All alarm
-settings are persisted and restored on the next app start.
-
-When the interval has elapsed, the alarm **rings with the app's own tone,
-repeating until it is stopped** — like an alarm clock — for at most
-**5 minutes**. After that the tone stops, but the on-screen notice stays
-("not acknowledged yet") until someone taps **Delivery now** (records the new
-delivery and restarts the interval) or **Stop alarm**. The tone is generated
-by `tool/sounds/make_alarm_tone.py` and deliberately sounds nothing like an
-IEC 60601-1-8 device alarm, so it cannot be mistaken for the heart-lung
-machine or a monitor.
-
-**Android:** the alarm is registered as a **scheduled OS notification**, so
-it also rings when the app is in the background or the screen is off. It plays
-on the **alarm volume**, not the ringer or media volume, and a silent
-follow-up notification remains on the lock screen after the tone has stopped.
-
-The **in-app banner** stays on top of every tab until acknowledged. System
-notifications can be suppressed by OS settings, "do not disturb" or full
-screen mode without any error reaching the app, so the banner is what
-guarantees the alarm is actually seen.
-
-**Web:** the tone is scheduled on the Web Audio clock in advance, so it is on
-time even in a background tab; browsers only allow it after a tap in the app
-(tapping *Delivery now* is enough). A browser notification is raised as well.
-Because a browser cannot schedule a notification without a push server, the
-**tab has to stay open**. Requires a secure context (https or localhost).
-
-**iOS:** the notification sound plays once; the repeating tone is Android and
-web only.
-
-On Android 13+ the app asks for notification permission (and, separately,
-for permission to schedule exact alarms); if either is missing, the
-cardioplegia tab shows a prompt. Should exact alarms be denied, the reminder
-falls back to inexact delivery rather than being lost. On devices with aggressive battery
-management (notably Samsung), also exclude PerfusionCalc from battery
-optimisation, otherwise the system may delay or suppress the reminder.
-
 ### 📑 Combined Report
 
 Beyond the per-tab export, the burger menu offers **Export combined report /
-Gesamtbericht exportieren**: a single PDF containing every patient-related tab as
+Gesamtbericht exportieren**: a single PDF containing every tab with case values as
 its own chapter. Only tabs that actually contain entered values are included —
 untouched tabs and fields left at their defaults are skipped, keeping the report
-compact for OR documentation.
+compact.
 
 ### 📱 Progressive Web App
 
@@ -197,11 +173,8 @@ The web version is a fully-featured PWA:
 
 ### 🔒 Release Build Notes
 
-Android release builds run R8. `android/app/proguard-rules.pro` keeps the
-generic signatures Gson needs, without which scheduled notifications crash
-when they fire. Keep those rules if you change the build configuration.
-
-The release build declares **no `INTERNET` permission** and is excluded from
+The release build requests **no Android permission at all** (`INTERNET` included)
+and is excluded from
 Google cloud backup and device-to-device transfer. Release signing is mandatory
 in CI: if the keystore secret is missing, the workflow aborts rather than
 producing debug-signed artifacts under a release name.
@@ -220,7 +193,7 @@ Drawing is slower, the calculations are unaffected.
 
 ### 🧪 Tests and Verification
 
-**276 unit tests** across 12 files verify the medical formulas against published
+**366 tests** across 19 files. Most verify the formulas against published
 reference values:
 - BSA (DuBois), CO, blood volume (Silbernagl/Nadler)
 - CaO₂/CvO₂/DO₂i/VO₂/O₂-ER (Hüfner/Ranucci) with goal-directed perfusion threshold,
@@ -231,7 +204,7 @@ reference values:
 - Ultrafiltration mass conservation in both Hct and Hb mode (Klineberg 1984)
 - Cardioplegia: Calafiore Perfusor rate verified against the institutional
   reference calculator, per-dose K⁺ schedule, optional magnesium, Bretschneider
-  volume, re-dose alert schedule down to the second
+  volume
 - Pediatric transfusion volume (Davies 2007), reproducing the paper's own worked example
 - Persisted settings: clamping, restoration after restart, listener behaviour
 - PDF generation: real documents are built and checked, including the empty case
@@ -247,7 +220,7 @@ span languages — Dart against YAML, Dart against JavaScript, code against
 documentation:
 
 ```bash
-python3 tool/verify/consistency_check.py     # 14 cross-cutting checks
+python3 tool/verify/consistency_check.py     # 19 cross-cutting checks
 python3 tool/verify/coverage_report.py       # untested files first
 ```
 
@@ -402,6 +375,7 @@ source list is available in [`lib/widgets/common.dart`](lib/widgets/common.dart)
 | [37] | Bretschneider HJ, Hübner G, Knoll D, Lohr B, Nordbeck H, Spieckermann PG. Myocardial resistance and tolerance to ischemia: physiological and biochemical basis. *J Cardiovasc Surg (Torino).* 1975;16(3):241–260. PMID: 239002 |
 | [38] | Gebhard MM, Preusse CJ, Schnabel PA, Bretschneider HJ. Different effects of cardioplegic solution HTK during single or intermittent administration. *Thorac Cardiovasc Surg.* 1984;32(5):271–276. doi:10.1055/s-2007-1023400 |
 | [39] | Rosenthal TB. The effect of temperature on the pH of blood and plasma in vitro. *J Biol Chem.* 1948;173(1):25–30. |
+| [40] | Zwart A, van Assendelft OW, Bull BS, England JM, Lewis SM, Zijlstra WG. Recommendations for reference method for haemoglobinometry in human blood (ICSH standard 1995) and specifications for international haemiglobincyanide standard (4th edition). *J Clin Pathol.* 1996;49(4):271–274. doi:10.1136/jcp.49.4.271. PMID: 8655699 |
 
 ---
 
@@ -437,7 +411,7 @@ prior Flutter experience required. The process works on **Windows, macOS, and Li
 |------|---------|---------|
 | [Flutter SDK](https://docs.flutter.dev/get-started/install) | 3.50.2 (pinned in the workflows; at least 3.47) | Build framework |
 | [Java JDK](https://adoptium.net/temurin/releases/?version=17) | 17 (Temurin recommended) | Required by Gradle / Android build |
-| [Android SDK](https://developer.android.com/studio) | API 37 to compile, API 36 as target (Android 16), CMake 3.22.1, NDK 28.2 | Provided via Android Studio or `cmdline-tools`; Gradle downloads missing parts once the SDK licences are accepted |
+| [Android SDK](https://developer.android.com/studio) | API 36 to compile and as target (Android 16), CMake 3.22.1, NDK 28.2 | Provided via Android Studio or `cmdline-tools`; Gradle downloads missing parts once the SDK licences are accepted |
 | [Git](https://git-scm.com/downloads) | any recent | Clone the repository |
 | Free disk space | ~ 15 GB | Flutter + Android SDK + build artifacts |
 
@@ -642,7 +616,8 @@ lib/
 │   ├── example_case.dart           # Example patient: fill, restore, PDF marking
 │   ├── favourite_tabs.dart         # Persisted favourites, tab order
 │   ├── intro_state.dart            # "Short guide shown" flag
-│   └── ranges.dart                 # Plausibility ranges for input validation
+│   ├── ranges.dart                 # Plausibility ranges for input validation
+│   └── unit_settings.dart          # Selectable display units (kPa, g/l, mg/dl, WU …)
 ├── theme/
 │   └── app_theme.dart              # ThemeNotifier (Light/Dark/System) + ThemeData
 ├── screens/
@@ -669,6 +644,7 @@ lib/
     ├── common.dart                 # InputCard, ResultCard, SourceButton, PdfExportButton,
     │                               #   BrowserSafeImage, AppSources, theme colour tokens
     ├── tab_help.dart               # "?" help per tab + example patient banner
+    ├── unit_cards.dart             # InputCard/ResultCard with unit switch
     └── frozen_column_table.dart    # Wide reference table with a fixed first column
 
 PROJECT_STATE.md                    # Compact maintainer context: conventions,
@@ -678,11 +654,12 @@ test/
 ├── patient_data_test.dart          # BSA, CO, BV, Hb, DO₂, electrolytes, etc.
 ├── bga_model_test.dart             # Severinghaus temperature correction
 ├── ranges_test.dart                # Plausibility range validation
+├── unit_settings_test.dart         # Unit switches: conversion, fields, PDF, layout
 └── i18n_test.dart                  # Translation key coverage
 
 assets/
 ├── fonts/                          # Roboto Regular/Bold/Italic for PDF export
-├── icon.png, o2_chart.png
+├── intro_icon.png, o2_chart.png
 ├── finck_va.jpg, finck_vv.jpg      # Finck originals (web/cannulas.html; in-app as tables)
 ├── heart_anterior.jpg, heart_posterior.jpg, heart_cross_section.jpg
 └── coronary_arteries.jpg
@@ -712,7 +689,7 @@ PerfusionCalc only accepts calculations with verifiable, citable origins.
 
 ## ✉️ Contact
 
-Questions, bug reports or clinical feedback: **perfusioncalc@unbox.at**
+Questions, bug reports or feedback on the content: **perfusioncalc@unbox.at**
 
 For reproducible bug reports, please include the app version (burger menu →
 info button), the platform (Web/Android/iOS) and the tab concerned.
@@ -742,7 +719,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <div align="center">
 
-*Created with 🤖 AI assistance · For educational use only · Not for clinical use*
+*Created with 🤖 AI assistance · For educational use only · Not for use on patients*
 
 [![GitHub](https://img.shields.io/badge/GitHub-ThePerfusionist%2Fperfusioncalc-181717?style=flat-square&logo=github)](https://github.com/ThePerfusionist/perfusioncalc)
 

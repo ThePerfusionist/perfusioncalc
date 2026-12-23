@@ -7,8 +7,7 @@ import '../utils/pdf_export.dart';
 
 class ZollChairreScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const ZollChairreScreen({super.key, required this.patientData, required this.onChanged});
+  const ZollChairreScreen({super.key, required this.patientData});
   @override
   State<ZollChairreScreen> createState() => _ZollChairreScreenState();
 }
@@ -18,7 +17,6 @@ class _ZollChairreScreenState extends State<ZollChairreScreen> {
 
   void onChanged() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   static const _rows = [

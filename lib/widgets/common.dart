@@ -68,6 +68,58 @@ String warnTooltipFor(Range r) {
   return key == null ? base : '$base\n${t(key)}';
 }
 
+/// Small chip row that takes the place of the static unit label where the
+/// user can switch the unit - right inside the card it belongs to. Shared by
+/// [InputCard] and [ResultCard].
+class UnitSwitcher extends StatelessWidget {
+  final List<String> options;
+  final String selected;
+  final ValueChanged<String> onChanged;
+  const UnitSwitcher({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        // The cap keeps room for the label next to it: at a large text size
+        // three units take a second line instead of overflowing the card.
+        constraints: const BoxConstraints(maxWidth: 190),
+        decoration: BoxDecoration(
+          color: kSurfaceWash,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Wrap(alignment: WrapAlignment.end, children: [
+          for (final opt in options) _chip(opt, opt == selected),
+        ]),
+      );
+
+  Widget _chip(String opt, bool active) => Semantics(
+        button: true,
+        selected: active,
+        label: opt,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: () => onChanged(opt),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: active ? kGold : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(opt, style: TextStyle(
+              color: active ? Colors.black : kTextMuted,
+              fontSize: 11.5,
+              fontWeight: active ? FontWeight.bold : FontWeight.normal,
+            )),
+          ),
+        ),
+      );
+}
+
 class InputCard extends StatefulWidget {
   final String label;
   final String unit;
@@ -139,7 +191,10 @@ class _InputCardState extends State<InputCard> {
   @override
   void didUpdateWidget(InputCard old) {
     super.didUpdateWidget(old);
-    _syncControllerFromValue();
+    // A switched unit always rewrites the text, cursor or not: leaving "40"
+    // in the field while the label changes from mmHg to kPa would turn it
+    // into a different value.
+    _syncControllerFromValue(force: old.unit != widget.unit);
   }
 
   /// Keeps the text field in sync with [InputCard.value].
@@ -152,8 +207,8 @@ class _InputCardState extends State<InputCard> {
   ///
   /// The steppers do not rely on this method — [_step] writes the text
   /// itself, so it works whether or not the field holds focus.
-  void _syncControllerFromValue() {
-    if (_focus.hasFocus) return;
+  void _syncControllerFromValue({bool force = false}) {
+    if (_focus.hasFocus && !force) return;
     final newText = formatFieldNumber(widget.value);
     if (_ctrl.text == newText) return;
     _ctrl.text = newText;
@@ -255,7 +310,11 @@ class _InputCardState extends State<InputCard> {
             ),
             const SizedBox(width: 8),
             if (widget.unitOptions != null && widget.onUnitChanged != null)
-              _unitSwitcher()
+              UnitSwitcher(
+                options: widget.unitOptions!,
+                selected: widget.unit,
+                onChanged: widget.onUnitChanged!,
+              )
             else
               Text(widget.unit,  style:  TextStyle(color: kTextSecondary, fontSize: 13)),
           ]),
@@ -296,46 +355,6 @@ class _InputCardState extends State<InputCard> {
           ]),
         ]),
       ),
-    );
-  }
-
-  /// Small inline chip row that replaces the static unit label when
-  /// [InputCard.unitOptions] is supplied - lets the user switch the entry
-  /// unit right inside the field it belongs to.
-  Widget _unitSwitcher() {
-    final opts = widget.unitOptions!;
-    final chips = <Widget>[];
-    for (final opt in opts) {
-      final active = opt == widget.unit;
-      chips.add(Semantics(
-        button: true,
-        selected: active,
-        label: opt,
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: () => widget.onUnitChanged!(opt),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-            decoration: BoxDecoration(
-              color: active ? kGold : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(opt, style: TextStyle(
-              color: active ? Colors.black : kTextMuted,
-              fontSize: 11.5,
-              fontWeight: active ? FontWeight.bold : FontWeight.normal,
-            )),
-          ),
-        ),
-      ));
-    }
-    return Container(
-      decoration: BoxDecoration(
-        color: kSurfaceWash,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: chips),
     );
   }
 
@@ -385,6 +404,10 @@ class ResultCard extends StatelessWidget {
   /// [missingInputs] is non-empty, so "—" wins as before.
   final String? valueText;
 
+  /// Unit switch in place of the unit label, as on [InputCard].
+  final List<String>? unitOptions;
+  final ValueChanged<String>? onUnitChanged;
+
   const ResultCard({
     super.key,
     required this.label,
@@ -396,6 +419,8 @@ class ResultCard extends StatelessWidget {
     this.warnBelow,
     this.warnMessage,
     this.valueText,
+    this.unitOptions,
+    this.onUnitChanged,
   });
 
   @override
@@ -408,7 +433,10 @@ class ResultCard extends StatelessWidget {
     final belowThreshold = warnBelow != null && !hasMissing && value < warnBelow!;
 
     final valueColumn = Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-      Text(unit,  style: TextStyle(color: hasMissing ? kTextGhost : kTextSecondary, fontSize: 12)),
+      if (unitOptions != null && onUnitChanged != null)
+        UnitSwitcher(options: unitOptions!, selected: unit, onChanged: onUnitChanged!)
+      else
+        Text(unit,  style: TextStyle(color: hasMissing ? kTextGhost : kTextSecondary, fontSize: 12)),
       Text(
         hasMissing ? '—' : (valueText ?? value.toStringAsFixed(decimals)),
         textAlign: TextAlign.end,
@@ -1013,7 +1041,7 @@ class AppSources {
     authors: 'Skimming JW, Cassin S, Nichols WW.',
     title: 'Calculating vascular resistances.',
     journal: 'Clinical Cardiology. 1997;20(9):805–808.',
-    doi: 'doi: 10.1002/clc.4960200913 · PMID: 9294672',
+    doi: 'doi: 10.1002/clc.4960200918 · PMID: 9294674',
   );
 
   static const mellemgaardAstrup1960 = SourceRef(
@@ -1229,5 +1257,15 @@ class AppSources {
     journal: 'Thorac Cardiovasc Surg. 1984;32(5):271\u2013276.',
     doi: 'doi: 10.1055/s-2007-1023400',
     noteKey: 'src_note_gebhard_1984',
+  );
+
+  // [39] is Rosenthal 1948 (pH temperature coefficient), listed in the README.
+  static const icshZwart1996 = SourceRef(
+    num: 40,
+    authors: 'Zwart A, van Assendelft OW, Bull BS, England JM, Lewis SM, Zijlstra WG.',
+    title: 'Recommendations for reference method for haemoglobinometry in human blood (ICSH standard 1995) and specifications for international haemiglobincyanide standard (4th edition).',
+    journal: 'J Clin Pathol. 1996;49(4):271\u2013274.',
+    doi: 'doi: 10.1136/jcp.49.4.271  \u00b7  PMID: 8655699',
+    noteKey: 'src_note_zwart_1996',
   );
 }

@@ -25,8 +25,7 @@ class ThemeNotifier extends ChangeNotifier {
 
   /// Dark on first start, on every platform.
   ///
-  /// The app is used in the operating theatre and in dimmed rooms; a light
-  /// screen there is glaring, and following the system setting made the
+  /// A light screen is glaring in dimmed rooms, and following the system setting made the
   /// first impression depend on a preference that has nothing to do with
   /// this context. All three options stay in the menu — this only changes
   /// which one applies before anyone has chosen.

@@ -268,7 +268,7 @@ void main() {
     // count in consistency_check.py matches what `flutter test` reports.
     Future<void> renders(WidgetTester tester, AppLocale loc, double scale) async {
       await LocaleNotifier.instance.setLocale(loc);
-      await _pump(tester, PediatricScreen(patientData: PatientData(), onChanged: () {}),
+      await _pump(tester, PediatricScreen(patientData: PatientData()),
           width: 360, height: 12000, textScale: scale);
       expect(tester.takeException(), isNull);
       expect(find.byType(FrozenColumnTable), findsNWidgets(2));
@@ -283,7 +283,7 @@ void main() {
         double kg, String value, String row) async {
       await LocaleNotifier.instance.setLocale(loc);
       await _pump(tester,
-          PediatricScreen(patientData: PatientData()..pediatricWeight = kg, onChanged: () {}),
+          PediatricScreen(patientData: PatientData()..pediatricWeight = kg),
           width: 360, height: 12000, textScale: scale);
       expect(tester.takeException(), isNull);
       expect(find.text(t('ped_title_by_weight')), findsOneWidget);
@@ -300,7 +300,7 @@ void main() {
         (tester) => suggests(tester, AppLocale.de, 1.0, 22, '2.20', '20 – 25'));
 
     testWidgets('Without a weight the flow suggestion asks for it', (tester) async {
-      await _pump(tester, PediatricScreen(patientData: PatientData(), onChanged: () {}),
+      await _pump(tester, PediatricScreen(patientData: PatientData()),
           width: 360, height: 12000);
       expect(find.text(t('ped_full_flow')), findsOneWidget);
       expect(find.textContaining('ml/kg/min ${t('ped_full_flow_at')} '), findsNothing);
@@ -319,7 +319,7 @@ void main() {
   group('Tube tab: flow / drainage table', () {
     testWidgets('"Schlauch" stays on one line at a larger text size', (tester) async {
       await LocaleNotifier.instance.setLocale(AppLocale.de);
-      await _pump(tester, TubeVolumeScreen(patientData: PatientData(), onChanged: () {}),
+      await _pump(tester, TubeVolumeScreen(patientData: PatientData()),
           width: 393, height: 2000, textScale: 1.3);
       expect(tester.takeException(), isNull);
       final p = tester.renderObject<RenderParagraph>(find.text('Schlauch'));

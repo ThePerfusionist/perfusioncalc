@@ -1,7 +1,9 @@
 # PerfusionCalc offline on a Windows PC without internet
 
 Short guide for moving the web app from a machine **with** internet to one
-**without** — for example onto workstations inside a hospital network.
+**without** — for example a training PC in a closed network.
+
+> For education and training only. Not for use on patients.
 
 ---
 
@@ -92,7 +94,7 @@ Verifying on Windows (PowerShell):
 (Get-FileHash caddy_2.11.9_windows_amd64.zip -Algorithm SHA256).Hash.ToLower()
 ```
 
-In hospital environments this chain of evidence is often the precondition for
+In managed networks this chain of evidence is often the precondition for
 the IT department to approve an unknown `.exe` at all. Anyone not permitted to
 run the EXE takes variant B (the PowerShell or Python server) — then
 `caddy.exe` is not needed.
@@ -108,7 +110,7 @@ PerfusionCalc\
 
 `start.bat`, `serve.ps1` and `LIESMICH.txt` live in the repository under
 `tool/offline/` — just copy them along. `LIESMICH.txt` is deliberately in
-German: it is read by staff at the clinical workstation, not by developers.
+German: it is read by the people who use the package, not by developers.
 
 Anyone wanting to write the launcher themselves will find a minimal version
 here. Note that the shipped `start.bat` does considerably more: it probes each
@@ -159,15 +161,11 @@ app is not reachable from other machines, and the firewall normally does not
 ask. Should a prompt appear anyway, "Cancel" is enough — no exception is
 needed for `localhost`. Do not use a bare port (`--listen :8080`): it listens
 on every network interface, and a click on "Allow" exposes the app to the
-hospital network.
+whole network.
 
 **Install as an app:** using the install icon in the address bar (Chrome/Edge),
 PerfusionCalc can be set up as a standalone window without an address bar. The
 server still has to be running.
-
-**Notifications (cardioplegia timer):** these work on `localhost`, because
-browsers treat it as a secure context. The **tab has to stay open** — unlike
-the Android app, which also notifies in the background.
 
 **Updating:** rebuild, replace the `web\` folder, done. If the old version
 sticks in the browser: Ctrl+Shift+R, or History → Clear browsing data → cached
@@ -177,6 +175,6 @@ files.
 The shipped `start.bat` already searches for a free port among 8080, 8081,
 8082 and 8090 by itself.
 
-**Security review:** `serve.ps1` carries a note for hospital IT in its header,
+**Security review:** `serve.ps1` carries a note for IT departments in its header,
 including the manual counter-check for path traversal. The automated version
 of that check is `tool/offline/test-serve.ps1`.

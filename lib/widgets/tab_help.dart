@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../i18n/app_strings.dart';
 import '../models/example_case.dart';
+import '../models/unit_settings.dart';
 import '../screens/glossary_screen.dart';
 import 'common.dart';
 
@@ -29,6 +30,25 @@ const Map<String, ({String purpose, String inputs, String reading})> kTabHelp = 
   'tab_reference': (purpose: 'help_reference_purpose', inputs: 'help_reference_inputs', reading: 'help_reference_reading'),
   'tab_anatomy': (purpose: 'help_anatomy_purpose', inputs: 'help_anatomy_inputs', reading: 'help_anatomy_reading'),
 };
+
+/// Quantities with a unit switch, per tab, in the order of the help text.
+const Map<String, List<UnitKind>> kTabUnits = {
+  'tab_bsa': [UnitKind.hemoglobin],
+  'tab_o2': [UnitKind.gasPressure, UnitKind.hemoglobin],
+  'tab_hypothermia': [UnitKind.gasPressure],
+  'tab_electrolytes': [UnitKind.calcium],
+  'tab_ultrafiltration': [UnitKind.hemoglobin],
+  'tab_resistances': [UnitKind.resistance],
+  'tab_pediatric': [UnitKind.hemoglobin],
+};
+
+/// How the units of a quantity relate, as shown in the help.
+String unitHelp(UnitKind kind) => switch (kind) {
+      UnitKind.gasPressure => t('help_unit_gas'),
+      UnitKind.hemoglobin => t('help_unit_hb'),
+      UnitKind.calcium => t('help_unit_calcium'),
+      UnitKind.resistance => t('help_unit_resistance'),
+    };
 
 /// Takes the cursor away from the input field for good.
 ///
@@ -75,6 +95,9 @@ class _TabHelpSheet extends StatelessWidget {
         _section(Icons.calculate_outlined, t('help_purpose'), t(help.purpose)),
         _section(Icons.edit_outlined, t('help_inputs'), t(help.inputs)),
         _section(Icons.insights_outlined, t('help_reading'), t(help.reading)),
+        if (kTabUnits[tabKey] case final units?)
+          _section(Icons.swap_horiz, t('help_units'),
+              [t('help_units_text'), ...units.map(unitHelp)].join('\n')),
         if (example.isAvailable(tabKey)) ...[
           const SizedBox(height: 20),
           SizedBox(

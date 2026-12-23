@@ -1,26 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/unit_cards.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
+import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
 class ElectrolytesScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const ElectrolytesScreen({super.key, required this.patientData, required this.onChanged});
+  const ElectrolytesScreen({super.key, required this.patientData});
   @override
   State<ElectrolytesScreen> createState() => _ElectrolytesScreenState();
 }
 
-class _ElectrolytesScreenState extends State<ElectrolytesScreen> {
+class _ElectrolytesScreenState extends State<ElectrolytesScreen>
+    with RebuildOnUnitChange {
   PatientData get patientData => widget.patientData;
 
   /// Local rebuild: updates only this screen, not the whole MainScreen.
-  /// The (no-op) parent callback is then notified.
   void onChanged() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   @override
@@ -46,34 +46,34 @@ class _ElectrolytesScreenState extends State<ElectrolytesScreen> {
             range: Ranges.weight,
             onChanged: (v) { patientData.bodyWeightElec = v; onChanged(); }),
         SectionHeader(t('elec_section_sodium')),
-        InputCard(label: t('elec_sodium_current'), unit: 'mmol', value: patientData.natriumIst,
+        InputCard(label: t('elec_sodium_current'), unit: 'mmol/l', value: patientData.natriumIst,
             range: Ranges.natrium,
             onChanged: (v) { patientData.natriumIst = v; onChanged(); }),
-        InputCard(label: t('elec_sodium_target'), unit: 'mmol', value: patientData.natriumSoll,
+        InputCard(label: t('elec_sodium_target'), unit: 'mmol/l', value: patientData.natriumSoll,
             range: Ranges.natrium,
             onChanged: (v) { patientData.natriumSoll = v; patientData.natriumSollTouched = true; onChanged(); }),
         ResultCard(label: t('elec_sodium_need'), unit: 'ml NaCl 10%', value: patientData.natriumBedarf,
             missingInputs: missing([hWeight, hNaIst, hNaSoll])),
         SectionHeader(t('elec_section_potassium')),
-        InputCard(label: t('elec_potassium_current'), unit: 'mmol', value: patientData.kaliumIst,
+        InputCard(label: t('elec_potassium_current'), unit: 'mmol/l', value: patientData.kaliumIst,
             range: Ranges.kalium,
             onChanged: (v) { patientData.kaliumIst = v; onChanged(); }),
-        InputCard(label: t('elec_potassium_target'), unit: 'mmol', value: patientData.kaliumSoll,
+        InputCard(label: t('elec_potassium_target'), unit: 'mmol/l', value: patientData.kaliumSoll,
             range: Ranges.kalium,
             onChanged: (v) { patientData.kaliumSoll = v; patientData.kaliumSollTouched = true; onChanged(); }),
         ResultCard(label: t('elec_potassium_need'), unit: 'ml KCl 7,45%', value: patientData.kaliumBedarf,
             missingInputs: missing([hWeight, hKIst, hKSoll])),
         SectionHeader(t('elec_section_calcium')),
-        InputCard(label: t('elec_calcium_current'), unit: 'mmol', value: patientData.calziumIst,
+        UnitInputCard(kind: UnitKind.calcium, label: t('elec_calcium_current'), value: patientData.calziumIst,
             range: Ranges.calzium,
             onChanged: (v) { patientData.calziumIst = v; onChanged(); }),
-        InputCard(label: t('elec_calcium_target'), unit: 'mmol', value: patientData.calziumSoll,
+        UnitInputCard(kind: UnitKind.calcium, label: t('elec_calcium_target'), value: patientData.calziumSoll,
             range: Ranges.calzium,
             onChanged: (v) { patientData.calziumSoll = v; patientData.calziumSollTouched = true; onChanged(); }),
         ResultCard(label: t('elec_calcium_need'), unit: 'ml Ca.gluc. 10%', value: patientData.calziumBedarf,
             missingInputs: missing([hWeight, hCaIst, hCaSoll])),
         SectionHeader(t('elec_section_buffer')),
-        InputCard(label: t('elec_base_excess'), unit: 'mmol/L', value: patientData.baseExcess,
+        InputCard(label: t('elec_base_excess'), unit: 'mmol/l', value: patientData.baseExcess,
             range: Ranges.baseExcess,
             onChanged: (v) { patientData.baseExcess = v; onChanged(); }),
         ResultCard(label: 'NaBic 8,4%', unit: 'ml', value: patientData.nabic,
@@ -101,17 +101,17 @@ class _ElectrolytesScreenState extends State<ElectrolytesScreen> {
 List<PdfSection> buildElectrolytesPdfSections(PatientData pd) => [
   PdfSection(title: t('pdf_inputs'), rows: [
     PdfRow.numeric(label: t('bsa_body_weight'),       value: pd.bodyWeightElec, unit: 'kg'),
-    PdfRow.numeric(label: t('elec_sodium_current'),   value: pd.natriumIst,     unit: 'mmol'),
+    PdfRow.numeric(label: t('elec_sodium_current'),   value: pd.natriumIst,     unit: 'mmol/l'),
     PdfRow.numeric(label: t('elec_sodium_target'),
-        value: pd.natriumSollTouched ? pd.natriumSoll : null, unit: 'mmol'),
-    PdfRow.numeric(label: t('elec_potassium_current'),value: pd.kaliumIst,      unit: 'mmol'),
+        value: pd.natriumSollTouched ? pd.natriumSoll : null, unit: 'mmol/l'),
+    PdfRow.numeric(label: t('elec_potassium_current'),value: pd.kaliumIst,      unit: 'mmol/l'),
     PdfRow.numeric(label: t('elec_potassium_target'),
-        value: pd.kaliumSollTouched ? pd.kaliumSoll : null, unit: 'mmol'),
-    PdfRow.numeric(label: t('elec_calcium_current'),  value: pd.calziumIst,     unit: 'mmol'),
-    PdfRow.numeric(label: t('elec_calcium_target'),
-        value: pd.calziumSollTouched ? pd.calziumSoll : null, unit: 'mmol'),
+        value: pd.kaliumSollTouched ? pd.kaliumSoll : null, unit: 'mmol/l'),
+    PdfRow.quantity(kind: UnitKind.calcium, label: t('elec_calcium_current'), value: pd.calziumIst),
+    PdfRow.quantity(kind: UnitKind.calcium, label: t('elec_calcium_target'),
+        value: pd.calziumSollTouched ? pd.calziumSoll : null),
     // BE 0 is a normal, entered finding - not a missing input.
-    PdfRow.numeric(label: t('elec_base_excess'),      value: pd.baseExcess,     unit: 'mmol/L', zeroIsValid: true),
+    PdfRow.numeric(label: t('elec_base_excess'),      value: pd.baseExcess,     unit: 'mmol/l', zeroIsValid: true),
   ]),
   // resultIf + zeroIsValid: here a 0 is a result, not a missing input. If
   // the base excess is 0 — i.e. normal — the correct answer is "0 ml NaBic,

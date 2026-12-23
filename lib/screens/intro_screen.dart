@@ -51,7 +51,6 @@ class _IntroScreenState extends State<IntroScreen> {
     ]),
     (titleKey: 'intro_more_title', points: [
       (icon: Icons.picture_as_pdf_outlined, messageKey: 'intro_more_pdf'),
-      (icon: Icons.alarm, messageKey: 'intro_more_alarm'),
       (icon: Icons.abc, messageKey: 'intro_more_abbr'),
       (icon: Icons.tune, messageKey: 'intro_more_settings'),
     ]),

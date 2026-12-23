@@ -1,9 +1,9 @@
 # Security Policy
 
-PerfusionCalc is a calculator for cardiac perfusion. It is **not a medical
-device** under Regulation (EU) 2017/745 and is not validated for clinical
-use — but it is used to check numbers that inform clinical work, so reports
-are taken seriously.
+PerfusionCalc is a learning app for cardiac perfusion. It has no medical
+purpose, is **not a medical device** under Regulation (EU) 2017/745 and must not
+be used on patients. Reports are taken seriously all the same: people learn from
+the numbers it shows.
 
 ## Supported versions
 
@@ -35,7 +35,7 @@ Please do not open a public issue for anything exploitable.
 
 ### What to expect
 
-This is a single-maintainer project run alongside clinical work, so response
+This is a single-maintainer project run in spare time, so response
 times are honest rather than aspirational:
 
 | | |
@@ -53,7 +53,7 @@ probably missed, not ignored.
 - The offline Windows bundle, including its bundled Caddy configuration
 - The build and release pipeline (`.github/workflows/`), including signing and supply-chain concerns
 - The service worker and its caching behaviour
-- **Incorrect clinical calculations.** These are not classic security bugs but
+- **Incorrect calculations.** These are not classic security bugs but
   are treated with the same urgency: a wrong number that looks plausible is
   the most dangerous failure this project has. Please cite the primary
   literature you checked against.

@@ -1,15 +1,15 @@
 name: perfusion_calc
 description: >-
-  PerfusionCalc - Bilingual (EN/DE) educational medical calculator for
-  perfusionists, cardiac surgery students and clinical perfusion teams.
+  PerfusionCalc - Bilingual (EN/DE) learning app for cardiopulmonary bypass
+  calculations, for training and continuing education in perfusion.
   Covers BSA, oxygen delivery, resistances, electrolytes, tube volumes,
   pediatric perfusion, Severinghaus BGA correction, and more. PDF export
   on every tab, offline-capable PWA, fully tested formulas with primary
-  source citations. Not for clinical use.
+  source citations. Not for use on patients.
 
 publish_to: 'none'
 
-version: 0.4.50+72
+version: 0.4.51+73
 
 environment:
   # Dart 3.13 / Flutter 3.47 at least: material_ui and cupertino_ui need it.
@@ -25,12 +25,6 @@ dependencies:
   material_ui: ^1.13.0
   cupertino_ui: ^1.1.8
   shared_preferences: ^2.5.6
-  # Scheduled local notifications for the cardioplegia re-dose reminder.
-  # Needed because an in-app timer cannot fire while the app is backgrounded
-  # or the screen is off - the OS has to deliver the alert.
-  flutter_local_notifications: ^23.2.0
-  # Required by flutter_local_notifications for zonedSchedule().
-  timezone: ^0.11.2
   # PDF export: builds the PDF documents in Dart, also in the browser.
   pdf: ^3.13.1
   # Native DOM API for file download on the web (window.HTMLAnchorElement).
@@ -62,10 +56,6 @@ flutter:
   # index.html) is automatically copied to build/web/ by `flutter build web`.
   # It must NOT be listed here — these are web assets, not Flutter runtime assets.
   assets:
-    # icon.png is NOT listed: it is not used at runtime (it is only a
-    # rendered copy of assets/branding/pcalc-icon.svg, the source of the
-    # launcher/PWA icons) and would otherwise add 210 KB to the web bundle
-    # for nothing.
     - assets/o2_chart.png
     # First page of the short guide; rendered at 288 px from
     # assets/branding/pcalc-icon.svg.
@@ -85,11 +75,6 @@ flutter:
     - assets/fonts/Roboto-Regular.ttf
     - assets/fonts/Roboto-Bold.ttf
     - assets/fonts/Roboto-Italic.ttf
-    # Re-dose alarm tone for the web build (Web Audio, alarm_sound_web.dart).
-    # Android plays its own copy from res/raw through the notification
-    # channel; both are written by tool/sounds/make_alarm_tone.py and must
-    # stay byte-identical (consistency_check.py).
-    - assets/sounds/cardioplegia_alarm.wav
 
   # The same files, additionally declared as the app's font family.
   #

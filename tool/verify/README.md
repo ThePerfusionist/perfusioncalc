@@ -113,8 +113,7 @@ before every bundle release, locally.
 - **Clinical correctness.** Whether a formula is right is decided by the
   primary literature. The unit tests guard the implementation against
   published reference values, not the choice of formula.
-- **Rendering and usability.** Whether a card is readable, whether a
-  notification fires, whether the screen reader announces the banner — that
-  needs a device.
+- **Rendering and usability.** Whether a card is readable, whether the
+  screen reader announces it — that needs a device.
 - **The Windows distribution in the field.** Whether `caddy.exe` starts on a
   hospital PC or is blocked by policy only shows there.

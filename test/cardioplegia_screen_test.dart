@@ -104,7 +104,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: CardioplegiaScreen(patientData: PatientData(), onChanged: () {}),
+          body: CardioplegiaScreen(patientData: PatientData()),
         ),
       ));
       await tester.pump();
@@ -144,8 +144,6 @@ void main() {
         await tester.pump();
         final info = top(tester, entry.value);
         final pdf = top(tester, t('pdf_export_button'));
-        final timer = top(tester, t('cardio_timer_section'));
-        expect(timer, lessThan(info), reason: '${entry.key}: timer first');
         expect(info, lessThan(pdf), reason: '${entry.key}: info above PDF');
         expect(find.text(entry.value), findsOneWidget,
             reason: '${entry.key}: info box rendered once');

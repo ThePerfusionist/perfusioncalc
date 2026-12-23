@@ -16,8 +16,7 @@
 //     Calafiore syringe - a persisted institutional setting - is only
 //     overlaid, never written (CardioplegiaSettings.setExampleSyringe).
 //   - Settings with a default (cardiac index, electrolyte targets, mixing
-//     ratio, RBC haematocrit), the dose number and the re-dose timer are
-//     not touched.
+//     ratio, RBC haematocrit) and the dose number are not touched.
 //
 // The numbers are illustrative inputs, not reference values or
 // recommendations. A test keeps each of them inside the plausibility range

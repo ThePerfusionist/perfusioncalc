@@ -1,8 +1,7 @@
 // Institutional cardioplegia protocol settings
 // ==============================================
-// Same persisted-singleton pattern as LocaleNotifier / ThemeNotifier /
-// CardioplegiaAlarmSettings: loaded once in main() before the first frame,
-// so the configured mixing ratio survives app restarts.
+// Same persisted-singleton pattern as LocaleNotifier / ThemeNotifier:
+// loaded once in main() before the first frame, so the configured mixing ratio survives app restarts.
 //
 // Why a setting and not a per-case value: the crystalloid:blood ratio is an
 // institutional standard that stays the same from case to case. Keeping it
@@ -37,6 +36,19 @@ class CardioplegiaSettings extends ChangeNotifier {
   /// ratio undefined.
   static const double kMinPercent = 50;
   static const double kMaxPercent = 95;
+
+  /// Settings of the re-dose alarm, removed in v0.4.51. Deleted rather than
+  /// left behind: the privacy policy lists everything that is stored.
+  static const _kRemovedAlarmKeys = [
+    'cpl_alarm_enabled', 'cpl_alarm_minutes', 'cpl_alarm_sound',
+    'cpl_alarm_vibration', 'cpl_alarm_repeat',
+  ];
+
+  static Future<void> _removeAlarmLeftovers(SharedPreferences p) async {
+    for (final key in _kRemovedAlarmKeys) {
+      if (p.containsKey(key)) await p.remove(key);
+    }
+  }
 
   static final CardioplegiaSettings instance = CardioplegiaSettings._();
   CardioplegiaSettings._();
@@ -93,6 +105,8 @@ class CardioplegiaSettings extends ChangeNotifier {
       // SharedPreferences unavailable (e.g. in tests) -> keep the defaults.
       return;
     }
+
+    await _removeAlarmLeftovers(p);
 
     // CLAMPED, not taken raw: the setter does bound the value, but that
     // does not guarantee the stored one is inside the band — an older

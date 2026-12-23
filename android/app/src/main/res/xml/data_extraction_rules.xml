@@ -11,9 +11,9 @@
                        allowBackup="false", so the explicit exclusion matters.
 
   What would otherwise leave the device: SharedPreferences only (language,
-  theme, cardioplegia alarm settings, del Nido ratio). Patient values are
+  theme, saved calculator settings, favourites). Patient values are
   never persisted - PatientData lives in memory for the lifetime of the
-  session. Still, for a medical app the correct default is to export nothing.
+  session. Still, the correct default is to export nothing.
 
   See privacy_policy.md / web/privacy.html - both must stay consistent with
   the Play Console Data safety declaration.

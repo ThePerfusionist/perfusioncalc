@@ -1,27 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/unit_cards.dart';
 import '../widgets/frozen_column_table.dart';
 import '../models/finck_cannula_tables.dart';
 import '../models/patient_data.dart';
 import '../models/transfusion_settings.dart';
 import '../models/ranges.dart';
+import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
 class PediatricScreen extends StatefulWidget {
   final PatientData patientData;
-  final VoidCallback onChanged;
-  const PediatricScreen({super.key, required this.patientData, required this.onChanged});
+  const PediatricScreen({super.key, required this.patientData});
   @override
   State<PediatricScreen> createState() => _PediatricScreenState();
 }
 
-class _PediatricScreenState extends State<PediatricScreen> {
+class _PediatricScreenState extends State<PediatricScreen>
+    with RebuildOnUnitChange {
   PatientData get patientData => widget.patientData;
 
   void onChanged() {
     if (mounted) setState(() {});
-    widget.onChanged();
   }
 
   TransfusionSettings get tx => TransfusionSettings.instance;
@@ -136,7 +137,7 @@ class _PediatricScreenState extends State<PediatricScreen> {
           const SizedBox(height: 16),
           _sectionTitle(t('ped_title_transfusion')),
           const SizedBox(height: 8),
-          InputCard(label: t('ped_desired_hb'), unit: 'g/dl', value: patientData.desiredHbIncrease,
+          UnitInputCard(kind: UnitKind.hemoglobin, label: t('ped_desired_hb'), value: patientData.desiredHbIncrease,
               range: Ranges.desiredHbIncrease,
               onChanged: (v) { patientData.desiredHbIncrease = v; onChanged(); }),
 
@@ -186,6 +187,7 @@ class _PediatricScreenState extends State<PediatricScreen> {
             AppSources.linderkamp1977,
             AppSources.howie,
             AppSources.davies,
+            AppSources.icshZwart1996,
           ]),
           const SizedBox(height: 16),
         ]),
@@ -299,7 +301,7 @@ List<PdfSection> buildPediatricPdfSections(PatientData pd) {
   return [
     PdfSection(title: t('pdf_inputs'), rows: [
       PdfRow.numeric(label: t('bsa_body_weight'), value: pd.pediatricWeight,   unit: 'kg'),
-      PdfRow.numeric(label: t('ped_desired_hb'),  value: pd.desiredHbIncrease, unit: 'g/dl', decimals: 1),
+      PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('ped_desired_hb'), value: pd.desiredHbIncrease, decimals: 1),
       // resultIf, NOT the bare value (self-audit v0.4.12): the RBC unit's
       // hematocrit comes from a setting and is ALWAYS present — entered here
       // unfiltered, the pediatric tab therefore contained a number even when

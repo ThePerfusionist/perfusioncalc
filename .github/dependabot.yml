@@ -71,13 +71,9 @@ updates:
 
     # Here majors are deliberately NOT blocked across the board: for an app
     # with few, well-surveyable dependencies a major PR is a useful reminder.
-    # Only the two packages whose major changes have historically cost a
-    # release of their own are excluded.
+    # Only the package whose major changes cost a release of their own is
+    # excluded.
     ignore:
-      # The 18 -> 22 migration was a release of its own, including knock-on
-      # defects in icon naming, R8 and desktop plugin registration.
-      - dependency-name: "flutter_local_notifications"
-        update-types: ["version-update:semver-major"]
       # Carries the entire PDF export; a major breaks the API there.
       - dependency-name: "pdf"
         update-types: ["version-update:semver-major"]

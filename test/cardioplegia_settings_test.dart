@@ -37,6 +37,19 @@ void main() {
     await cfg.setCalafioreMgInPercent(false);
   });
 
+  test('Settings of the removed re-dose alarm are deleted on load', () async {
+    SharedPreferences.setMockInitialValues({
+      'cpl_alarm_enabled': true,
+      'cpl_alarm_minutes': 15.0,
+      'cpl_alarm_repeat': false,
+      key: 75.0,
+    });
+    await cfg.load();
+    final p = await SharedPreferences.getInstance();
+    expect(p.getKeys().where((k) => k.startsWith('cpl_alarm')), isEmpty);
+    expect(cfg.delNidoCrystalloidPercent, 75, reason: 'the rest is untouched');
+  });
+
   group('Defaults', () {
     test('80 % corresponds to the classic 4:1 ratio', () {
       expect(cfg.delNidoCrystalloidPercent, 80);

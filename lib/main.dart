@@ -18,15 +18,12 @@ import 'screens/glossary_screen.dart';
 import 'screens/intro_screen.dart';
 import 'models/patient_data.dart';
 import 'models/bga_model.dart';
-import 'models/cardioplegia_alarm_settings.dart';
 import 'models/cardioplegia_settings.dart';
 import 'models/example_case.dart';
 import 'models/favourite_tabs.dart';
 import 'models/intro_state.dart';
 import 'models/transfusion_settings.dart';
-import 'utils/cardioplegia_alarm.dart';
-import 'utils/notification_service.dart';
-import 'widgets/in_app_alert.dart';
+import 'models/unit_settings.dart';
 import 'widgets/tab_help.dart';
 import 'i18n/app_strings.dart';
 import 'i18n/material_labels.dart';
@@ -36,7 +33,7 @@ import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
     kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection;
 
-const kAppVersion = '0.4.50';
+const kAppVersion = '0.4.51';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -44,12 +41,11 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocaleNotifier.instance.load();
   await ThemeNotifier.instance.load();
-  await CardioplegiaAlarmSettings.instance.load();
   await CardioplegiaSettings.instance.load();
   await TransfusionSettings.instance.load();
+  await UnitSettings.instance.load();
   await FavouriteTabs.instance.load();
   await IntroState.instance.load();
-  await CardioplegiaNotifications.instance.initialise();
   runApp(const PerfusionCalcApp());
 }
 
@@ -76,11 +72,6 @@ class PerfusionCalcApp extends StatelessWidget {
           AppMaterialLocalizations.delegate,
           AppCupertinoLocalizations.delegate,
         ],
-        // The re-dose alarm banner sits ABOVE the Navigator (v0.4.47): it
-        // has to stay visible on every tab and over dialogs until it is
-        // acknowledged. See widgets/in_app_alert.dart.
-        builder: (context, child) =>
-            CardioplegiaAlarmHost(child: child ?? const SizedBox.shrink()),
         home: const MainScreen(),
       ),
     );
@@ -185,10 +176,6 @@ class _MainScreenState extends State<MainScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // The alarm outlives every tab, so it is bound to the case data here,
-    // where PatientData lives - not in the cardioplegia screen, whose State
-    // is disposed whenever another tab is shown.
-    CardioplegiaAlarm.instance.attach(_patientData);
     ExampleCase.instance.attach(_patientData, _bgaModel);
     ExampleCase.instance.addListener(_onExampleChanged);
     FavouriteTabs.instance.addListener(_onFavouritesChanged);
@@ -263,7 +250,6 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void dispose() {
-    CardioplegiaAlarm.instance.detach();
     ExampleCase.instance.removeListener(_onExampleChanged);
     ExampleCase.instance.detach();
     FavouriteTabs.instance.removeListener(_onFavouritesChanged);
@@ -277,11 +263,6 @@ class _MainScreenState extends State<MainScreen>
     Navigator.pop(context); // close drawer
     _tabController.animateTo(index);
   }
-
-  /// Deliberately empty: screens update their own results locally (local
-  /// setState in the respective screen state). See the comment on
-  /// TabBarView.
-  void _noop() {}
 
   // ── Dialogs ──────────────────────────────────────────────────────────────
   void _showDisclaimerDialog() {
@@ -297,7 +278,7 @@ class _MainScreenState extends State<MainScreen>
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _dLine(Icons.warning_amber_rounded, kGold,          t('disclaimer_clinical'),    bold: true),
             _dLine(Icons.school_outlined,       kTextSecondary, t('disclaimer_education')),
-            _dLine(Icons.person_outline,        kTextSecondary, t('disclaimer_personal')),
+            _dLine(Icons.person_outline,        kTextSecondary, t('disclaimer_patients')),
             _dLine(Icons.info_outline,          kTextSecondary, t('disclaimer_noguarantee')),
             Divider(color: kDivider, height: 24),
             Text(t('disclaimer_legal_title'),
@@ -656,21 +637,21 @@ class _MainScreenState extends State<MainScreen>
 
   /// The screen belonging to a tab key.
   ///
-  /// onChanged is deliberately a no-op: each screen updates its own results
-  /// via a local setState. A global rebuild of MainScreen (and thus all 12
+  /// The screens report nothing back: each one updates its own results via a
+  /// local setState. A global rebuild of MainScreen (and thus all 12
   /// tabs) is not necessary and was the main cause of the janky typing
   /// behavior.
   Widget _screenFor(String key) => switch (key) {
-        'tab_bsa' => BSAScreen(patientData: _patientData, onChanged: _noop),
-        'tab_o2' => O2DeliveryScreen(patientData: _patientData, onChanged: _noop),
-        'tab_hypothermia' => HypothermiaScreen(bgaModel: _bgaModel, onChanged: _noop),
-        'tab_cardioplegia' => CardioplegiaScreen(patientData: _patientData, onChanged: _noop),
-        'tab_electrolytes' => ElectrolytesScreen(patientData: _patientData, onChanged: _noop),
-        'tab_ultrafiltration' => UltrafiltrationScreen(patientData: _patientData, onChanged: _noop),
-        'tab_resistances' => ResistancesScreen(patientData: _patientData, onChanged: _noop),
-        'tab_pediatric' => PediatricScreen(patientData: _patientData, onChanged: _noop),
-        'tab_tube_volume' => TubeVolumeScreen(patientData: _patientData, onChanged: _noop),
-        'tab_zoll' => ZollChairreScreen(patientData: _patientData, onChanged: _noop),
+        'tab_bsa' => BSAScreen(patientData: _patientData),
+        'tab_o2' => O2DeliveryScreen(patientData: _patientData),
+        'tab_hypothermia' => HypothermiaScreen(bgaModel: _bgaModel),
+        'tab_cardioplegia' => CardioplegiaScreen(patientData: _patientData),
+        'tab_electrolytes' => ElectrolytesScreen(patientData: _patientData),
+        'tab_ultrafiltration' => UltrafiltrationScreen(patientData: _patientData),
+        'tab_resistances' => ResistancesScreen(patientData: _patientData),
+        'tab_pediatric' => PediatricScreen(patientData: _patientData),
+        'tab_tube_volume' => TubeVolumeScreen(patientData: _patientData),
+        'tab_zoll' => ZollChairreScreen(patientData: _patientData),
         'tab_reference' => ReferencePressureScreen(),
         'tab_anatomy' => HeartAnatomyScreen(),
         _ => throw ArgumentError.value(key, 'key', 'tab without a screen'),

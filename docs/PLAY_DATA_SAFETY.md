@@ -1,6 +1,6 @@
 # Play Console — Data safety, cross-checked against the privacy policy
 
-**State:** v0.4.50+72 · checked against `privacy_policy.md`, `web/privacy.html`,
+**State:** v0.4.51+73 · checked against `privacy_policy.md`, `web/privacy.html`,
 `pubspec.yaml` and the release manifest.
 
 A filling aid for *Play Console → App content → Data safety*. Each answer
@@ -22,15 +22,14 @@ Everything else for PerfusionCalc follows from that:
 | What the app does | Leaves the device? | Declare in the form? |
 |---|---|---|
 | Calculate patient values in memory | no | **no** |
-| Store language, theme, alarm parameters, del Nido ratio, Calafiore syringe composition, RBC haematocrit, favourite tabs, "short guide shown" flag in `SharedPreferences` | no | **no** |
+| Store language, theme, del Nido ratio, Calafiore syringe composition, RBC haematocrit, selected units, favourite tabs, "short guide shown" flag in `SharedPreferences` | no | **no** |
 | Save a PDF through the system save dialog | no — the user picks the destination and the app never reads the file again | **no** |
-| Schedule a local notification | no | **no** |
 
-The strongest evidence sits in the manifest: **the release build declares no
-`INTERNET` permission.** The declared permissions are `POST_NOTIFICATIONS`,
-`SCHEDULE_EXACT_ALARM`, `VIBRATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` — none
-of which grants network access. An app without `INTERNET` is technically
-incapable of transmitting anything.
+The strongest evidence sits in the manifest: **the release build requests no
+permission at all**, `INTERNET` included. (The merged manifest lists one entry,
+AndroidX's app-internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It grants
+nothing and is never shown to the user.) An app without `INTERNET` is
+technically incapable of transmitting anything.
 
 ---
 
@@ -62,7 +61,7 @@ there is no way to skip it for apps that collect nothing.
 | Advertising ID | **No** | no ad SDKs, no `AD_ID` permission |
 | Ads | **The app contains no ads** | |
 | App access | **All functionality available without special access** | no login, no account |
-| Target audience | **18+ only** | professional tool for clinical perfusion; do not classify as child-directed |
+| Target audience | **18+ only** | learning app for adult professional training; do not classify as child-directed |
 | News app | **No** | |
 | Government app, financial features | **No** | |
 | Health apps declaration | **check** — see below |
@@ -75,15 +74,11 @@ there is no way to skip it for apps that collect nothing.
 
 **Category: *Education*, not *Medical*.**
 
-The *Medical* category triggers follow-up questions about medical device
-status in several regions, and PerfusionCalc explicitly rules that status out
-(section 12 of the privacy policy: **not a medical device** within the meaning
-of Regulation (EU) 2017/745, not validated for clinical use). Choosing a
-category that triggers precisely the review whose outcome you deny in advance
-creates work without any benefit.
-
-*Education* covers the stated purpose — training and personal use in clinical
-perfusion — and is therefore the more accurate classification, not an evasion.
+PerfusionCalc is intended exclusively for education and training and has no
+medical purpose (section 12 of the privacy policy: **not a medical device**
+within the meaning of Regulation (EU) 2017/745, no CE marking, not for use on
+patients). *Education* is therefore the accurate category. *Medical* would
+announce a purpose the app does not have.
 
 **For the choice to hold, the store text has to match it.** That is the real
 point: the category is one line in a form, but what gets read is the
@@ -91,9 +86,9 @@ description.
 
 | belongs in | does not belong in |
 |---|---|
-| "for training and continuing education in clinical perfusion" | "for clinical use" |
-| "reference and calculation aid" | "for treatment decisions" |
-| "results must be verified against the primary literature and your institution's protocols" | "validated", "certified", "approved" |
+| "for training and continuing education in perfusion" | "for clinical use", "in the operating theatre" |
+| "practise and understand the calculations" | "calculator for perfusionists", "for treatment decisions", "for cross-checking" |
+| "every formula is traceable to its primary source" | "validated", "certified", "approved" |
 | the MDR exclusion verbatim | claims about patient safety or quality of care |
 
 The MDR exclusion belongs **verbatim in the store description**, not only in
@@ -126,8 +121,6 @@ list of runtime dependencies:
 | Package | Transmits data? |
 |---|---|
 | `shared_preferences` | no — device storage |
-| `flutter_local_notifications` | no — local scheduling, no push service |
-| `timezone` | no — bundled zone database |
 | `pdf` | no — produces bytes in memory |
 | `file_picker` | no — system dialog, the user picks the destination |
 | `url_launcher` | no — hands a fixed address to the browser or mail program when the user taps it; needs no `INTERNET` permission |
