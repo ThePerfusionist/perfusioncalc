@@ -1,7 +1,7 @@
 {
     "name": "PerfusionCalc",
     "short_name": "PerfusionCalc",
-    "description": "Medical calculator for perfusionists. Educational use only.",
+    "description": "Learning app for cardiopulmonary bypass calculations. Not for use on patients.",
     "id": "/",
     "start_url": "/",
     "scope": "/",
@@ -11,7 +11,7 @@
     "theme_color": "#FFA500",
     "lang": "en",
     "dir": "ltr",
-    "categories": ["medical", "education", "utilities"],
+    "categories": ["education"],
     "prefer_related_applications": false,
     "icons": [
         {
