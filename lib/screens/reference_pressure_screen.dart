@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/reference_table.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 
 /// One row of the reference table: label, typical value, normal range.
 typedef RefRow = ({String label, String typical, String range});
@@ -75,8 +77,14 @@ class ReferencePressureScreen extends StatelessWidget {
     ),
   ];
 
+  static const _headerStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.bold);
+  static const _labelStyle =
+      TextStyle(color: kGold, fontSize: 13, fontWeight: FontWeight.w600);
+  static const _valueStyle = TextStyle(fontSize: 13);
+
   @override
   Widget build(BuildContext context) {
+    final sections = _sections();
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(10),
@@ -87,21 +95,29 @@ class ReferencePressureScreen extends StatelessWidget {
             Text(t('ref_title_main'),
                 style: const TextStyle(color: kGold, fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            // Column headers
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Row(children: [
-                const Expanded(flex: 4, child: SizedBox()),
-                Expanded(flex: 3,
-                  child: Text(t('ref_col_normal'),
-                      style:  TextStyle(color: kText, fontSize: 14, fontWeight: FontWeight.bold))),
-                Expanded(flex: 3,
-                  child: Text(t('ref_col_range'),
-                      style:  TextStyle(color: kText, fontSize: 14, fontWeight: FontWeight.bold))),
-              ]),
-            ),
-            const SizedBox(height: 4),
-            ..._sections().map((s) => _sectionCard(s)),
+            LayoutBuilder(builder: (context, box) {
+              // One set of column widths for all cards, so the values line up
+              // from card to card. 2: the border of the cards.
+              final rows = [for (final s in sections) ...s.rows];
+              FitColumn column(String header, TextStyle style, String Function(RefRow) text) => (
+                    header: (text: header, style: _headerStyle),
+                    cells: [for (final r in rows) (text: tidyBreaks(text(r)), style: style)],
+                  );
+              final fit = fitColumns(context, maxWidth: box.maxWidth - 2, columns: [
+                column('', _labelStyle, (r) => r.label),
+                column(t('ref_col_normal'), _valueStyle, (r) => r.typical),
+                column(t('ref_col_range'), _valueStyle, (r) => r.range),
+              ]);
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 4),
+                  child: _row(fit, ['', t('ref_col_normal'), t('ref_col_range')],
+                      [_labelStyle, _headerStyle, _headerStyle], vertical: 0),
+                ),
+                const SizedBox(height: 4),
+                for (final s in sections) _sectionCard(s, fit),
+              ]);
+            }),
             SourceButton(refs: [
               AppSources.barrettBoyes,
               AppSources.skimming,
@@ -113,7 +129,21 @@ class ReferencePressureScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionCard(RefSection s) {
+  Widget _row(ColumnFit fit, List<String> texts, List<TextStyle> styles,
+          {required double vertical}) =>
+      Row(children: [
+        for (var c = 0; c < texts.length; c++)
+          SizedBox(
+            width: fit.widths[c],
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: fit.padding, vertical: vertical),
+              child: Text(fit.textFor(c, tidyBreaks(texts[c])),
+                  style: TextStyle(color: kText).merge(fit.styleFor(styles[c]))),
+            ),
+          ),
+      ]);
+
+  Widget _sectionCard(RefSection s, ColumnFit fit) {
     final rows = s.rows;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -125,7 +155,7 @@ class ReferencePressureScreen extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: EdgeInsets.symmetric(horizontal: fit.padding, vertical: 10),
           decoration:  BoxDecoration(
             color: kTableHeaderBg,
             borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
@@ -147,27 +177,8 @@ class ReferencePressureScreen extends StatelessWidget {
                   ? null
                   : Border(bottom: BorderSide(color: kText.withValues(alpha: 0.07))),
             ),
-            child: Row(children: [
-              Expanded(flex: 4,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  child: Text(r.label,
-                      style: const TextStyle(color: kGold, fontSize: 13, fontWeight: FontWeight.w600)),
-                ),
-              ),
-              Expanded(flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
-                  child: Text(r.typical, style:  TextStyle(color: kText, fontSize: 13)),
-                ),
-              ),
-              Expanded(flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
-                  child: Text(r.range, style:  TextStyle(color: kText, fontSize: 13)),
-                ),
-              ),
-            ]),
+            child: _row(fit, [r.label, r.typical, r.range],
+                const [_labelStyle, _valueStyle, _valueStyle], vertical: 11),
           );
         }),
       ]),

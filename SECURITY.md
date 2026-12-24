@@ -28,7 +28,7 @@ Please do not open a public issue for anything exploitable.
 
 ### What helps
 
-- Affected version (burger menu → info button) and platform (Web / Android / iOS / offline Windows bundle)
+- Affected version (info button at the top right) and platform (Web / Android / iOS / offline Windows bundle)
 - Steps to reproduce, ideally minimal
 - The file and line, if you already found them
 - What an attacker gains — impact matters more than severity labels

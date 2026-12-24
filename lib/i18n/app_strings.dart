@@ -24,10 +24,6 @@ extension AppLocaleX on AppLocale {
         AppLocale.en => 'English',
         AppLocale.de => 'Deutsch',
       };
-  String get flag => switch (this) {
-        AppLocale.en => '🇬🇧',
-        AppLocale.de => '🇩🇪',
-      };
 }
 
 /// Singleton: the app's active language.
@@ -336,8 +332,8 @@ class Strings {
     'info_version':           {AppLocale.en: 'Version', AppLocale.de: 'Version'},
     'info_license':           {AppLocale.en: 'License', AppLocale.de: 'Lizenz'},
     'info_created':           {AppLocale.en: 'Created', AppLocale.de: 'Erstellt'},
-    'info_created_value':     {AppLocale.en: 'with \u{1F916} by ThePerfusionist',
-                               AppLocale.de: 'mit \u{1F916} von ThePerfusionist'},
+    'info_created_value':     {AppLocale.en: 'with AI assistance by ThePerfusionist',
+                               AppLocale.de: 'mit KI-Unterstützung von ThePerfusionist'},
     'info_contact':           {AppLocale.en: 'Contact', AppLocale.de: 'Kontakt'},
     'info_github':            {AppLocale.en: 'GitHub', AppLocale.de: 'GitHub'},
     'link_open_failed':       {AppLocale.en: 'Could not be opened, address copied',
@@ -815,10 +811,12 @@ class Strings {
                                AppLocale.de: 'Faktor 80 für die SVR/PVR-Umrechnung in dyn·s·cm⁻⁵.'},
     'src_note_mellemgaard_astrup_1960':    {AppLocale.en: 'Base excess (BE) concept and the NaBic calculation formula.',
                                AppLocale.de: 'Base-Excess-Konzept (BE) und NaBic-Berechnungsformel.'},
-    'src_note_severinghaus_1979':          {AppLocale.en: 'Eq. 1: O₂ dissociation curve · Eq. 2: PO₂ from SaO₂ · Eq. 3: temperature coefficient f_T.',
-                               AppLocale.de: 'Gl. 1: O₂-Dissoziationskurve · Gl. 2: PO₂ aus SaO₂ · Gl. 3: Temperaturkoeffizient f_T.'},
+    'src_note_severinghaus_1979':          {AppLocale.en: 'Eq. 1: O₂ dissociation curve · Eq. 2: PO₂ from SaO₂ · Eq. 3: temperature coefficient f(T).',
+                               AppLocale.de: 'Gl. 1: O₂-Dissoziationskurve · Gl. 2: PO₂ aus SaO₂ · Gl. 3: Temperaturkoeffizient f(T).'},
     'src_note_bradley_severinghaus_1956':  {AppLocale.en: 'PCO₂ and PO₂ correction factors (f_CO₂ = 0.0185, f_O₂ = 0.0247).',
                                AppLocale.de: 'PCO₂- und PO₂-Korrekturfaktoren (f_CO₂ = 0,0185, f_O₂ = 0,0247).'},
+    'src_note_rosenthal_1948':             {AppLocale.en: 'Temperature coefficient of pH: −0.0147 per °C (whole blood, 18–37 °C).',
+                               AppLocale.de: 'Temperaturkoeffizient des pH-Werts: −0,0147 pro °C (Vollblut, 18–37 °C).'},
     'src_note_severinghaus_1966':          {AppLocale.en: 'Henderson-Hasselbalch for blood: HCO₃⁻ = 0.0307 × PCO₂ × 10^(pH − 6.105).',
                                AppLocale.de: 'Henderson-Hasselbalch für Blut: HCO₃⁻ = 0,0307 × PCO₂ × 10^(pH − 6,105).'},
     'src_note_ashwood_1983':               {AppLocale.en: 'Critical review of all temperature correction formulas for pH, PCO₂ and PO₂.',
@@ -942,8 +940,8 @@ class Strings {
   /// "bug marker").
   static String of(String key, AppLocale locale) {
     final entry = _all[key];
-    if (entry == null) return '⟨$key⟩'; // make it visible if forgotten
-    return entry[locale] ?? entry[AppLocale.en] ?? '⟨$key⟩';
+    if (entry == null) return '[$key]'; // make it visible if forgotten
+    return entry[locale] ?? entry[AppLocale.en] ?? '[$key]';
   }
 }
 

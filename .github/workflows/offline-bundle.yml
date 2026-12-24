@@ -3,15 +3,15 @@
 #
 # WHY THIS EXISTS
 # The manual route (see OFFLINE_WINDOWS.md) requires a Flutter toolchain on
-# the machine doing the build. Clinical staff who just need the app on an
-# offline workstation should not have to install Flutter - they download one
+# the machine doing the build. People who just need the app on an
+# offline PC should not have to install Flutter - they download one
 # ZIP here, copy it to a USB stick, and run start.bat.
 #
 # WHAT THE BUNDLE CONTAINS
 #   web\        the compiled app (CanvasKit bundled locally, no CDN)
 #   caddy.exe   a portable static web server (Apache-2.0, licence included)
 #   serve.ps1   a PowerShell fallback server for machines where running an
-#               unknown .exe is blocked by policy - common on hospital PCs
+#               unknown .exe is blocked by policy - common on managed PCs
 #   start.bat   picks whichever server works and opens the browser
 #
 # MANUAL ONLY. On release tags the bundle is built by release.yml and
@@ -74,7 +74,7 @@ jobs:
       #
       #   BUILD_ID      ties the cache name to the commit (audit 4.1).
       #                 Without it the cache name never changes and users run
-      #                 indefinitely on an old clinical build.
+      #                 indefinitely on an old build.
       #   BUILD_ASSETS  the complete precache list from build/web. Needed
       #                 BECAUSE the cache name depends on the commit: every
       #                 deployment creates an empty cache and the old one is
@@ -115,7 +115,7 @@ jobs:
           # Files the browser NEVER requests. Without these exclusions the
           # precache sat at 45.5 MB while offline operation actually needed
           # 10.7 MB — every visitor would have downloaded four times the
-          # amount on every deployment. On a clinical tablet over cellular
+          # amount on every deployment. On a phone over cellular
           # that matters.
           #
           #   .map / .symbols  debug artefacts for symbolising stack traces.
@@ -196,7 +196,7 @@ jobs:
           cp -r build/web/. bundle/web/
 
           # Portable web server, version AND hash pinned - this binary is
-          # handed to clinical workstations under our release name, so the
+          # handed to other people's PCs under our release name, so the
           # build has to be reproducible and the shipped bundle verifiable.
           # SHA-512 taken from the official caddy_<version>_checksums.txt.
           # Keep in sync with release.yml and OFFLINE_WINDOWS.md.

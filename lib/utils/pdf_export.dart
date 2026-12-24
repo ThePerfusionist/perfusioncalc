@@ -256,24 +256,39 @@ Future<void> exportCombinedReportAsPdf({
 /// prominent, color-filled title (instead of the plain gold underline used
 /// for individual sections), so the tabs are clearly distinguishable within
 /// the continuous document.
+///
+/// The title and the first section form one block (v0.4.52). A page ends
+/// between the blocks of a chapter, and with the title as a block of its own
+/// it was left behind at the bottom of a page. A block has to fit on one page,
+/// hence the limit; the longest section so far has 13 rows, a page holds more
+/// than 30.
 pw.Widget _buildTabChapter(PdfTabReport tab) {
+  final title = pw.Container(
+    width: double.infinity,
+    padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: const pw.BoxDecoration(
+      color: PdfColors.amber800,
+      borderRadius: pw.BorderRadius.all(pw.Radius.circular(3)),
+    ),
+    child: pw.Text(tab.tabTitle, style: pw.TextStyle(
+      color: PdfColors.white,
+      fontSize: 14,
+      fontWeight: pw.FontWeight.bold,
+    )),
+  );
+  final sections = tab.sections;
+  final together = sections.isNotEmpty && sections.first.rows.length <= 20;
   return pw.Padding(
     padding: const pw.EdgeInsets.only(top: 20),
     child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      pw.Container(
-        width: double.infinity,
-        padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: const pw.BoxDecoration(
-          color: PdfColors.amber800,
-          borderRadius: pw.BorderRadius.all(pw.Radius.circular(3)),
-        ),
-        child: pw.Text(tab.tabTitle, style: pw.TextStyle(
-          color: PdfColors.white,
-          fontSize: 14,
-          fontWeight: pw.FontWeight.bold,
-        )),
-      ),
-      for (final section in tab.sections) _buildSection(section),
+      if (together)
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [title, _buildSection(sections.first)],
+        )
+      else
+        title,
+      for (final section in together ? sections.skip(1) : sections) _buildSection(section),
     ]),
   );
 }

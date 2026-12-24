@@ -1,50 +1,59 @@
 ---
 name: "Bug report"
-about: Report a bug in PerfusionCalc
+about: Report a bug or a wrong result in PerfusionCalc
 labels: ["bug"]
 type: "bug"
 ---
 
-_Replace this placeholder with a meaningful and precise description of the bug._
+<!-- Fill in the fields below and delete the comments after reading.
 
-<!-- FILL IN THESE FIELDS .. and delete the comments after reading.
+     PerfusionCalc is a learning app. Never enter or attach data of a real
+     patient: build an equivalent example instead.
 
-     Use Markdown for formatting ->  https://www.markdowntools.io/cheat-sheet
+     Found a security problem? Please do not report it here, see SECURITY.md:
+     https://github.com/ThePerfusionist/perfusioncalc/security/policy
 -->
 
-### How To Reproduce?
+### What is wrong?
 
-<!-- How can we reproduce this issue? (as minimally and as precisely as
-     possible) -->
+<!-- A short and precise description. -->
 
-### Expected behavior
+### Where?
 
-<!-- A clear and concise description of what you expected to happen. -->
+<!-- Name of the tab, e.g. Hypothermia, or menu, PDF export, short guide ... -->
 
-### Screenshots & Logs
+### Steps to reproduce
 
-<!-- If applicable, add screenshots, logs to help explain your problem. -->
+<!-- What did you enter or tap, in which order? For a wrong result please list
+     all values with their units. -->
 
-### Version of PerfusionCalc
+1.
+2.
 
-<!-- Commit number if you are using on master branch and stipulate if you forked
-     PerfusionCalc -->
+### Expected result
 
-<!-- Look at the bottom of the PerfusionCalc page and check for the version after
-     "Powered by PerfusionCalc" If you are using a forked version of PerfusionCalc include a
-     link to the fork source code. -->
+<!-- What should happen or what should the result be? If you think a formula or a
+     reference value is wrong, please name the publication you compared it with. -->
 
-### How did you install PerfusionCalc?
+### Version and device
 
-<!-- Did you install PerfusionCalc using the official documentation or using
-     PerfusionCalc-docker? -->
+<!-- The version is behind the info button at the top right and next to the title in
+     the menu. -->
 
-### Additional context
+- App version:
+- Used as: <!-- website perfusioncalc.de / Android app / offline package for Windows -->
+- Device and system: <!-- e.g. Samsung S23, Android 16 -->
+- Browser, if used as website or offline package:
+- App language: <!-- English / German -->
 
-<!-- Add any other context about the problem here. -->
+### Screenshots
+
+<!-- If they help. For text that is cut off or wraps badly, please also mention the
+     font size set on your device. -->
 
 ### Code of Conduct
 
 [AI Policy]: https://github.com/ThePerfusionist/perfusioncalc/blob/main/AI_POLICY.rst
 
 - [ ] I read the [AI Policy] and hereby confirm that this issue conforms with the policy.
+- [ ] This report contains no data of a real patient.

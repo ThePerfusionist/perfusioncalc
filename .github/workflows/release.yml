@@ -33,12 +33,12 @@ on:
       - 'v*'
 
 permissions:
-  contents: write   # Für das Erstellen von GitHub-Releases
+  contents: write   # To create GitHub releases
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   # See deploy.yml — the toolchain is pinned so that building the same tag
-  # twice yields the same result. For a clinical app the question "which
+  # twice yields the same result. For an app that teaches numbers the question "which
   # toolchain built this APK" has to be answerable.
   FLUTTER_VERSION: '3.50.2'
   # Evaluated by android/app/build.gradle.kts: no silent fallback to the
@@ -57,9 +57,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0   # Vollständige History für Changelog-Generierung
+          fetch-depth: 0   # Full history to generate the changelog
 
-      # ── 2. Java (für Android-Build nötig) ────────────────────────────
+      # ── 2. Java (needed for the Android build) ────────────────────────────
       - name: Setup Java 17
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
@@ -117,11 +117,11 @@ jobs:
           EOF
           echo "key.properties written."
 
-      # ── 6. APK bauen (für Direktinstall / Sideloading) ────────────────
+      # ── 6. Build the APK (direct install / sideloading) ────────────────
       - name: Build release APK
         run: flutter build apk --release
 
-      # ── 7. AAB bauen (für Google Play Store) ──────────────────────────
+      # ── 7. Build the AAB (for the Google Play Store) ──────────────────────────
       - name: Build release AAB
         run: flutter build appbundle --release
 
@@ -153,7 +153,7 @@ jobs:
       #
       #   BUILD_ID      ties the cache name to the commit (audit 4.1).
       #                 Without it the cache name never changes and users run
-      #                 indefinitely on an old clinical build.
+      #                 indefinitely on an old build.
       #   BUILD_ASSETS  the complete precache list from build/web. Needed
       #                 BECAUSE the cache name depends on the commit: every
       #                 deployment creates an empty cache and the old one is
@@ -194,7 +194,7 @@ jobs:
           # Files the browser NEVER requests. Without these exclusions the
           # precache sat at 45.5 MB while offline operation actually needed
           # 10.7 MB — every visitor would have downloaded four times the
-          # amount on every deployment. On a clinical tablet over cellular
+          # amount on every deployment. On a phone over cellular
           # that matters.
           #
           #   .map / .symbols  debug artefacts for symbolising stack traces.
@@ -318,7 +318,7 @@ jobs:
           echo "OFFLINE_PATH=PerfusionCalc-Offline-Windows-${VERSION}.zip" >> $GITHUB_ENV
           echo "VERSION=${VERSION}" >> $GITHUB_ENV
 
-      # ── 10. GitHub-Release erstellen + alle Artefakte hochladen ───────
+      # ── 10. Create the GitHub release, upload all artifacts ───────
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:

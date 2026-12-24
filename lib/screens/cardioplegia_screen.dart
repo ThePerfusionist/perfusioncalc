@@ -5,6 +5,7 @@ import '../models/cardioplegia_settings.dart';
 import '../models/calafiore_syringe.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 import '../utils/pdf_export.dart';
 
 // Molar masses for the mmol/ml <-> % (w/v) concentration toggles on the
@@ -36,8 +37,8 @@ class CardioplegiaScreen extends StatefulWidget {
 /// Which cardioplegia protocol is currently shown.
 ///
 /// Buckberg is intentionally NOT offered in the protocol picker right now
-/// (see _kVisibleProtocols): it is not used at the institution this app is
-/// maintained for. Its enum value, calculation code (PatientData.buckberg*),
+/// (see _kVisibleProtocols): the maintainer has not decided yet whether it
+/// comes back. Its enum value, calculation code (PatientData.buckberg*),
 /// tests and UI section are kept intact, so it can be re-enabled by adding
 /// it back to _kVisibleProtocols - nothing has to be rewritten.
 enum _CardioProtocol { buckberg, delNido, calafiore, bretschneider }
@@ -508,7 +509,7 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(8)),
         child: Row(children: [
-          Expanded(child: Text(label, style: TextStyle(color: kTextSecondary, fontSize: 13))),
+          Expanded(child: Text(tidyBreaks(label), style: TextStyle(color: kTextSecondary, fontSize: 13))),
           const SizedBox(width: 8),
           Text(value, style: TextStyle(color: kGold, fontSize: 15, fontWeight: FontWeight.w500)),
         ]),
@@ -522,7 +523,7 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, color: color ?? kTextGhost, size: 14),
         const SizedBox(width: 6),
-        Expanded(child: Text(text, style: TextStyle(color: textColor ?? kTextFaint, fontSize: 11.5))),
+        Expanded(child: Text(tidyBreaks(text), style: TextStyle(color: textColor ?? kTextFaint, fontSize: 11.5))),
       ]),
     );
   }
@@ -578,17 +579,17 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
         decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(8)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text(label, style: TextStyle(color: kText, fontSize: 14))),
+            Expanded(child: Text(tidyBreaks(label), style: TextStyle(color: kText, fontSize: 14))),
             const SizedBox(width: 10),
             Text(valueText, style: TextStyle(color: kGold, fontSize: 18, fontWeight: FontWeight.w500)),
           ]),
           if (hint != null) ...[
             const SizedBox(height: 4),
-            Text(hint, style: TextStyle(color: kTextFaint, fontSize: 11)),
+            Text(tidyBreaks(hint), style: TextStyle(color: kTextFaint, fontSize: 11)),
           ],
           if (showAlt && altLabel != null && onAltSelected != null) ...[
             const SizedBox(height: 8),
-            Text(altLabel, style: TextStyle(color: kTextFaint, fontSize: 11)),
+            Text(tidyBreaks(altLabel), style: TextStyle(color: kTextFaint, fontSize: 11)),
             const SizedBox(height: 4),
             Row(children: [
               for (final opt in altOptions) ...[
@@ -633,7 +634,7 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(lines[i].$1, color: kGold, size: 15),
         const SizedBox(width: 8),
-        Expanded(child: Text(lines[i].$2, style: TextStyle(color: kTextSecondary, fontSize: 12.5))),
+        Expanded(child: Text(tidyBreaks(lines[i].$2), style: TextStyle(color: kTextSecondary, fontSize: 12.5))),
       ]));
     }
     return Padding(

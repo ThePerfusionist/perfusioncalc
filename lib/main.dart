@@ -31,9 +31,9 @@ import 'theme/app_theme.dart';
 import 'utils/external_link.dart';
 import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
-    kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection;
+    kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection, DialogTitle, kDialogInset;
 
-const kAppVersion = '0.4.51';
+const kAppVersion = '0.4.52';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -272,8 +272,8 @@ class _MainScreenState extends State<MainScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: kCardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Text(t('disclaimer_title'),
-            style: TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: 20)),
+        insetPadding: kDialogInset,
+        title: DialogTitle(t('disclaimer_title'), fontSize: 20),
         content: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _dLine(Icons.warning_amber_rounded, kGold,          t('disclaimer_clinical'),    bold: true),
@@ -320,8 +320,8 @@ class _MainScreenState extends State<MainScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: kCardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Text(t('info_title'),
-            style: TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: 18)),
+        insetPadding: kDialogInset,
+        title: DialogTitle(t('info_title')),
         // Copyable like the source dialog (v0.4.48): one SelectionArea, plain
         // Text inside, the JoinedSelection inside the scroll view. Copied as
         // "Version: v0.4.48", one entry per line.
@@ -550,7 +550,7 @@ class _MainScreenState extends State<MainScreen>
                   description: '${t('language')}: ${loc.displayName}',
                   isActive: LocaleNotifier.instance.current == loc,
                   onTap: () => LocaleNotifier.instance.setLocale(loc),
-                  // The code, not the flag: Windows has no flag glyphs.
+                  // The code, not a flag: Roboto has no flag glyphs (§ 7.5s).
                   child: (color) => Text(loc.name.toUpperCase(),
                       style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold)),
                 ),

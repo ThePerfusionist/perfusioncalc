@@ -4,13 +4,13 @@
 
 **An evidence-based learning app for cardiopulmonary bypass calculations**
 
-[![Version](https://img.shields.io/badge/version-0.4.51-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.52-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
-[![Flutter](https://img.shields.io/badge/Flutter-≥%203.38-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-≥%203.47-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-366%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-380%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -167,7 +167,9 @@ The web version is a fully-featured PWA:
   installation — not only what has been visited. The cache name carries the commit
   SHA, so every deployment invalidates it and nobody keeps running an outdated build.
 - **No external requests:** Roboto is bundled with the app rather than fetched from
-  a font CDN, so the app also renders in networks that block third-party hosts.
+  a font CDN, so the app also renders in networks that block third-party hosts. The
+  Content Security Policy allows no other origin, and a check in CI makes sure that
+  every character the app shows exists in the bundled fonts.
 - **Installable:** add to home screen on iOS, install button in Chrome/Edge on desktop
 - **App-like:** runs in standalone window, no browser chrome
 
@@ -193,7 +195,7 @@ Drawing is slower, the calculations are unaffected.
 
 ### 🧪 Tests and Verification
 
-**366 tests** across 19 files. Most verify the formulas against published
+**380 tests** across 20 files. Most verify the formulas against published
 reference values:
 - BSA (DuBois), CO, blood volume (Silbernagl/Nadler)
 - CaO₂/CvO₂/DO₂i/VO₂/O₂-ER (Hüfner/Ranucci) with goal-directed perfusion threshold,
@@ -202,13 +204,15 @@ reference values:
 - Severinghaus 1979 temperature correction (incl. published P50 of 26.86 mmHg),
   Rosenthal 1948 pH coefficient, Henderson-Hasselbalch
 - Ultrafiltration mass conservation in both Hct and Hb mode (Klineberg 1984)
-- Cardioplegia: Calafiore Perfusor rate verified against the institutional
-  reference calculator, per-dose K⁺ schedule, optional magnesium, Bretschneider
-  volume
+- Cardioplegia: Calafiore Perfusor rate against a worked example based on
+  Calafiore's publications, per-dose K⁺ schedule, optional magnesium, del Nido
+  mixture, Bretschneider volume
 - Pediatric transfusion volume (Davies 2007), reproducing the paper's own worked example
 - Persisted settings: clamping, restoration after restart, listener behaviour
 - PDF generation: real documents are built and checked, including the empty case
   and a forced page break
+- Line breaks: the whole app at several widths and text sizes, no split words, units
+  or ranges
 - NaN/Infinity input safety, plausibility ranges, full i18n key coverage
 
 ```bash
@@ -220,7 +224,7 @@ span languages — Dart against YAML, Dart against JavaScript, code against
 documentation:
 
 ```bash
-python3 tool/verify/consistency_check.py     # 19 cross-cutting checks
+python3 tool/verify/consistency_check.py     # 20 cross-cutting checks
 python3 tool/verify/coverage_report.py       # untested files first
 ```
 
@@ -246,8 +250,8 @@ every push and pull request via `.github/workflows/checks.yml`.
 | Cardiac output | `BSA × CI` (CI default 2.4 l/min/m²) | EACTS/EACTAIC/EBCP Guidelines 2024 |
 | Blood volume ♂ | `0.041 × kg + 1.53 L` | Silbernagl & Despopoulos |
 | Blood volume ♀ | `0.047 × kg + 0.86 L` | Silbernagl & Despopoulos |
-| Expected Hb | `Hb − (Hb × priming) / (BW × 100)` | |
-| Expected Hct ♂/♀ | `Hct × BV / (BV + priming)` | |
+| Expected Hb ♂/♀ | `Hb × BV / (BV + priming)` | dilution, BV from the rows above |
+| Expected Hct ♂/♀ | `Hct × BV / (BV + priming)` | the same |
 
 ### Oxygen Delivery & Consumption
 
@@ -272,7 +276,7 @@ every push and pull request via `.github/workflows/checks.yml`.
 
 | Parameter | Formula |
 |-----------|---------|
-| PO₂(T) | `PO₂(37) × e^(fᵀ × ΔT)` |
+| PO₂(T) | `PO₂(37) × e^(f(T) × ΔT)` |
 | PCO₂(T) | `PCO₂(37) × 10^(0.0185 × ΔT)` |
 | pH(T) | `pH(37) − 0.0147 × ΔT` |
 | HCO₃⁻ | `0.0307 × PCO₂ × 10^(pH−6.105)` |
@@ -313,6 +317,16 @@ Per-dose K⁺ target and end-of-dose Mg²⁺ bolus (intermittent, every 15–20 
 Delivered volume = `flow × time`. Solution temperature 5–8 °C; perfusion pressure
 initially 100–110 mmHg, after cardiac arrest 40–50 mmHg; perfusion time 6–8 min
 (re-perfusion 2–3 min); organ protection up to 180 min from a single administration.
+
+**del Nido** — the crystalloid pump leads, the blood pump follows at a fixed ratio.
+`p` is the crystalloid share in percent (setting, default 80 = 4:1):
+
+| Parameter | Formula |
+|-----------|---------|
+| Blood volume | `crystalloid × (100 − p) / p` |
+| Total volume | `crystalloid × 100 / p` |
+| Blood pump flow | `crystalloid flow × (100 − p) / p` |
+| Delivery time | `crystalloid / crystalloid flow` — independent of the ratio |
 
 > **Delivery pressure limits (all protocols):** antegrade max. 70–100 mmHg,
 > retrograde max. 50–70 mmHg.
@@ -374,7 +388,7 @@ source list is available in [`lib/widgets/common.dart`](lib/widgets/common.dart)
 | [36] | Bretschneider HJ. Myocardial protection. *Thorac Cardiovasc Surg.* 1980;28(5):295–302. doi:10.1055/s-2007-1022099 |
 | [37] | Bretschneider HJ, Hübner G, Knoll D, Lohr B, Nordbeck H, Spieckermann PG. Myocardial resistance and tolerance to ischemia: physiological and biochemical basis. *J Cardiovasc Surg (Torino).* 1975;16(3):241–260. PMID: 239002 |
 | [38] | Gebhard MM, Preusse CJ, Schnabel PA, Bretschneider HJ. Different effects of cardioplegic solution HTK during single or intermittent administration. *Thorac Cardiovasc Surg.* 1984;32(5):271–276. doi:10.1055/s-2007-1023400 |
-| [39] | Rosenthal TB. The effect of temperature on the pH of blood and plasma in vitro. *J Biol Chem.* 1948;173(1):25–30. |
+| [39] | Rosenthal TB. The effect of temperature on the pH of blood and plasma in vitro. *J Biol Chem.* 1948;173(1):25–30. doi:10.1016/S0021-9258(18)35552-2. PMID: 18902367 |
 | [40] | Zwart A, van Assendelft OW, Bull BS, England JM, Lewis SM, Zijlstra WG. Recommendations for reference method for haemoglobinometry in human blood (ICSH standard 1995) and specifications for international haemiglobincyanide standard (4th edition). *J Clin Pathol.* 1996;49(4):271–274. doi:10.1136/jcp.49.4.271. PMID: 8655699 |
 
 ---
@@ -399,6 +413,9 @@ work fully offline.
 1. Go to **[Releases](https://github.com/ThePerfusionist/perfusioncalc/releases)**
 2. Download the **[latest build](https://github.com/ThePerfusionist/perfusioncalc/releases/latest)**
 3. Install the `.apk` on your android device
+
+Direct link, always the latest version:
+[PerfusionCalc.apk](https://github.com/ThePerfusionist/perfusioncalc/releases/latest/download/PerfusionCalc.apk)
 
 ### 🤖 Android – Build APK from Source
 
@@ -465,7 +482,7 @@ Verify with `flutter doctor -v` — the *Android toolchain* section should repor
 | Variant | Command | Use case |
 |---------|---------|----------|
 | **Debug APK** | `flutter build apk --debug` | Quick test on your own device, includes debug symbols |
-| **Release APK (universal)** | `flutter build apk --release` | One APK for all CPU architectures (~ 50 MB, easiest to share) |
+| **Release APK (universal)** | `flutter build apk --release` | One APK for all CPU architectures (~ 60 MB, easiest to share) |
 | **Release APK (split per ABI)** | `flutter build apk --release --split-per-abi` | Three smaller APKs (arm64-v8a / armeabi-v7a / x86_64), pick the one matching your device |
 | **App Bundle** *(Play Store only)* | `flutter build appbundle --release` | `.aab` file for Google Play upload — **do not use for sideloading** |
 
@@ -590,12 +607,18 @@ the bundle by hand.
 ### 🌐 WebApp – Self-Hosted Deployment
 
 ```bash
-# Build for custom domain (perfusioncalc.de)
-flutter build web --release --base-href /
+# Same flags as .github/workflows/deploy.yml
+flutter build web --wasm --release --no-web-resources-cdn --base-href / --pwa-strategy=none
 
 # Deploy: drag build/web/ folder to netlify.com/drop
 # OR push to GitHub → GitHub Actions deploys automatically (see .github/workflows/deploy.yml)
 ```
+
+The two extra flags matter: without `--no-web-resources-cdn` the app fetches its
+graphics library from a CDN, which the Content Security Policy blocks; without
+`--pwa-strategy=none` Flutter adds a second service worker for the same scope. The
+workflow also stamps the commit SHA and the precache list into `sw.js`. A build made
+by hand lacks both, so it is not fully available offline.
 
 ---
 
@@ -611,6 +634,9 @@ lib/
 │   └── material_labels.dart        # Copy menu labels (Copy/Kopieren …) in the app language
 ├── models/
 │   ├── patient_data.dart           # All calculation formulas (single source of truth)
+│   ├── calafiore_syringe.dart      # Composition of the Calafiore syringe, resulting K⁺/Mg²⁺
+│   ├── cardioplegia_settings.dart  # Persisted: del Nido ratio, Calafiore syringe
+│   ├── transfusion_settings.dart   # Persisted: haematocrit of the red cell concentrate
 │   ├── finck_cannula_tables.dart   # Finck 2025 V-A/V-V cannula tables (transcribed data)
 │   ├── bga_model.dart              # Severinghaus BGA temperature correction
 │   ├── example_case.dart           # Example patient: fill, restore, PDF marking
@@ -622,11 +648,11 @@ lib/
 │   └── app_theme.dart              # ThemeNotifier (Light/Dark/System) + ThemeData
 ├── screens/
 │   ├── intro_screen.dart           # Short guide (language + four pages)
-│   ├── glossary_screen.dart
+│   ├── glossary_screen.dart        # List of abbreviations
 │   ├── bsa_screen.dart
 │   ├── o2_delivery_screen.dart
 │   ├── hypothermia_screen.dart     # Includes Severinghaus BGA correction
-│   ├── cardioplegia_screen.dart    # Calafiore + Bretschneider
+│   ├── cardioplegia_screen.dart    # Calafiore, Bretschneider, del Nido
 │   ├── electrolytes_screen.dart
 │   ├── ultrafiltration_screen.dart
 │   ├── resistances_screen.dart
@@ -636,7 +662,10 @@ lib/
 │   ├── reference_pressure_screen.dart
 │   └── heart_anatomy_screen.dart
 ├── utils/
+│   ├── decimal_input_formatter.dart # Decimal entry with comma or point
 │   ├── external_link.dart          # Opens browser / mail program (info dialog)
+│   ├── line_breaks.dart            # Keeps number and unit, ranges etc. on one line
+│   ├── step_clamp.dart             # Limits of the ± buttons
 │   ├── pdf_export.dart             # Central PDF generator (Roboto-based)
 │   ├── pdf_download_web.dart       # Browser download via Blob + <a download>
 │   └── pdf_download_stub.dart      # Mobile/desktop save dialog (file_picker)
@@ -645,6 +674,7 @@ lib/
     │                               #   BrowserSafeImage, AppSources, theme colour tokens
     ├── tab_help.dart               # "?" help per tab + example patient banner
     ├── unit_cards.dart             # InputCard/ResultCard with unit switch
+    ├── reference_table.dart        # Small reference table, columns fitted to their content
     └── frozen_column_table.dart    # Wide reference table with a fixed first column
 
 PROJECT_STATE.md                    # Compact maintainer context: conventions,
@@ -654,13 +684,22 @@ test/
 ├── patient_data_test.dart          # BSA, CO, BV, Hb, DO₂, electrolytes, etc.
 ├── bga_model_test.dart             # Severinghaus temperature correction
 ├── ranges_test.dart                # Plausibility range validation
-├── unit_settings_test.dart         # Unit switches: conversion, fields, PDF, layout
-└── i18n_test.dart                  # Translation key coverage
+├── reference_tables_test.dart      # Finck tables, wide table with a fixed column
+├── cardioplegia_*_test.dart, transfusion_settings_test.dart, unit_settings_test.dart,
+│   theme_notifier_test.dart        # Persisted settings, unit switches
+├── decimal_input_formatter_test.dart, input_card_stepper_test.dart, step_clamp_test.dart
+├── onboarding_test.dart, info_dialog_test.dart, source_dialog_test.dart,
+│   resistances_screen_test.dart, tabs_test.dart   # Screens and dialogs
+├── line_breaks_test.dart           # No split words, units or ranges anywhere in the app
+├── pdf_export_test.dart            # PDF rows, sections, page breaks
+├── i18n_test.dart                  # Translation key coverage
+└── shown_text.dart                 # Helper: finds a text as it is displayed
 
 assets/
-├── fonts/                          # Roboto Regular/Bold/Italic for PDF export
+├── fonts/                          # Roboto Regular/Bold/Italic, for app and PDF
 ├── intro_icon.png, o2_chart.png
 ├── finck_va.jpg, finck_vv.jpg      # Finck originals (web/cannulas.html; in-app as tables)
+├── branding/                       # App icon sources (SVG), store icon
 ├── heart_anterior.jpg, heart_posterior.jpg, heart_cross_section.jpg
 └── coronary_arteries.jpg
 ```
@@ -669,7 +708,8 @@ assets/
 
 ## 🛠️ Built With
 
-- [Flutter](https://flutter.dev) ≥ 3.4.0 — cross-platform framework
+- [Flutter](https://flutter.dev) ≥ 3.47 (built with 3.50.2) — cross-platform framework
+- [material_ui](https://pub.dev/packages/material_ui) / [cupertino_ui](https://pub.dev/packages/cupertino_ui) — Flutter's widget libraries, separate packages since Flutter 3.47
 - [shared_preferences](https://pub.dev/packages/shared_preferences) — locale & settings persistence
 - [pdf](https://pub.dev/packages/pdf) — PDF generation
 - [file_picker](https://pub.dev/packages/file_picker) — native save dialog on Android/iOS
@@ -691,8 +731,10 @@ PerfusionCalc only accepts calculations with verifiable, citable origins.
 
 Questions, bug reports or feedback on the content: **perfusioncalc@unbox.at**
 
-For reproducible bug reports, please include the app version (burger menu →
-info button), the platform (Web/Android/iOS) and the tab concerned.
+For reproducible bug reports, please use the bug report form on GitHub or
+include the app version (info button at the top right), the platform (website,
+Android, offline package for Windows) and the tab concerned. Never send data of a
+real patient.
 
 ---
 

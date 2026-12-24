@@ -5,6 +5,7 @@ import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 import '../utils/pdf_export.dart';
 
 class O2DeliveryScreen extends StatefulWidget {
@@ -370,7 +371,7 @@ class _CoCiCardState extends State<_CoCiCard> {
           ]),
           if (hint != null) Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(hint, style: TextStyle(color: kGold.withValues(alpha: 0.7), fontSize: 11)),
+            child: Text(tidyBreaks(hint), style: TextStyle(color: kGold.withValues(alpha: 0.7), fontSize: 11)),
           ),
         ]),
       ),

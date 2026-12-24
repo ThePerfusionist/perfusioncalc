@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../i18n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../utils/line_breaks.dart';
 import '../widgets/common.dart';
 
 /// [animated] is off at start-up: a transition would show the calculator
@@ -116,7 +117,9 @@ class _IntroScreenState extends State<IntroScreen> {
   /// large text, landscape).
   Widget _scrollable(List<Widget> children) => LayoutBuilder(
         builder: (context, box) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+          // Narrower on a 320 dp phone: long words need the room there.
+          padding: EdgeInsets.symmetric(
+              horizontal: box.maxWidth < 350 ? 16 : 28, vertical: 20),
           child: ConstrainedBox(
             constraints: BoxConstraints(
                 minHeight: box.maxHeight > 40 ? box.maxHeight - 40 : 0,
@@ -155,7 +158,7 @@ class _IntroScreenState extends State<IntroScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
                 onPressed: () => _choose(locale),
-                child: Text('${locale.flag}  ${locale.displayName}',
+                child: Text(locale.displayName,
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               ),
             ),
@@ -183,7 +186,7 @@ class _IntroScreenState extends State<IntroScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(t(point.messageKey),
+                  child: Text(tidyBreaks(t(point.messageKey)),
                       style: TextStyle(color: kText, fontSize: 15.5, height: 1.4)),
                 ),
               ),

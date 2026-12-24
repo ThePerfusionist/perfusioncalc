@@ -6,6 +6,7 @@ import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 import '../utils/pdf_export.dart';
 
 const _kCiKey = 'bsa_cardiac_index';
@@ -273,7 +274,7 @@ class _CIInputCardState extends State<_CIInputCard> {
           ]),
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(t('bsa_saved_hint'),
+            child: Text(tidyBreaks(t('bsa_saved_hint')),
                 style:  TextStyle(color: kTextFaint, fontSize: 10)),
           ),
         ]),

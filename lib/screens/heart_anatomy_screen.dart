@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 
 class HeartAnatomyScreen extends StatelessWidget {
   const HeartAnatomyScreen({super.key});
@@ -121,7 +122,7 @@ class HeartAnatomyScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
-                  caption,
+                  tidyBreaks(caption),
                   style:  TextStyle(color: kTextSecondary, fontSize: 12, height: 1.5),
                 ),
                 const SizedBox(height: 6),

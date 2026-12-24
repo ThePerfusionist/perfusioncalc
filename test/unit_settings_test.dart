@@ -27,6 +27,8 @@ import 'package:perfusion_calc/widgets/common.dart';
 import 'package:perfusion_calc/widgets/tab_help.dart';
 import 'package:perfusion_calc/widgets/unit_cards.dart';
 
+import 'shown_text.dart';
+
 final _units = UnitSettings.instance;
 
 Future<void> _pump(WidgetTester tester, Widget screen,
@@ -224,13 +226,13 @@ void main() {
       final pd = PatientData()..hzvRes = 5..map = 80..cvp = 5..pap = 20..lap = 10;
       await _pump(tester, ResistancesScreen(patientData: pd));
       expect(_in(_result('SVR'), find.text('1200')), findsOneWidget);
-      expect(_in(_result('SVR'), find.text('(900–1200 dyn·s/cm⁵)')), findsOneWidget);
+      expect(_in(_result('SVR'), findShown('(900–1200 dyn·s/cm⁵)')), findsOneWidget);
       await tester.tap(_in(_result('SVR'), find.text('WU')));
       await tester.pumpAndSettle();
       expect(_in(_result('SVR'), find.text('15.0')), findsOneWidget);
-      expect(_in(_result('SVR'), find.text('(11.3–15.0 WU)')), findsOneWidget);
+      expect(_in(_result('SVR'), findShown('(11.3–15.0 WU)')), findsOneWidget);
       expect(_in(_result('PVR'), find.text('2.0')), findsOneWidget);
-      expect(_in(_result('PVR'), find.text('(1.9–3.8 WU)')), findsOneWidget);
+      expect(_in(_result('PVR'), findShown('(1.9–3.8 WU)')), findsOneWidget);
       expect(pd.svr, 1200);
     });
 
@@ -242,8 +244,8 @@ void main() {
           find.text((m.corrPaCO2! * 0.133322).toStringAsFixed(2))), findsOneWidget);
       expect(_in(_result(t('hypo_corr_pao2')),
           find.text((m.corrPaO2! * 0.133322).toStringAsFixed(2))), findsOneWidget);
-      expect(find.text('− 0.67 kPa / °C'), findsOneWidget);
-      expect(find.text('− 0.27 kPa / °C'), findsOneWidget);
+      expect(findShown('− 0.67 kPa / °C'), findsOneWidget);
+      expect(findShown('− 0.27 kPa / °C'), findsOneWidget);
     });
 
     testWidgets('Rule of thumb: the total follows the direction of the rule', (tester) async {

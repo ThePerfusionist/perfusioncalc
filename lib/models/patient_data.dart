@@ -525,11 +525,11 @@ class PatientData {
   // rate must track the CURRENT blood flow to keep the delivered [K+]
   // CONCENTRATION in the cardioplegia solution constant.
   //
-  // Mass-balance derivation, verified against the institutional Excel
-  // calculator's own worked example (its "text" sheet): "if the patient's
-  // [K+] is 5.0 mEq/l, to provide a [K+] of 10 mEq/l at 200 ml/min we need
-  // to adjust the syringe pump to 30 ml/h" (pure 2 mmol/ml KCl, no
-  // dilution) - 10 mEq/l/mmol/l is that worked example's OWN target value,
+  // Mass-balance derivation, verified against the worked example of the
+  // spreadsheet it started from (based on Calafiore's published studies):
+  // "if the patient's [K+] is 5.0 mEq/l, to provide a [K+] of 10 mEq/l at
+  // 200 ml/min we need to adjust the syringe pump to 30 ml/h" (pure
+  // 2 mmol/ml KCl, no dilution) - 10 mEq/l/mmol/l is that worked example's OWN target value,
   // not this app's target, which now follows the institutional dose
   // schedule below instead of a single fixed number.
   //

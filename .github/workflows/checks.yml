@@ -66,12 +66,12 @@ jobs:
       # node-version 22: the current LTS. Node is used solely for
       # `node --check web/sw.js`; the version is uncritical for that, but it
       # should not itself be outdated.
-      - name: Setup Node (für die sw.js-Syntaxprüfung)
+      - name: Setup Node (for the sw.js syntax check)
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '22'
 
-      - name: Install PyYAML (für die Workflow-Prüfung)
+      - name: Install PyYAML (for the workflow check)
         run: python3 -m pip install --quiet pyyaml
 
       - name: Repository consistency

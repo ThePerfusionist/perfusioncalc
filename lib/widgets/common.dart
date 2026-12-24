@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SelectedContent;
 
 import '../utils/decimal_input_formatter.dart';
+import '../utils/line_breaks.dart';
 import '../utils/step_clamp.dart';
 import '../models/example_case.dart';
 import '../models/ranges.dart';
@@ -85,8 +86,10 @@ class UnitSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         // The cap keeps room for the label next to it: at a large text size
-        // three units take a second line instead of overflowing the card.
-        constraints: const BoxConstraints(maxWidth: 190),
+        // three units take a second line instead of overflowing the card. On
+        // a 320 dp phone 190 left so little that "Gewünschter" was split.
+        constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width < 350 ? 150 : 190),
         decoration: BoxDecoration(
           color: kSurfaceWash,
           borderRadius: BorderRadius.circular(14),
@@ -290,7 +293,7 @@ class _InputCardState extends State<InputCard> {
             Expanded(
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Flexible(
-                  child: Text(widget.label, style: TextStyle(color: kText, fontSize: 14)),
+                  child: Text(tidyBreaks(widget.label), style: TextStyle(color: kText, fontSize: 14)),
                 ),
                 if (outOfRange) ...[
                   const SizedBox(width: 6),
@@ -437,13 +440,18 @@ class ResultCard extends StatelessWidget {
         UnitSwitcher(options: unitOptions!, selected: unit, onChanged: onUnitChanged!)
       else
         Text(unit,  style: TextStyle(color: hasMissing ? kTextGhost : kTextSecondary, fontSize: 12)),
-      Text(
-        hasMissing ? '—' : (valueText ?? value.toStringAsFixed(decimals)),
-        textAlign: TextAlign.end,
-        style: TextStyle(
-          color: hasMissing ? kTextFaint : (belowThreshold ? warnColor : kGold),
-          fontSize: 24,
-          fontWeight: FontWeight.w500,
+      // Stays on one line (v0.4.52): a range that is wider than its share
+      // shrinks instead of wrapping as "0.60 –" / "1.00".
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          hasMissing ? '—' : (valueText ?? value.toStringAsFixed(decimals)),
+          maxLines: 1,
+          style: TextStyle(
+            color: hasMissing ? kTextFaint : (belowThreshold ? warnColor : kGold),
+            fontSize: 24,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     ]);
@@ -468,7 +476,7 @@ class ResultCard extends StatelessWidget {
           children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Flexible(child: Text(label, style:  TextStyle(color: kText, fontSize: 14))),
+                Flexible(child: Text(tidyBreaks(label), style:  TextStyle(color: kText, fontSize: 14))),
                 if (belowThreshold) ...[
                   const SizedBox(width: 6),
                   Tooltip(
@@ -485,20 +493,19 @@ class ResultCard extends StatelessWidget {
                 ],
               ]),
               if (rangeHint != null && !hasMissing)
-                Text(rangeHint!, style:  TextStyle(color: kTextMuted, fontSize: 11)),
+                Text(tidyBreaks(rangeHint!), style:  TextStyle(color: kTextMuted, fontSize: 11)),
               if (hasMissing) ...[
                 const SizedBox(height: 2),
                 Text(
-                  '${t('missing_inputs_hint')}${missingInputs.join(', ')}',
+                  tidyBreaks('${t('missing_inputs_hint')}${missingInputs.join(', ')}'),
                   style:  TextStyle(color: kTextFaint, fontSize: 11, fontStyle: FontStyle.italic),
                 ),
               ],
             ])),
             const SizedBox(width: 12),
-            // A preformatted value (a range) may wrap, so it gets a share
-            // of the width; at text size ×2 "0.60 – 1.00" is wider than a
-            // phone can give it next to the label. A plain number keeps its
-            // natural width, exactly as before.
+            // A preformatted value (a range) gets a share of the width; at
+            // text size ×2 "0.60 – 1.00" is wider than a phone can give it
+            // next to the label. A plain number keeps its natural width.
             if (valueText != null && !hasMissing)
               Flexible(child: valueColumn)
             else
@@ -510,6 +517,27 @@ class ResultCard extends StatelessWidget {
   }
 }
 
+/// Title of a dialog. Long German words ("Haftungsausschluss") shrink on a
+/// small phone instead of losing their last letters to a second line.
+class DialogTitle extends StatelessWidget {
+  final String text;
+  final double fontSize;
+  const DialogTitle(this.text, {super.key, this.fontSize = 18});
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(text,
+            style: TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: fontSize)),
+      );
+}
+
+/// Distance of the text dialogs from the screen edge. The default of 40 on
+/// both sides leaves a 360 dp phone 232 dp for the text, too little for long
+/// words, addresses and DOIs.
+const kDialogInset = EdgeInsets.symmetric(horizontal: 20, vertical: 24);
+
 class SectionHeader extends StatelessWidget {
   final String title;
   const SectionHeader(this.title, {super.key});
@@ -517,7 +545,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
-    child: Text(title,
+    child: Text(tidyBreaks(title),
         style:  TextStyle(color: kTextMuted, fontSize: 13, fontWeight: FontWeight.w600)),
   );
 }
@@ -750,8 +778,8 @@ class SourceButton extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: kCardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Text(t('sources'),
-            style: const TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: 17)),
+        insetPadding: kDialogInset,
+        title: DialogTitle(t('sources'), fontSize: 17),
         // One SelectionArea around the whole list, and plain Text inside it
         // (v0.4.41). Only Text takes part in a SelectionArea; a selection can
         // then run across lines and references, and a long press brings up
@@ -828,18 +856,18 @@ class SourceButton extends StatelessWidget {
           child: JoinedSelection(
             separator: '\n',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r.authors,
+              Text(tidyBreaks(r.authors),
                   style:  TextStyle(color: kText, fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
-              Text(r.title,
+              Text(tidyBreaks(r.title),
                   style:  TextStyle(color: kTextSecondary, fontSize: 12, fontStyle: FontStyle.italic)),
               const SizedBox(height: 2),
-              Text(r.journal,
+              Text(tidyBreaks(r.journal),
                   style:  TextStyle(color: kTextMuted, fontSize: 11)),
               if (r.doi.isNotEmpty)
-                Text(r.doi, style: TextStyle(color: kLink, fontSize: 11)),
+                Text(tidyBreaks(r.doi), style: TextStyle(color: kLink, fontSize: 11)),
               if (r.noteKey != null)
-                Text(t(r.noteKey!),
+                Text(tidyBreaks(t(r.noteKey!)),
                     style: TextStyle(color: kTextMuted, fontSize: 11)),
             ]),
           ),
@@ -892,7 +920,9 @@ class _JoiningDelegate extends StaticSelectionContainerDelegate {
         if (s.getSelectedContent() case final SelectedContent c)
           if (c.plainText.isNotEmpty) c.plainText,
     ];
-    return parts.isEmpty ? null : SelectedContent(plainText: parts.join(separator));
+    return parts.isEmpty
+        ? null
+        : SelectedContent(plainText: withoutTidyBreaks(parts.join(separator)));
   }
 }
 
@@ -1259,7 +1289,15 @@ class AppSources {
     noteKey: 'src_note_gebhard_1984',
   );
 
-  // [39] is Rosenthal 1948 (pH temperature coefficient), listed in the README.
+  static const rosenthal1948 = SourceRef(
+    num: 39,
+    authors: 'Rosenthal TB.',
+    title: 'The effect of temperature on the pH of blood and plasma in vitro.',
+    journal: 'Journal of Biological Chemistry. 1948;173(1):25\u201330.',
+    doi: 'doi: 10.1016/S0021-9258(18)35552-2  \u00b7  PMID: 18902367',
+    noteKey: 'src_note_rosenthal_1948',
+  );
+
   static const icshZwart1996 = SourceRef(
     num: 40,
     authors: 'Zwart A, van Assendelft OW, Bull BS, England JM, Lewis SM, Zijlstra WG.',

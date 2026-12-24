@@ -5,6 +5,7 @@ import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 import '../utils/pdf_export.dart';
 
 class UltrafiltrationScreen extends StatefulWidget {
@@ -105,7 +106,12 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen>
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             // Flexible (v0.4.51): overflowed a small phone at large text sizes.
-            Flexible(child: Text(t('uf_metric_label'), style: TextStyle(color: kText, fontSize: 14))),
+            // It shrinks there rather than losing its last letters to a
+            // second line.
+            Flexible(child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(t('uf_metric_label'), style: TextStyle(color: kText, fontSize: 14)),
+            )),
             const SizedBox(width: 8),
             Container(
               decoration: BoxDecoration(color: kTableHeaderBg, borderRadius: const BorderRadius.all(Radius.circular(20))),
@@ -140,7 +146,7 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen>
               const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFA726), size: 16),
               const SizedBox(width: 6),
               Expanded(child: Text(
-                t('uf_warning_not_higher'),
+                tidyBreaks(t('uf_warning_not_higher')),
                 style: TextStyle(color: kTextSecondary, fontSize: 12),
               )),
             ]),
@@ -160,7 +166,7 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen>
             Icon(Icons.info_outline, color: kTextGhost, size: 14),
             const SizedBox(width: 6),
             Expanded(child: Text(
-              t('uf_principle_note'),
+              tidyBreaks(t('uf_principle_note')),
               style: TextStyle(color: kTextFaint, fontSize: 11.5),
             )),
           ]),

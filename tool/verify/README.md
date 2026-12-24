@@ -27,13 +27,14 @@ Or simply use `py -3`; the launcher is not shadowed by the aliases.
 ### `tool/verify/consistency_check.py`
 
 Cross-language guarantees — Dart against YAML, Dart against JavaScript, code
-against documentation. Seventeen checks, each standing for a defect documented
+against documentation. 20 checks, each standing for a defect documented
 in `PROJECT_STATE.md` § 7:
 
 | Check | Defect it prevents |
 |---|---|
 | version identical in three places, plus the `State:` header of PROJECT_STATE.md and PLAY_DATA_SAFETY.md | a divergence otherwise surfaces only in the PDF footer; the document headers derive from nothing and go stale silently |
 | test badge = actual count | a number in the docs that does not grow with the code |
+| number of checks stated in the docs = actual count | the same, for this list: three documents once gave two different wrong numbers |
 | i18n complete, no orphans | a key used in code but missing shows the bug marker in the app |
 | SW placeholders ↔ workflow `sed` patterns | if the coupling breaks, the cache never expires |
 | `node --check web/sw.js` | a syntax error in the component that carries offline use |
@@ -43,9 +44,13 @@ in `PROJECT_STATE.md` § 7:
 | no base-type casts, no `print()` | runtime error instead of compile error |
 | both privacy policy versions in step | they have to be changed together |
 | CSP on every `web/*.html` | pages in the hard precache without protection |
+| every file in `web/` is referenced somewhere | the precache ships files nobody requests |
 | every dependency in the Data safety SDK table | a new package makes the Play declaration "no data collected" quietly false |
 | `pubspec.lock` satisfies the constraints | CI would otherwise build against different versions than the development machine (a missing file is only a warning, with a pointer to `flutter pub get`) |
 | no German in CI messages or release notes | the conversion covered comments but missed what gets **published** — release notes and ~30 Actions-log messages |
+| `SourceRef.doi` holds identifiers only; README and app list the same sources | prose in that field appears in the source dialog in one language, whatever the app language; a source in the README alone is not traceable in the app |
+| published texts do not contradict "education only" | one sentence about clinical use undoes the disclaimer (medical device regulation) |
+| every character in `lib/` exists in the bundled fonts, no other origin in the app's CSP | the web engine otherwise fetches a font from Google for it, against the privacy policy |
 | workflows: YAML + shell syntax | a broken `run` block otherwise surfaces only in CI |
 
 **Documented exceptions:** a finding can be marked as deliberate with
@@ -116,4 +121,4 @@ before every bundle release, locally.
 - **Rendering and usability.** Whether a card is readable, whether the
   screen reader announces it — that needs a device.
 - **The Windows distribution in the field.** Whether `caddy.exe` starts on a
-  hospital PC or is blocked by policy only shows there.
+  managed PC or is blocked by policy only shows there.

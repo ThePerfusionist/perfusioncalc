@@ -504,8 +504,8 @@ void main() {
     //   Dose 5: target 12 mmol/l (alt. 10/8) | bolus 100 mg
     //   Dose 6: target 12 mmol/l (alt. 10/8) | bolus 100 mg
     // All expected Perfusor-rate values below are computed directly from
-    // the mass-balance formula (verified in an earlier session against the
-    // institutional Excel's own worked example) applied to the resulting
+    // the mass-balance formula (checked against a worked example, see
+    // PROJECT_STATE § 4) applied to the resulting
     // 1.6 mmol/ml [K+] / 0.4 mmol/ml [Mg2+] institutional syringe mixture.
     // Source (technique origin): Calafiore AM, Teodori G, Mezzetti A,
     // Bosco G, Verna AM, Di Giammarco G, Lapenna D. Ann Thorac Surg.
@@ -528,7 +528,7 @@ void main() {
       expect(syringe.resultingMgConc, closeTo(0.4, 0.001));
     });
 
-    test('Institutional spreadsheet worked example: serum 5.0 -> target 10, 200 ml/min, 2 mmol/ml -> 30.0 ml/h', () {
+    test('Spreadsheet worked example: serum 5.0 -> target 10, 200 ml/min, 2 mmol/ml -> 30.0 ml/h', () {
       // The anchor the formula was originally verified against (see
       // PROJECT_STATE § 4). Target 10 mmol/l is reachable via the dose 4-6
       // alternative; the syringe is undiluted KCl as in the spreadsheet.

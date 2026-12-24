@@ -30,7 +30,7 @@ const _refs = [
     authors: 'Rosenthal TB',
     title: 'The effect of temperature on the pH of blood and plasma in vitro',
     journal: 'J Biol Chem. 1948;173:25-30',
-    doi: '10.1016/S0021-9258(18)57269-4',
+    doi: '10.1016/S0021-9258(18)35552-2',
   ),
   SourceRef(
     num: 2,
@@ -139,7 +139,7 @@ void main() {
           'Rosenthal TB\n'
           'The effect of temperature on the pH of blood and plasma in vitro\n'
           'J Biol Chem. 1948;173:25-30\n'
-          '10.1016/S0021-9258(18)57269-4\n'
+          '10.1016/S0021-9258(18)35552-2\n'
           '\n'
           'Severinghaus JW\n'
           'Simple, accurate equations for human blood O2 dissociation computations\n'
@@ -165,7 +165,7 @@ void main() {
           'Rosenthal TB\n'
           'The effect of temperature on the pH of blood and plasma in vitro\n'
           'J Biol Chem. 1948;173:25-30\n'
-          '10.1016/S0021-9258(18)57269-4\n'
+          '10.1016/S0021-9258(18)35552-2\n'
           '\n'
           'Severinghaus JW\n'
           'Simple, accurate equations for human blood O2 dissociation computations\n'

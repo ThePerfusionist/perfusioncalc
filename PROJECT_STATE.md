@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.51+73 · 12 tabs · **366 tests** (19 files, incl. widget tests) · i18n complete
+**State:** v0.4.52+74 · 12 tabs · **380 tests** (20 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -14,8 +14,10 @@ EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 | Rule | Reason |
 |---|---|
 | Always deliver a **complete cumulative ZIP** of every file ever changed | partial diffs caused `flutter analyze` errors in the past |
-| **Compiler availability depends on the assistant's environment** — the claude.ai chat container cannot install Flutter (network allow-list); a Claude Code cloud session can (Flutter 3.44.8 cloned from GitHub for v0.4.38, downloaded from storage.googleapis.com for v0.4.42 and, as 3.50.2, for v0.4.43, each with an Android release build) | without a toolchain: substitute checks (`tool/verify/consistency_check.py` plus targeted greps) and no Dart delivered as ready-to-paste |
-| The maintainer runs `flutter analyze` / `flutter test` and reports back | the maintainer's run on the CI-pinned SDK stays the reference, even when the assistant compiled too |
+| **No Dart is delivered that has not been through `flutter analyze` and `flutter test`** — a cloud session can install the pinned SDK (archive and SHA-256 from `storage.googleapis.com`, done since v0.4.42) | without a toolchain: describe the change, deliver no Dart as ready-to-paste |
+| The maintainer runs `flutter analyze` / `flutter test` before he pushes | his run and CI on the pinned SDK stay the reference, even when the assistant compiled too |
+| **The assistant has read access only** — the maintainer commits, pushes and tags | fetch before starting: another session may have published a version meanwhile |
+| A delivery that replaces an earlier one of the same version gets a **new file name** (`-v2`, `-v3`) | otherwise the older download is the one that gets committed |
 | Verify formulas numerically **before** implementing them | people learn from these numbers — a plausible wrong one does damage |
 | **Peer-reviewed primary sources only**, no textbooks | explicit maintainer requirement |
 | A ZIP cannot delete files → list deletions explicitly in the accompanying text | packaging can only add and overwrite |
@@ -25,8 +27,8 @@ EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 ### Standard verification after every change
 
 ```bash
-python3 tool/verify/consistency_check.py     # 19 cross-language checks
-flutter analyze && flutter test              # on the maintainer's machine
+python3 tool/verify/consistency_check.py     # 20 cross-language checks
+flutter analyze && flutter test              # assistant before delivery, maintainer before the push
 ```
 
 On Windows, one command runs everything including the offline server's
@@ -80,15 +82,16 @@ lib/
   i18n/material_labels.dart  copy-menu labels (Copy/Kopieren …) via t()
   theme/app_theme.dart   ThemeNotifier (system/light/dark) + buildAppTheme()
   widgets/frozen_column_table.dart  wide reference table, fixed first column
+  widgets/reference_table.dart  small reference table, columns fitted to content
   widgets/common.dart    InputCard, ResultCard, SectionHeader,
                          PdfExportButton, SourceButton, AppSources, colour tokens
   widgets/tab_help.dart  "?" help per tab + example patient banner
   widgets/unit_cards.dart  UnitInputCard, UnitResultCard, RebuildOnUnitChange
   utils/                 pdf_export, step_clamp, decimal_input_formatter,
-                         external_link
+                         external_link, line_breaks
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    19 files, 366 tests
+test/                    20 files, 380 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -151,7 +154,8 @@ the concentration constant.
 pump rate [ml/h] = (target K⁺ − serum K⁺) × flow[ml/min] × 60 / (1000 × [K⁺]syringe[mmol/ml])
 ```
 
-Verified against the institutional spreadsheet (serum 5.0 → target 10,
+Verified against the worked example of the spreadsheet the calculation started
+from, which is based on Calafiore's published studies (serum 5.0 → target 10,
 200 ml/min, 2 mmol/ml ⇒ **30.0 ml/h**, exact).
 
 Dose-dependent targets (intermittent, every 15–20 min):
@@ -165,17 +169,17 @@ Dose-dependent targets (intermittent, every 15–20 min):
 
 Syringe: total KCl volume + concentration (14.9 % = 2 mmol/ml), **Mg
 optional** (500 mg/ml MgSO₄·7H₂O = 20 mmol per 10 ml ≈ 2.0 mmol/ml ≈ 50 %
-w/v). Institutionally 40 ml KCl + 10 ml Mg ⇒ 1.6 mmol/ml K⁺, 0.4 mmol/ml Mg²⁺.
+w/v). Example: 40 ml KCl + 10 ml Mg ⇒ 1.6 mmol/ml K⁺, 0.4 mmol/ml Mg²⁺.
 Concentration fields have a built-in mmol/ml ⇄ % switch (molar masses KCl
 74.55 / MgSO₄·7H₂O 246.47).
 
-**The syringe is a persisted institutional setting (v0.4.38)**, like the del
+**The syringe is a persisted setting (v0.4.38)**, like the del
 Nido share: composition and entry unit live in `CardioplegiaSettings`, the
 value object is `CalafioreSyringe`, and `calafiorePerfusorRate(syringe)` /
 `calafioreMgDeliveryRate(syringe)` take it as a parameter. No shipped default:
 a fresh install starts blank. See § 7.5d for the two rules that come with it.
 
-Screen order (v0.4.38): timer → dose („Gabe") → target K⁺ / Mg bolus → flow +
+Screen order: dose („Gabe") → target K⁺ / Mg bolus → flow +
 serum K⁺ → results („Kardioplegievolumen") → syringe. On every protocol the
 grey info box (`_protocolInfoLines()`) sits directly above the PDF export.
 
@@ -197,7 +201,7 @@ Follower principle: crystalloid pump 100 %, blood pump 25 % ⇒ mechanically
 `blood flow = flow × 0.25` · `total flow = flow × 1.25` ·
 `time = crystalloid/flow`.
 
-The **mixing ratio is a persisted institutional setting**
+The **mixing ratio is a persisted setting**
 (`models/cardioplegia_settings.dart`), not case data. Entered as the
 crystalloid share in % (50–95, default 80 = 4:1); blood share, ratio and
 follower % are derived and shown read-only. The del Nido formulas in
@@ -231,7 +235,7 @@ its protocol-specific pressure instead.
 | DO₂i threshold **272** ml/min/m² | warning via `ResultCard.warnBelow` | Ranucci et al., Ann Thorac Surg 2005;80:2213 |
 | Blood volume | 0.041×kg+1.53 (♂) / 0.047×kg+0.86 (♀) | Silbernagl/Despopoulos (Nadler 1962 as cross-check) |
 | Expected Hb/Hct after priming | X × BV / (BV + priming) | same dilution law for both |
-| BGA temperature correction | PaO₂ f_T, PCO₂ 0.0185, **pH 0.0147** | Severinghaus 1958/1979; pH constant = **Rosenthal 1948** (not Bradley) |
+| BGA temperature correction | PaO₂ f(T), PCO₂ 0.0185, **pH 0.0147** | Severinghaus 1958/1979; pH constant = **Rosenthal 1948** (not Bradley) |
 | O₂ dissociation | S = ((PO₂³+150·PO₂)⁻¹×23400+1)⁻¹, P50 Eq.1 = 26.86 | Severinghaus, J Appl Physiol 1979 |
 | Ultrafiltration | Hct₁×V₁ = Hct₂×V₂ (also with Hb) | Klineberg et al., Anesthesiology 1984;60:478 · Hensley et al., Perfusion 2024 |
 | Pediatric transfusion | weight × ΔHb × 3 / Hct(RBC unit, a **fraction**) | Davies et al., Transfusion 2007;47:212 |
@@ -247,16 +251,14 @@ its protocol-specific pressure instead.
 | Item | Status |
 |---|---|
 | **Nadler instead of the weight-only blood volume approximation** | open — a clinical product decision. It would move every displayed blood volume *and* both expected values, and make height a mandatory input. The formula is written out in the comment on `bloodVolumeMale`; until then the two cards are labelled as an approximation. |
-| **Play Store closed testing** (20 testers / 14 days) | open. Package `com.perfusioncalc`, `versionCode` must increase strictly. |
+| **Play Store closed testing** (20 testers / 14 days) | paused by the maintainer until the legal questions are settled (December 2026). Package `com.perfusioncalc`, `versionCode` must increase strictly. |
 | **Play Store listing icon** | open since v0.4.44: upload `assets/branding/play-store-icon-512.png` under *Store listing → App icon*. The launcher icon inside the app bundle does not update the listing. |
 | **Play Data safety form** | fill in using `docs/PLAY_DATA_SAFETY.md`. Category **Education**, not Medical. |
 | **RBC unit haematocrit 0.55** | deliberately left as is. Configurable in the pediatric tab since v0.4.4 and printed in the PDF. |
 | **Postal address in the privacy policy** | deliberately omitted by the controller. Art. 13(1)(a) GDPR formally requires it. |
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
 | Safari PDF export | the only fix from block E without confirmation — needs a Mac or iPhone. |
-| **Flutter pin 3.44.8 → 3.50.2** | done in v0.4.43 (§ 7.5h): `material_ui` / `cupertino_ui`, AGP 9.3.1, Gradle 9.5.1, built-in Kotlin. |
 | **Dosing calculators in a learning app** | cardioplegia, electrolytes and transfusion stay as they are for now (maintainer decision, 23 December 2026). To be discussed with a specialist lawyer. See § 7.5p. |
-| **Info dialog links (v0.4.48)** | to try on a device: GitHub → browser, contact → mail program, long press → copy menu. See § 7.5m. |
 | **Finck full-flow band boundaries (v0.4.45)** | to confirm by the maintainer: 10 kg → 7 – 10, 20 kg → 10 – 20, 25 kg → ≥ 25. See § 7.5j. |
 | **Start page with tiles** (all tabs with icon and one-line description) · **search across tabs** ("SVR" → Resistances) | on the list since v0.4.49, deliberately not built yet (maintainer decision, Dec 2026). |
 | St. Thomas' and Eppendorf protocols · perfusion log with timestamps · heparin/protamine + ACT calculator · native share sheet | ideas |
@@ -277,7 +279,10 @@ commit SHA instead of the app version.
 
 Two audits (v0.3.3, v0.4.0) produced 47 deduplicated findings, worked through
 in five blocks between v0.4.1 and v0.4.2. Twelve further review rounds
-followed, up to v0.4.29. This section is written as a **starting point for the
+followed, up to v0.4.29; from then on § 7.5 has one entry per release. Entries are
+left as they were written, a later one overrides an earlier one: notifications,
+alarm and timer are gone since v0.4.51 (§ 7.5p), the font entry in the CSP since
+v0.4.52 (§ 7.5s). This section is written as a **starting point for the
 next audit**: what was changed, why it was decided that way, what deliberately
 stayed open, and which mistakes the remediation itself produced.
 
@@ -296,7 +301,7 @@ work happened without a Dart toolchain.
 | **D** | clinical calculation paths |
 | **E** | Dart defects, dead code, hygiene, tests |
 
-### 7.2 Verification protocol
+### 7.2 Verification protocol (v0.4.2)
 
 | Stage | Result |
 |---|---|
@@ -310,7 +315,8 @@ work happened without a Dart toolchain.
 
 Stage 5 also answered two things in passing: the ProGuard `-keep` rules still
 work, and dropping `USE_EXACT_ALARM` did not break the feature —
-`SCHEDULE_EXACT_ALARM` alone carries it.
+`SCHEDULE_EXACT_ALARM` alone carries it. (Both obsolete since v0.4.51: no
+notifications, no permissions, no keep rules.)
 
 ### 7.3 Decisions that were not findings
 
@@ -320,7 +326,8 @@ them should know why.
 **Android and release**
 - `USE_EXACT_ALARM` removed: a Play restricted permission, granted only to
   apps whose core function is alarms, timers or calendars.
-  `SCHEDULE_EXACT_ALARM` covers the same behaviour.
+  `SCHEDULE_EXACT_ALARM` covers the same behaviour. (Since v0.4.51 the app
+  requests no permission at all.)
 - `allowBackup="false"` **plus** `data_extraction_rules.xml`: device-to-device
   transfer is *not* covered by `allowBackup`.
 - `minSdk = maxOf(24, flutter.minSdkVersion)` rather than a fixed 24 — stays
@@ -376,7 +383,7 @@ Documented in full, because together they form a pattern.
 
 | Version | Defect | Cause |
 |---|---|---|
-| **v0.4.3** | web version rendered **without any text** | the CSP finding declared `gstatic.com` unused. `--no-web-resources-cdn` fetches only `canvaskit.js`/`.wasm` locally, **not the font**. Material icons stayed visible (bundled asset), which made it look like a layout problem. *Fixed twice over: the CSP allows `fonts.gstatic.com` again, and Roboto is bundled — which also fixes the offline distribution and hospital networks that block third-party hosts.* |
+| **v0.4.3** | web version rendered **without any text** | the CSP finding declared `gstatic.com` unused. `--no-web-resources-cdn` fetches only `canvaskit.js`/`.wasm` locally, **not the font**. Material icons stayed visible (bundled asset), which made it look like a layout problem. *Fixed twice over: the CSP allows `fonts.gstatic.com` again, and Roboto is bundled — which also fixes the offline distribution and hospital networks that block third-party hosts.* The CSP entry is gone for good since v0.4.52 (§ 7.5s). |
 | **v0.4.5** | offline broken: two service workers competing for one scope | all builds ran with `--pwa-strategy offline-first`, so Flutter generated its own worker in the same scope `/` as `web/sw.js`. **A service worker is registered per scope, not per file name.** Invisible online, fatal offline. The comment in `index.html` claimed the opposite — a wrong assumption, written down, and therefore never questioned again. |
 | **v0.4.6** | offline broken: incomplete precache | consequence of the SHA-tied cache name: a new cache per deployment, `activate()` deletes the old one, and runtime caching only fills a fresh cache with what is requested *after* the takeover. `main.dart.js` was lost. *Fixed by generating the precache list in CI from the actual `build/web`.* |
 | **v0.4.7** | precache too large (45.5 MB) | the generator excluded `.map` but not `.symbols`, nor the experimental renderer variant. Measured after the fix: **33.2 MB**. |
@@ -1117,11 +1124,122 @@ right. The rules themselves are unchanged. Now covered by a test.
 and PMID of Skimming 1997 [14] were wrong and are corrected. Kept on purpose:
 the hidden Buckberg protocol with its tests.
 
+### 7.5r Line breaks (v0.4.52)
+
+Maintainer feedback: in the hypothermia table the "d" of "Kreisl.-Stillstand"
+had slipped onto a line of its own. Reproduced at 360 dp with 115 % text. Every
+tab, the help, the abbreviations, the menu and the dialogs were then searched
+for the same kind of break, in both languages, at 320 to 412 dp and 100 to
+130 % text. 320 dp is also what a normal phone reports with display zoom.
+
+**Cause in the tables:** `Row`s of `Expanded` cells with fixed flex factors.
+Flutter splits a word as soon as its column is a pixel too narrow, while the
+column next to it has room to spare. Same cause as on the tube tab in v0.4.40.
+
+- `widgets/reference_table.dart`: columns are measured. Each is at least as
+  wide as its longest word; the rest goes to the entries, then to the headers.
+  A value that still does not fit wraps at its space, and then every row of
+  that column does. If not even the words fit side by side, the font shrinks.
+  Used by both hypothermia tables, tube diameters, flow/drainage and the three
+  small pediatric tables. The pressure tab uses `fitColumns` directly, one set
+  of widths for all cards.
+- `utils/line_breaks.dart`: `tidyBreaks` keeps number and unit, ranges, "≤ 7",
+  "ml/kg", "z. B." and "Finck 2025" together. Visible characters stay the
+  same. **Display only:** translations and PDF keep plain text, and copying
+  from the source dialog gives it back (`withoutTidyBreaks`).
+- The zero-width joiner is U+FEFF, not U+2060: Roboto has no glyph for the
+  latter, and the web version would look for a fallback font.
+- Formula hints on the hypothermia tab: formula on the first line, source on
+  the second.
+- Abbreviations: the first column is as wide as the longest abbreviation; on a
+  small phone with large text the explanation goes below it.
+- Dialogs: 20 instead of 40 dp from the edge, titles shrink instead of
+  wrapping. Result ranges ("0.60 – 1.00") stay on one line.
+- PDF, combined report: a chapter title is no longer left behind at the bottom
+  of a page. Title and first section are one block.
+
+- Source dialog: page ranges stay together, a DOI wraps after its prefix
+  ("10.1177/") instead of anywhere.
+
+**Left as they are:** breaks after a hyphen ("KCl-" / "Konzentration").
+
+`test/line_breaks_test.dart` walks through the whole app at six combinations of
+language, width and text size and fails on any break inside a word, a unit or a
+range, or between a number and its unit. Run against v0.4.51 it reports the maintainer's finding.
+Tests that look for a text that went through `tidyBreaks` use `findShown` from
+`test/shown_text.dart`.
+
+New reference tables: use `ReferenceTable`. New texts with numbers and units in
+a widget of their own: `Text(tidyBreaks(...))`; the shared cards do it already.
+
+**No formula, range or reference value changed.**
+
+### 7.5s No fonts from elsewhere (v0.4.52)
+
+Maintainer decision of 24 December 2026: the app never fetches a font. A
+character that Roboto does not have is written differently, usually with
+brackets.
+
+Flutter's web engine downloads a Noto font from `fonts.gstatic.com` for every
+character the bundled fonts lack. Measured in Chromium, v0.4.51 did so in three
+places, although the privacy policy (both versions) rules it out:
+
+| Where | Character | Now |
+|---|---|---|
+| language page of the short guide (since v0.4.49), i.e. every first visit | flags 🇩🇪 🇬🇧 | "Deutsch", "English" |
+| info dialog | 🤖 | "mit KI-Unterstützung von …" / "with AI assistance by …" |
+| hypothermia tab, once there are results | superscript T (U+1D40) | `f(T)`, in the source note as well |
+
+The marker for a missing translation is `[key]` instead of angle brackets.
+
+**`fonts.gstatic.com` is gone from the CSP** (`font-src`, `connect-src`). This
+replaces the earlier rule that the entry has to stay. The reason for that rule
+was v0.4.2, when no Roboto was bundled and the app had no text without the
+request. Roboto is bundled since v0.4.3, and the engine asks for its default
+font only if the family "Roboto" is missing from the font manifest. Tested with
+a release build in skwasm, in CanvasKit, and without WebGL: all text present, no
+request to another host. A character typed into the abbreviation filter that
+Roboto lacks shows as a box; the browser blocks the request.
+
+Consistency check 20 fails if a string in `lib/` contains a character that one
+of the bundled fonts lacks, if Roboto is no longer bundled, or if the policy
+allows another origin.
+
+### 7.5t Documentation review (v0.4.52)
+
+Maintainer request of 24 December 2026: bring everything written about the
+project up to date. Documentation and comments only, plus one new check.
+
+- **README:** the formula for the expected Hb was the approximation replaced in
+  v0.4.2 (`Hb − Hb × priming / (BW × 100)`); the app has used exact dilution since.
+  The command for a self-hosted web build lacked the flags of `deploy.yml`: built
+  that way the app would ask a CDN for CanvasKit, and the CSP blocks it. del Nido
+  formulas, current file list and minimum Flutter version added.
+- **The Calafiore spreadsheet is not an internal document.** It is based on
+  Calafiore's published studies. README, § 4 and the comments that called it
+  institutional are corrected.
+- **Source of the pH correction:** the card named "Severinghaus & Bradley 1956"
+  below the result. That paper covers PCO₂ and PO₂; the coefficient 0.0147 is
+  Rosenthal's (§ 5, and the unit test has said so all along). The card now names
+  Rosenthal 1948, and [39] is in `AppSources` and in the source dialog of the
+  hypothermia tab. The value itself is unchanged. Check 16 now also compares the
+  source numbers in the README with `AppSources`.
+- **`web/cannulas.html`** named the source "Finck 2020"; app and README cite the
+  2025 edition. Now the same.
+- **Bug report form** (`.github/ISSUE_TEMPLATE/bug-report.md`): it came from another
+  project with only the name replaced and asked for "PerfusionCalc-docker". Rewritten:
+  tab, values with units, version, device, no real patient data.
+- **Comments** in the workflows spoke of clinical users, tablets and workstations,
+  which contradicts § 7.5p. The remaining German comments in the workflows and in
+  `web/*.html` are translated (§ 7.8).
+- **Check 15 (new, the number was vacant):** the number of checks stated in the
+  documentation has to match. This file said 15, the README 20; there were 19.
+
 ### 7.6 Rules for future audits
 
 1. **Do not implement a finding that declares a resource "unused" without a
    build.** `gstatic` is the model case: the reasoning sounded coherent and
-   was wrong.
+   was wrong. (Removed for good in v0.4.52, with a build. See § 7.5s.)
 2. **Comments are not evidence.** "does not interfere" in `index.html` covered
    the service worker conflict for two releases; the header of
    `cardioplegia_alarm_settings.dart` described the opposite of the code for
@@ -1166,7 +1284,7 @@ the hidden Buckberg protocol with its tests.
 Built in v0.4.13 and extended since, because eleven rounds had checked the
 same invariants by hand.
 
-- **`tool/verify/consistency_check.py`** — 15 checks across language borders.
+- **`tool/verify/consistency_check.py`** — 20 checks across language borders.
   Each stands for a documented defect above. Exceptions are marked at the site
   with `// verify:ok <reason>` rather than weakening the rule.
 - **`tool/verify/coverage_report.py`** — evaluates `coverage/lcov.info`,
@@ -1211,8 +1329,8 @@ Four things stay German on purpose:
   the German version, and for perfusioncalc.de it is the authoritative one;
 - the German half of `AI-NOTICE.md`, for the same reason: it is a bilingual
   self-declaration that argues specifically about German copyright law;
-- `tool/offline/LIESMICH.txt`, read by German-speaking staff at the clinical
-  workstation;
+- `tool/offline/LIESMICH.txt`, read by the German-speaking people who use the
+  offline package;
 - the console output of `start.bat` and `serve.ps1`, same audience. Their
   comments are English, their messages are not.
 

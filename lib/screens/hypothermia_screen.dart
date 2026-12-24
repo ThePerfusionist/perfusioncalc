@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/bga_model.dart';
 import '../widgets/common.dart';
+import '../widgets/reference_table.dart';
 import '../widgets/unit_cards.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 import '../utils/pdf_export.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -29,11 +31,13 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
 
   // Table data: [Level, Range, Circulatory arrest, O2 requirement]
   // Dynamic, so a language switch updates the level names.
+  //
+  // "28 °C = 9–15 min" may wrap in one place only, after the "=".
   List<List<String>> _hypoRows() => [
-    [t('hypo_lvl_light'),    '36 – 32 °C', '32 °C = 3–9 min',  '37 °C = 100%'],
-    [t('hypo_lvl_moderate'), '32 – 28 °C', '28 °C = 9–15 min', '30 °C = 50%'],
-    [t('hypo_lvl_deep'),     '28 – 18 °C', '18 °C = 45 min',   '25 °C = 25%'],
-    [t('hypo_lvl_profound'), '18 – 4 °C',  '15 °C = 60 min',   '15 °C = 10%'],
+    [t('hypo_lvl_light'),    '36 – 32 °C', '32 °C\u00a0= 3–9 min',  '37 °C\u00a0= 100%'],
+    [t('hypo_lvl_moderate'), '32 – 28 °C', '28 °C\u00a0= 9–15 min', '30 °C\u00a0= 50%'],
+    [t('hypo_lvl_deep'),     '28 – 18 °C', '18 °C\u00a0= 45 min',   '25 °C\u00a0= 25%'],
+    [t('hypo_lvl_profound'), '18 – 4 °C',  '15 °C\u00a0= 60 min',   '15 °C\u00a0= 10%'],
   ];
 
   @override
@@ -48,7 +52,12 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
           Text(t('hypo_title_levels'),
               style: const TextStyle(color: kGold, fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
-          _hypoTable(),
+          ReferenceTable(
+            headers: [
+              t('hypo_col_level'), t('hypo_col_range'), t('hypo_col_arrest'), t('hypo_col_o2req'),
+            ],
+            rows: _hypoRows(),
+          ),
 
           // ── BGA temperature correction ────────────────────────────────────
           const SizedBox(height: 16),
@@ -63,61 +72,13 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             AppSources.gocol2021,
             AppSources.severinghaus1979,
             AppSources.bradleySeveringhaus1956,
+            AppSources.rosenthal1948,
             AppSources.severinghaus1966,
             AppSources.ashwood1983,
           ]),
           const SizedBox(height: 8),
         ]),
       ),
-    );
-  }
-
-  // ── Hypothermia table (Flow/Drainage style) ───────────────────────────────
-  Widget _hypoTable() {
-    return Container(
-      decoration: BoxDecoration(
-        color: kCardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kDivider),
-      ),
-      child: Column(children: [
-        // Header row
-        Container(
-          decoration:  BoxDecoration(
-            color: kTableHeaderBg,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-          ),
-          child: Row(children: [
-            _hCell(t('hypo_col_level'),  flex: 3),
-            _hCell(t('hypo_col_range'),  flex: 3),
-            _hCell(t('hypo_col_arrest'), flex: 3),
-            _hCell(t('hypo_col_o2req'),  flex: 3),
-          ]),
-        ),
-        // Data rows
-        ..._hypoRows().asMap().entries.map((e) {
-          final i = e.key;
-          final r = e.value;
-          final isLast = i == _hypoRows().length - 1;
-          return Container(
-            decoration: BoxDecoration(
-              color: i.isOdd ? kRowStripeA : kRowStripeB,
-              borderRadius: isLast
-                  ? const BorderRadius.vertical(bottom: Radius.circular(12))
-                  : BorderRadius.zero,
-              border: isLast
-                  ? null
-                  :  Border(bottom: BorderSide(color: kSurfaceWash)),
-            ),
-            child: Row(children: [
-              _cell(r[0], flex: 3, color: kGold, bold: true),
-              _cell(r[1], flex: 3),
-              _cell(r[2], flex: 3),
-              _cell(r[3], flex: 3),
-            ]),
-          );
-        }),
-      ]),
     );
   }
 
@@ -165,7 +126,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             const SizedBox(width: 6),
             // Expanded (v0.4.49): ran off the right edge on a phone.
             Expanded(child: Text(
-              t('hypo_hint_enter'),
+              tidyBreaks(t('hypo_hint_enter')),
               style:  TextStyle(color: kTextFaint, fontSize: 12),
             )),
           ]),
@@ -181,11 +142,11 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             label: t('hypo_corr_pao2'),
             value: _model.corrPaO2!,
             decimals: 1,
-            rangeHint: 'PO\u2082(T) = PO\u2082(37) \u00d7 e^(f\u1d40\u00d7\u0394T)  ·  Severinghaus 1979, Eq. 3',
+            rangeHint: 'PO\u2082(T) = PO\u2082(37) \u00d7 e^(f(T)\u00d7\u0394T)\nSeveringhaus 1979, Eq. 3',
           ),
           if (_model.fTPercent != null)
             _formulaHintCard(
-              '${t('hypo_temp_coeff')} f\u1d40 = ${_model.fTPercent!.toStringAsFixed(2)} %/°C',
+              '${t('hypo_temp_coeff')} f(T) = ${_model.fTPercent!.toStringAsFixed(2)} %/°C',
               t('hypo_temp_coeff_note'),
             ),
         ],
@@ -196,7 +157,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             label: t('hypo_corr_paco2'),
             value: _model.corrPaCO2!,
             decimals: 1,
-            rangeHint: 'PCO\u2082(T) = PCO\u2082(37) \u00d7 10^(0.0185\u00d7\u0394T)  ·  Bradley & Severinghaus 1956',
+            rangeHint: 'PCO\u2082(T) = PCO\u2082(37) \u00d7 10^(0.0185\u00d7\u0394T)\nBradley & Severinghaus 1956',
           ),
 
         if (hasCorrPH)
@@ -205,7 +166,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             unit: '',
             value: _model.corrPH!,
             decimals: 3,
-            rangeHint: 'pH(T) = pH(37) \u2212 0.0147 \u00d7 \u0394T  ·  Severinghaus & Bradley 1956',
+            rangeHint: 'pH(T) = pH(37) \u2212 0.0147 \u00d7 \u0394T\nRosenthal 1948',
           ),
 
         if (_model.hco3 != null)
@@ -214,7 +175,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             unit: 'mmol/l',
             value: _model.hco3!,
             decimals: 1,
-            rangeHint: 'HCO\u2083\u207b = 0.0307 \u00d7 PCO\u2082 \u00d7 10^(pH\u22126.105), PCO\u2082 in mmHg  ·  Severinghaus 1966',
+            rangeHint: 'HCO\u2083\u207b = 0.0307 \u00d7 PCO\u2082 \u00d7 10^(pH\u22126.105)\nPCO\u2082 in mmHg  ·  Severinghaus 1966',
           ),
 
         if (_model.satFromPaO2 != null)
@@ -223,7 +184,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             unit: '%',
             value: _model.satFromPaO2!,
             decimals: 1,
-            rangeHint: 'S = (23400\u00d7(PO\u2082\u00b3+150\u00d7PO\u2082)\u207b\u00b9 + 1)\u207b\u00b9, PO\u2082 in mmHg  ·  Severinghaus 1979, Eq. 1',
+            rangeHint: 'S = (23400\u00d7(PO\u2082\u00b3+150\u00d7PO\u2082)\u207b\u00b9 + 1)\u207b\u00b9\nPO\u2082 in mmHg  ·  Severinghaus 1979, Eq. 1',
           ),
 
         // Clinical thumb rules
@@ -241,7 +202,7 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
     ]);
   }
 
-  // ── Thumb-rule table (same style as hypo table) ───────────────────────────
+  // ── Thumb-rule table ───────────────────────────
   Widget _thumbRuleTable() {
     // Degrees BELOW 37 °C, as the heading of the table states the rules. Up to
     // v0.4.50 this was temp - 37, which turned every sign in the total column
@@ -271,64 +232,17 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
       ['pH',         '+0.015 / °C',         delta(0.015, 3), ''],
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: kCardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kDivider),
-      ),
-      child: Column(children: [
-        Container(
-          decoration:  BoxDecoration(
-            color: kTableHeaderBg,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-          ),
-          child: Row(children: [
-            _hCell(t('hypo_col_param'),  flex: 2),
-            _hCell(t('hypo_col_rule'),   flex: 3),
-            _hCell(t('hypo_col_dtotal'), flex: 2),
-            _hCell(t('hypo_col_unit'),   flex: 2),
-          ]),
-        ),
-        ...rows.asMap().entries.map((e) {
-          final i = e.key;
-          final r = e.value;
-          final isLast = i == rows.length - 1;
-          final isDelta = below != null && r[2] != '–';
-          return Container(
-            decoration: BoxDecoration(
-              color: i.isOdd ? kRowStripeA : kRowStripeB,
-              borderRadius: isLast
-                  ? const BorderRadius.vertical(bottom: Radius.circular(12))
-                  : BorderRadius.zero,
-              border: isLast
-                  ? null
-                  :  Border(bottom: BorderSide(color: kSurfaceWash)),
-            ),
-            child: Row(children: [
-              _cell(r[0], flex: 2, color: kGold, bold: true),
-              _cell(r[1], flex: 3),
-              _cell(r[2], flex: 2,
-                  color: isDelta ? kText : kTextFaint,
-                  bold: isDelta),
-              _cell(r[3], flex: 2, color: kTextMuted),
-            ]),
-          );
-        }),
-        // Source footnote
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration:  BoxDecoration(
-            color: kRowStripeB,
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(12)),
-          ),
-          child:  Text(
-            'StatPearls NBK557769  ·  Deranged Physiology',
-            style: TextStyle(color: kTextGhost, fontSize: 10),
-          ),
-        ),
-      ]),
+    return ReferenceTable(
+      headers: [t('hypo_col_param'), t('hypo_col_rule'), t('hypo_col_dtotal'), t('hypo_col_unit')],
+      rows: [for (final r in rows) [for (final c in r) unbreakable(c)]],
+      styleOf: (row, column) => switch (column) {
+        2 when below != null =>
+          TextStyle(color: kText, fontWeight: FontWeight.bold),
+        2 => TextStyle(color: kTextFaint),
+        3 => TextStyle(color: kTextMuted),
+        _ => null,
+      },
+      footnote: 'StatPearls NBK557769  ·  Deranged Physiology',
     );
   }
 
@@ -345,36 +259,12 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
          Icon(Icons.functions, color: kTextGhost, size: 13),
         const SizedBox(width: 8),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(main, style:  TextStyle(color: kTextMuted, fontSize: 11)),
-          Text(sub,  style:  TextStyle(color: kTextGhost, fontSize: 10)),
+          Text(tidyBreaks(main), style:  TextStyle(color: kTextMuted, fontSize: 11)),
+          Text(tidyBreaks(sub),  style:  TextStyle(color: kTextGhost, fontSize: 10)),
         ])),
       ]),
     );
   }
-
-  // ── Table cell helpers (identical to Flow/Drainage pattern) ──────────────
-  Widget _hCell(String text, {int flex = 1}) => Expanded(
-    flex: flex,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      child: Text(text,
-          style: const TextStyle(
-              color: kGold, fontWeight: FontWeight.bold, fontSize: 13)),
-    ),
-  );
-
-  Widget _cell(String text, {int flex = 1, Color? color, bool bold = false}) =>
-      Expanded(
-        flex: flex,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Text(text,
-              style: TextStyle(
-                  color: color ?? kText,
-                  fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                  fontSize: 13)),
-        ),
-      );
 }
 
 // ── PDF sections (extracted, for the single-tab export and the combined report) ─

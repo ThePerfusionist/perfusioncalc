@@ -9,7 +9,7 @@ description: >-
 
 publish_to: 'none'
 
-version: 0.4.51+73
+version: 0.4.52+74
 
 environment:
   # Dart 3.13 / Flutter 3.47 at least: material_ui and cupertino_ui need it.
@@ -83,9 +83,10 @@ flutter:
   #   1. a stricter CSP blocks the request — the app then renders with no
   #      text at all (v0.4.2, see web/index.html)
   #   2. the offline Windows distribution has no internet by definition
-  #   3. a hospital firewall can block fonts.gstatic.com
+  #   3. a firewall can block fonts.gstatic.com
   # Bundled, the font is part of the build and none of the three cases
   # occurs. Cost: roughly 480 KB in the web bundle.
+  # Since v0.4.52 our own CSP blocks the request: this block must stay.
   fonts:
     - family: Roboto
       fonts:

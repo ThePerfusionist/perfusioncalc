@@ -10,7 +10,7 @@ REM
 REM  Every server binds to 127.0.0.1, never to all interfaces. A bare
 REM  port (':8080') would listen on the network card as well: a click
 REM  on "Allow" in the Windows Firewall prompt would then expose the
-REM  app to the hospital network. serve.ps1 binds to localhost for the
+REM  app to the whole network. serve.ps1 binds to localhost for the
 REM  same reason. The browser still opens http://localhost:PORT -
 REM  the origin must stay the same, or saved settings and an installed
 REM  app would be lost.
@@ -18,7 +18,7 @@ REM
 REM  The order is deliberate:
 REM   1. caddy.exe - fast and reliable
 REM   2. PowerShell - in case foreign .exe files are blocked
-REM      (frequently the case on hospital PCs)
+REM      (frequently the case on managed PCs)
 REM   3. Python - if it happens to be installed
 REM
 REM  IMPORTANT: every option is probed BEFORE starting, not merely

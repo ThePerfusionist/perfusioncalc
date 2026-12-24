@@ -5,7 +5,9 @@
 //
 // Sources:
 //   Severinghaus JW. J Appl Physiol 1958; 12: 485-6.
-//     → PaO2, PaCO2, pH temperature correction
+//     → PaO2, PaCO2 temperature correction
+//   Rosenthal TB. J Biol Chem 1948; 173: 25-30.
+//     → pH temperature correction (0.0147 per °C)
 //   Severinghaus JW. J Appl Physiol 1979; 46: 599-602.
 //     → Oxygen dissociation curve
 //   Henderson-Hasselbalch:

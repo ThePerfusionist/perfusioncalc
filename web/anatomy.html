@@ -5,21 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <!--
-  Dieselbe CSP wie in privacy.html (Audit K-3). Diese Seiten waren die
-  einzigen HTML-Dateien im Projekt ohne, und seit v0.4.6 liegen sie im
-  harten Precache - werden also auch offline ausgeliefert.
-  'unsafe-inline' fuer script-src ist noetig, weil i18n-Objekt und Lightbox
-  als Inline-Bloecke und onclick-Attribute vorliegen; alles Uebrige ist
-  dichtgezogen, es wird ausschliesslich Eigenes geladen.
+  The same CSP as in privacy.html (audit K-3). These pages were the only
+  HTML files of the project without one, and since v0.4.6 they are part of
+  the strict precache - so they are served offline as well.
+  'unsafe-inline' for script-src is needed because the i18n object and the
+  lightbox are inline blocks and onclick attributes; everything else is
+  closed, only our own files are loaded.
 -->
 <title>Heart Anatomy – PerfusionCalc</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=10">
 <style>
   /*
-    Eigenständige HTML-Seite für Heart Anatomy.
-    Dient als browser-kompatibler Fallback für Flutter Web in Browsern
-    ohne WebGL (z.B. Privacy-Browser wie Ungoogled Chromium, Tor Browser).
-    Wird aus dem Flutter-Tab via window.open() geöffnet.
+    Standalone HTML page for the heart anatomy pictures.
+    Fallback for browsers without WebGL (e.g. privacy browsers such as
+    Ungoogled Chromium or Tor Browser). The app itself does not link to it.
    */
   * { box-sizing: border-box; }
   html, body {

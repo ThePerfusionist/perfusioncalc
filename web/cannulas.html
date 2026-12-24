@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <!--
-  Dieselbe CSP wie in privacy.html (Audit K-3). Diese Seiten waren die
-  einzigen HTML-Dateien im Projekt ohne, und seit v0.4.6 liegen sie im
-  harten Precache - werden also auch offline ausgeliefert.
-  'unsafe-inline' fuer script-src ist noetig, weil i18n-Objekt und Lightbox
-  als Inline-Bloecke und onclick-Attribute vorliegen; alles Uebrige ist
-  dichtgezogen, es wird ausschliesslich Eigenes geladen.
+  The same CSP as in privacy.html (audit K-3). These pages were the only
+  HTML files of the project without one, and since v0.4.6 they are part of
+  the strict precache - so they are served offline as well.
+  'unsafe-inline' for script-src is needed because the i18n object and the
+  lightbox are inline blocks and onclick attributes; everything else is
+  closed, only our own files are loaded.
 -->
 <title>Pediatric Cannula Sizes – PerfusionCalc</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=10">
 <style>
   /*
-    Eigenständige HTML-Seite für die Finck-Tabellen (V-A / V-V Kanülengrößen).
-    Browser-kompatibler Fallback für Flutter Web in Browsern ohne WebGL.
+    Standalone HTML page for the Finck tables (V-A / V-V cannula sizes).
+    Fallback for browsers without WebGL. The app itself does not link to it.
    */
   * { box-sizing: border-box; }
   html, body {
@@ -89,7 +89,7 @@
   </header>
 
   <section>
-    <h2 data-i18n="va">V-A cannula size (Finck 2020)</h2>
+    <h2 data-i18n="va">V-A cannula size (Finck 2025)</h2>
     <div class="image-card">
       <div class="image-wrap">
         <img src="assets/assets/finck_va.jpg" alt="V-A cannula size table" onclick="openLightbox(this)">
@@ -98,7 +98,7 @@
   </section>
 
   <section>
-    <h2 data-i18n="vv">V-V cannula size (Finck 2020)</h2>
+    <h2 data-i18n="vv">V-V cannula size (Finck 2025)</h2>
     <div class="image-card">
       <div class="image-wrap">
         <img src="assets/assets/finck_vv.jpg" alt="V-V cannula size table" onclick="openLightbox(this)">
@@ -107,7 +107,7 @@
   </section>
 
   <footer data-i18n="footer">
-    PerfusionCalc · For educational use only · Source: Finck 2020
+    PerfusionCalc · For educational use only · Source: Finck 2025
   </footer>
 
   <div id="lightbox" class="lightbox" onclick="closeLightbox()">
@@ -119,15 +119,15 @@
   const i18n = {
     en: {
       title: 'Pediatric Cannula Sizes',
-      va:    'V-A cannula size (Finck 2020)',
-      vv:    'V-V cannula size (Finck 2020)',
-      footer:'PerfusionCalc · For educational use only · Source: Finck 2020',
+      va:    'V-A cannula size (Finck 2025)',
+      vv:    'V-V cannula size (Finck 2025)',
+      footer:'PerfusionCalc · For educational use only · Source: Finck 2025',
     },
     de: {
       title: 'Pädiatrische Kanülengrößen',
-      va:    'V-A Kanülengröße (Finck 2020)',
-      vv:    'V-V Kanülengröße (Finck 2020)',
-      footer:'PerfusionCalc · Nur zu Ausbildungszwecken · Quelle: Finck 2020',
+      va:    'V-A Kanülengröße (Finck 2025)',
+      vv:    'V-V Kanülengröße (Finck 2025)',
+      footer:'PerfusionCalc · Nur zu Ausbildungszwecken · Quelle: Finck 2025',
     },
   };
 

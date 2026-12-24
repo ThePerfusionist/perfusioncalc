@@ -22,6 +22,7 @@ import glob
 import hashlib
 import os
 import re
+import struct
 import subprocess
 import sys
 
@@ -71,7 +72,7 @@ def section(title: str) -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 1. Versionsnummer an allen drei Stellen gleich
+# 1. Version number identical in all three places
 #    Hintergrund: PROJECT_STATE nennt drei Orte, alles andere leitet ab.
 #    A divergence would otherwise surface only in the delivered PDF, which
 #    writes kAppVersion into its footer.
@@ -306,7 +307,7 @@ def check_defaults_not_in_pdf() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 8. Listener werden wieder abgemeldet
+# 8. Listeners are detached again
 #    Every addListener in a State class needs a removeListener in dispose(),
 #    otherwise the singleton keeps the destroyed state alive.
 # ═══════════════════════════════════════════════════════════════════════════
@@ -417,14 +418,14 @@ def check_html_csp() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 12. Unreferenzierte Dateien in web/
+# 12. Unreferenced files in web/
 #     Everything in web/ goes into the build and, since v0.4.6, into the
 #     HARD precache — every visitor downloads it again on every deployment.
 #     A file nobody requests is therefore not just dead weight but repeated
 #     dead weight.
 # ═══════════════════════════════════════════════════════════════════════════
 def check_unreferenced_web_files() -> None:
-    section("Dateien in web/")
+    section("Files in web/")
     web = os.path.join(ROOT, "web")
     if not os.path.isdir(web):
         return warn("web/", "directory not found")
@@ -602,6 +603,33 @@ def check_lockfile() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
+# 15. The documentation states the right number of checks
+#     Same case as check 2. PROJECT_STATE said 15 while README said 20 and
+#     19 existed: nobody recounts a number in prose (v0.4.52).
+# ═══════════════════════════════════════════════════════════════════════════
+def check_check_count() -> None:
+    section("Number of checks")
+    actual = len(CHECKS)
+    stated = {
+        "README.md": r"# (\d+) cross-cutting checks",
+        "PROJECT_STATE.md (§ 1)": r"# (\d+) cross-language checks",
+        "PROJECT_STATE.md (§ 7.7)": r"consistency_check\.py`\*\* — (\d+) checks",
+        "tool/verify/README.md": r"documentation\. (\d+) checks",
+    }
+    wrong = []
+    for place, pattern in stated.items():
+        m = re.search(pattern, re.sub(r"[ \t]*\n[ \t]*", " ", read(place.split(" ")[0])))
+        if not m:
+            wrong.append(f"{place}: number not found")
+        elif int(m.group(1)) != actual:
+            wrong.append(f"{place}: says {m.group(1)}")
+    if wrong:
+        fail("Number of checks", f"{actual} checks exist, but " + "; ".join(wrong))
+    else:
+        ok(f"all {len(stated)} places in the documentation agree ({actual})")
+
+
+# ═══════════════════════════════════════════════════════════════════════════
 # 16. SourceRef.doi holds identifiers only, never prose
 #     Source 35 (Calafiore 2020) kept its German description inside the `doi`
 #     field and never got a noteKey, because the conversion worked from a
@@ -614,6 +642,10 @@ def check_lockfile() -> None:
 #     list of all entries, and maintaining one by hand would be the same trap
 #     as the hard-wired TabController. Reading the source text catches every
 #     entry, including ones added later.
+#
+#     Also: the source list in the README carries the same numbers. [39]
+#     (Rosenthal 1948) stood there for months without an entry in the app,
+#     while the card it belongs to named another paper (v0.4.52).
 # ═══════════════════════════════════════════════════════════════════════════
 def check_source_refs() -> None:
     section("Source references")
@@ -652,6 +684,14 @@ def check_source_refs() -> None:
              + "\n        → move it into a noteKey and add an EN/DE pair")
     else:
         ok(f"all {len(entries)} doi fields contain identifiers only")
+
+    in_app = sorted(int(n) for n in re.findall(r"^\s+num: (\d+),", body, re.M))
+    in_readme = sorted(int(n) for n in re.findall(r"^\| \[(\d+)\]", read("README.md"), re.M))
+    if in_app != in_readme:
+        fail("Source refs", "numbers differ between AppSources and the README: "
+             f"{sorted(set(in_app) ^ set(in_readme)) or 'a number is used twice'}")
+    else:
+        ok(f"README lists the same {len(in_app)} sources")
 
 
 
@@ -783,17 +823,128 @@ def check_intended_purpose() -> None:
         ok(f"{len(files)} published files state education only")
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# 20. No font is fetched from elsewhere
+#     Flutter's web engine downloads a Noto font from fonts.gstatic.com for
+#     every character the bundled fonts lack. Up to v0.4.51 that happened for
+#     the flags on the language page, the robot in the info dialog and a
+#     superscript T, although the privacy policy says otherwise (§ 7.5s).
+# ═══════════════════════════════════════════════════════════════════════════
+def font_characters(rel: str) -> set[int]:
+    """Code points of a TrueType font (cmap formats 4 and 12), standard library only."""
+    with open(os.path.join(ROOT, rel), "rb") as fh:
+        d = fh.read()
+
+    def u16(o: int) -> int:
+        return struct.unpack_from(">H", d, o)[0]
+
+    def u32(o: int) -> int:
+        return struct.unpack_from(">I", d, o)[0]
+
+    cmap = next(u32(12 + 16 * i + 8) for i in range(u16(4))
+                if d[12 + 16 * i:16 + 16 * i] == b"cmap")
+    chars: set[int] = set()
+    for i in range(u16(cmap + 2)):
+        t = cmap + u32(cmap + 4 + 8 * i + 4)
+        if u16(t) == 12:
+            for g in range(u32(t + 12)):
+                start, end, _ = struct.unpack_from(">III", d, t + 16 + 12 * g)
+                chars.update(range(start, end + 1))
+        elif u16(t) == 4:
+            n = u16(t + 6) // 2
+            for s in range(n):
+                end, start = u16(t + 14 + 2 * s), u16(t + 16 + 2 * n + 2 * s)
+                delta = u16(t + 16 + 4 * n + 2 * s)
+                at = t + 16 + 6 * n + 2 * s
+                offset = u16(at)
+                for c in range(start, min(end, 0xFFFE) + 1):
+                    glyph = c if offset == 0 else u16(at + offset + 2 * (c - start))
+                    if (glyph and (glyph + delta) & 0xFFFF) or (offset == 0 and (c + delta) & 0xFFFF):
+                        chars.add(c)
+    return chars
+
+
+def dart_strings(source: str) -> list[tuple[int, str]]:
+    """(line, text) of every string literal, escapes resolved, comments skipped."""
+    out, i, line = [], 0, 1
+    while i < len(source):
+        c = source[i]
+        if source.startswith("//", i):
+            i = source.find("\n", i)
+            if i < 0:
+                break
+        elif source.startswith("/*", i):
+            j = source.index("*/", i) + 2
+            line += source.count("\n", i, j)
+            i = j
+        elif c in "'\"":
+            raw = i > 0 and source[i - 1] == "r"
+            quote = source[i:i + 3] if source[i:i + 3] in ("'''", '"""') else c
+            j, text = i + len(quote), ""
+            while j < len(source) and not source.startswith(quote, j):
+                m = None if raw else re.match(
+                    r"\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})", source[j:j + 12])
+                if m:
+                    text += chr(int(m.group(1) or m.group(2), 16))
+                    j += len(m.group(0))
+                elif source[j] == "\\" and not raw:
+                    text += "" if source[j + 1] in "nrt" else source[j + 1]
+                    j += 2
+                else:
+                    text += source[j]
+                    j += 1
+            out.append((line, text))
+            line += source.count("\n", i, j)
+            i = j + len(quote)
+        else:
+            line += c == "\n"
+            i += 1
+    return out
+
+
+def check_bundled_fonts() -> None:
+    section("Bundled fonts")
+    fonts = re.findall(r"asset: (assets/fonts/\S+\.ttf)", read("pubspec.yaml"))
+    if not re.search(r"^\s*- family: Roboto\s*$", read("pubspec.yaml"), re.M) or not fonts:
+        fail("Bundled fonts", "pubspec.yaml does not bundle the family 'Roboto' — "
+             "the web version would show no text at all")
+        return
+    available = set.intersection(*(font_characters(f) for f in fonts))
+    missing = [f"{os.path.relpath(f, ROOT)}:{line}: U+{ord(c):04X} in {text[:50]!r}"
+               for f in dart_files("lib")
+               for line, text in dart_strings(open(f, encoding="utf-8").read())
+               for c in sorted(set(text))
+               if ord(c) >= 32 and ord(c) not in available]
+    if missing:
+        fail("Bundled fonts", "not in every bundled Roboto file, the web version would "
+             "fetch a font for it (write it differently, e.g. 'f(T)'):\n        "
+             + "\n        ".join(missing))
+    else:
+        ok(f"every character in lib/ exists in all {len(fonts)} bundled fonts")
+
+    policy = re.search(r'Content-Security-Policy" content="([^"]*)"', read("web/index.html"))
+    foreign = [d.strip() for d in policy.group(1).split(";")
+               if re.search(r"https?:|\*", d)] if policy else ["no policy found"]
+    if foreign:
+        fail("Bundled fonts", f"web/index.html allows another origin: {foreign}")
+    else:
+        ok("the CSP of the app allows no other origin")
+
+
+CHECKS = (check_version, check_test_count, check_i18n,
+          check_sw_placeholders, check_sw_syntax, check_combined_report,
+          check_defaults_not_in_pdf, check_listeners, check_code_hygiene,
+          check_privacy_pair, check_html_csp,
+          check_unreferenced_web_files, check_sdk_table,
+          check_lockfile, check_check_count, check_source_refs,
+          check_published_strings, check_workflows,
+          check_intended_purpose, check_bundled_fonts)
+
+
 def main() -> int:
     print(f"\n{DIM}PerfusionCalc — repository consistency check{OFF}")
     print(f"{DIM}Repository: {ROOT}{OFF}")
-    for check in (check_version, check_test_count, check_i18n,
-                  check_sw_placeholders, check_sw_syntax, check_combined_report,
-                  check_defaults_not_in_pdf, check_listeners, check_code_hygiene,
-                  check_privacy_pair, check_html_csp,
-                  check_unreferenced_web_files, check_sdk_table,
-                  check_lockfile, check_source_refs,
-                  check_published_strings, check_workflows,
-                  check_intended_purpose):
+    for check in CHECKS:
         try:
             check()
         except Exception as e:  # a broken check must not abort the run

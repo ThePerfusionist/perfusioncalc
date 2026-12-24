@@ -25,6 +25,8 @@ import 'package:perfusion_calc/widgets/common.dart';
 import 'package:perfusion_calc/widgets/tab_help.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'shown_text.dart';
+
 /// Starts the whole app on a phone-sized screen with [prefs] stored.
 Future<void> _startApp(WidgetTester tester, Map<String, Object> prefs,
     {Size size = const Size(360, 740), double textScale = 1}) async {
@@ -369,7 +371,7 @@ void main() {
       await _acceptDisclaimer(tester);
       await tester.tap(find.byTooltip(t('help_button')));
       await tester.pumpAndSettle();
-      expect(find.text(t('help_reference_purpose')), findsOneWidget);
+      expect(findShown(t('help_reference_purpose')), findsOneWidget);
       expect(find.text(t('example_apply')), findsNothing);
     });
 
@@ -377,7 +379,7 @@ void main() {
       await _startApp(tester, {..._seen, 'favourite_tabs': ['tab_reference']});
       await _acceptDisclaimer(tester);
       expect(find.textContaining('cmH', skipOffstage: false), findsNothing);
-      expect(find.text('1 – 6 mmHg', skipOffstage: false), findsOneWidget);
+      expect(findShown('1 – 6 mmHg', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('Starring a tab moves it to the front and keeps the current tab',

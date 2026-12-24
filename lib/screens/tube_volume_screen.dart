@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/reference_table.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
@@ -53,49 +54,16 @@ class _TubeVolumeScreenState extends State<TubeVolumeScreen> {
           ]);
         }),
         SectionHeader(t('flow_title')),
-        // A Table rather than Rows of Expanded flex cells (v0.4.40): the
-        // first column is as wide as its widest entry, so "Schlauch" can no
-        // longer be split into "Schlauc" + "h" at larger text sizes. The
-        // two value columns share what is left.
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Container(
-            decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(12), border: Border.all(color: kDivider)),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(11),
-              child: Table(
-                columnWidths: const {
-                  0: IntrinsicColumnWidth(),
-                  1: FlexColumnWidth(),
-                  2: FlexColumnWidth(),
-                },
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(color: kTableHeaderBg),
-                    children: [
-                      _hCell(t('flow_col_tube')),
-                      _hCell('${t('flow_col_max_flow')}\n(l/min)'),
-                      _hCell('${t('flow_col_max_drainage')}\n(l/min)'),
-                    ],
-                  ),
-                  for (var i = 0; i < _flowRows.length; i++)
-                    TableRow(
-                      decoration: BoxDecoration(
-                        color: i.isOdd ? kRowStripeA : kRowStripeB,
-                        border: i == _flowRows.length - 1
-                            ? null
-                            : Border(bottom: BorderSide(color: kSurfaceWash)),
-                      ),
-                      children: [
-                        _flowCell(_flowRows[i][0], color: kGold, bold: true),
-                        _flowCell(_flowRows[i][1]),
-                        _flowCell(_flowRows[i][2]),
-                      ],
-                    ),
-                ],
-              ),
-            ),
+          child: ReferenceTable(
+            headers: [
+              t('flow_col_tube'),
+              '${t('flow_col_max_flow')}\n(l/min)',
+              '${t('flow_col_max_drainage')}\n(l/min)',
+            ],
+            rows: _flowRows,
+            fontSize: 14,
           ),
         ),
         const SizedBox(height: 8),
@@ -111,14 +79,6 @@ class _TubeVolumeScreenState extends State<TubeVolumeScreen> {
       ]),
     );
   }
-
-  Widget _hCell(String text) =>
-    Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Text(text, style: const TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: 13)));
-
-  Widget _flowCell(String text, {Color? color, bool bold = false}) =>
-    Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      child: Text(text, style: TextStyle(color: color ?? kText, fontWeight: bold ? FontWeight.bold : FontWeight.normal, fontSize: 14)));
 }
 
 // ── PDF sections (extracted, for the single-tab export and the combined report) ─

@@ -21,6 +21,8 @@ import 'package:perfusion_calc/screens/cardioplegia_screen.dart';
 import 'package:perfusion_calc/utils/pdf_export.dart';
 import 'package:perfusion_calc/widgets/common.dart';
 
+import 'shown_text.dart';
+
 /// Same predicate as MainScreen._exportCombinedReport().
 bool countsAsFilled(List<PdfSection> sections) =>
     sections.any((s) => s.rows.any((r) => r.value != '—'));
@@ -111,7 +113,7 @@ void main() {
     }
 
     double top(WidgetTester tester, String text) =>
-        tester.getTopLeft(find.text(text).first).dy;
+        tester.getTopLeft(findShown(text).first).dy;
 
     testWidgets('Calafiore: flow -> results -> syringe -> info box -> PDF',
         (tester) async {
@@ -145,7 +147,7 @@ void main() {
         final info = top(tester, entry.value);
         final pdf = top(tester, t('pdf_export_button'));
         expect(info, lessThan(pdf), reason: '${entry.key}: info above PDF');
-        expect(find.text(entry.value), findsOneWidget,
+        expect(findShown(entry.value), findsOneWidget,
             reason: '${entry.key}: info box rendered once');
       }
     });

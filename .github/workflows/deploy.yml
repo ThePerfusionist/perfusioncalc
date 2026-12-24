@@ -1,5 +1,5 @@
 # PerfusionCalc – Automatisches WebApp Deployment zu GitHub Pages
-# Trigger: jeder Push zu main | manuell über Actions-Tab
+# Trigger: every push to main | manually from the Actions tab
 # URL: https://perfusioncalc.de/
 
 name: Deploy WebApp to GitHub Pages
@@ -76,7 +76,7 @@ jobs:
         # NO '|| echo' any more: perfusioncalc.de must not be deployed when
         # the calculation tests are red. A silent failure here would mean
         # that a regression the test suite has already caught is shipped to
-        # clinical users regardless.
+        # users regardless.
         run: flutter test
 
       - name: Build Flutter Web (WASM build, CanvasKit fallback)
@@ -105,7 +105,7 @@ jobs:
       #
       #   BUILD_ID      ties the cache name to the commit (audit 4.1).
       #                 Without it the cache name never changes and users run
-      #                 indefinitely on an old clinical build.
+      #                 indefinitely on an old build.
       #   BUILD_ASSETS  the complete precache list from build/web. Needed
       #                 BECAUSE the cache name depends on the commit: every
       #                 deployment creates an empty cache and the old one is
@@ -146,7 +146,7 @@ jobs:
           # Files the browser NEVER requests. Without these exclusions the
           # precache sat at 45.5 MB while offline operation actually needed
           # 10.7 MB — every visitor would have downloaded four times the
-          # amount on every deployment. On a clinical tablet over cellular
+          # amount on every deployment. On a phone over cellular
           # that matters.
           #
           #   .map / .symbols  debug artefacts for symbolising stack traces.

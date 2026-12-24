@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/reference_table.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
@@ -36,33 +37,10 @@ class _ZollChairreScreenState extends State<ZollChairreScreen> {
           Text(t('zoll_title_diameter'),
               style: const TextStyle(color: kGold, fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
-          Container(
-            decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(12), border: Border.all(color: kDivider)),
-            child: Column(children: [
-              Container(
-                decoration:  BoxDecoration(color: kTableHeaderBg, borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
-                child: Row(children: [
-                  _hCell(t('zoll_col_size'),      flex: 2),
-                  _hCell(t('zoll_col_diameter'),  flex: 3),
-                  _hCell(t('zoll_col_charriere'), flex: 3),
-                ]),
-              ),
-              ..._rows.asMap().entries.map((e) {
-                final i = e.key; final r = e.value; final isLast = i == _rows.length - 1;
-                return Container(
-                  decoration: BoxDecoration(
-                    color: i.isOdd ? kRowStripeA : kRowStripeB,
-                    borderRadius: isLast ? const BorderRadius.vertical(bottom: Radius.circular(12)) : BorderRadius.zero,
-                    border: isLast ? null :  Border(bottom: BorderSide(color: kSurfaceWash)),
-                  ),
-                  child: Row(children: [
-                    _cell(r[0], flex: 2, color: kGold, bold: true),
-                    _cell(r[1], flex: 3),
-                    _cell(r[2], flex: 3),
-                  ]),
-                );
-              }),
-            ]),
+          ReferenceTable(
+            headers: [t('zoll_col_size'), t('zoll_col_diameter'), t('zoll_col_charriere')],
+            rows: _rows,
+            fontSize: 14,
           ),
           const SizedBox(height: 20),
           Text(t('zoll_converter_title'),
@@ -90,16 +68,6 @@ class _ZollChairreScreenState extends State<ZollChairreScreen> {
       ),
     );
   }
-
-  // Renamed parameter from "t" to "text" to avoid shadowing the global t() helper.
-  Widget _hCell(String text, {int flex = 1}) => Expanded(flex: flex,
-    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Text(text, style: const TextStyle(color: kGold, fontWeight: FontWeight.bold, fontSize: 13))));
-
-  Widget _cell(String text, {int flex = 1, Color? color, bool bold = false}) =>
-    Expanded(flex: flex,
-      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Text(text, style: TextStyle(color: color ?? kText, fontWeight: bold ? FontWeight.bold : FontWeight.normal, fontSize: 14))));
 }
 
 // ── PDF sections (extracted, for the single-tab export and the combined report) ─

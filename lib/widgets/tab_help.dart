@@ -11,6 +11,7 @@ import '../i18n/app_strings.dart';
 import '../models/example_case.dart';
 import '../models/unit_settings.dart';
 import '../screens/glossary_screen.dart';
+import '../utils/line_breaks.dart';
 import 'common.dart';
 
 /// i18n keys of the help texts, per tab key. Written out rather than
@@ -150,7 +151,7 @@ class _TabHelpSheet extends StatelessWidget {
               Text(title,
                   style: TextStyle(color: kText, fontSize: 14, fontWeight: FontWeight.bold)),
               const SizedBox(height: 3),
-              Text(body, style: TextStyle(color: kTextSecondary, fontSize: 14, height: 1.4)),
+              Text(tidyBreaks(body), style: TextStyle(color: kTextSecondary, fontSize: 14, height: 1.4)),
             ]),
           ),
         ]),

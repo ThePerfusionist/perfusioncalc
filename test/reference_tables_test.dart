@@ -24,6 +24,8 @@ import 'package:perfusion_calc/screens/pediatric_screen.dart';
 import 'package:perfusion_calc/screens/tube_volume_screen.dart';
 import 'package:perfusion_calc/widgets/frozen_column_table.dart';
 
+import 'shown_text.dart';
+
 const _dash = '–';
 
 /// Leading French size of a cell ("19 Art\nBioMedicus" -> 19,
@@ -272,7 +274,7 @@ void main() {
           width: 360, height: 12000, textScale: scale);
       expect(tester.takeException(), isNull);
       expect(find.byType(FrozenColumnTable), findsNWidgets(2));
-      expect(find.text(t('ped_title_full_flow')), findsOneWidget);
+      expect(findShown(t('ped_title_full_flow')), findsOneWidget);
       // The {or} token is resolved, not shown raw.
       expect(find.textContaining('{or}', findRichText: true), findsNothing);
       expect(find.text('13 ${t('ped_or')} 15\nOriGen DL', findRichText: true), findsOneWidget);
@@ -286,24 +288,24 @@ void main() {
           PediatricScreen(patientData: PatientData()..pediatricWeight = kg),
           width: 360, height: 12000, textScale: scale);
       expect(tester.takeException(), isNull);
-      expect(find.text(t('ped_title_by_weight')), findsOneWidget);
-      expect(find.text(t('ped_full_flow')), findsOneWidget);
+      expect(findShown(t('ped_title_by_weight')), findsOneWidget);
+      expect(findShown(t('ped_full_flow')), findsOneWidget);
       expect(find.text(value), findsOneWidget);
-      expect(find.textContaining('ml/kg/min ${t('ped_full_flow_at')} $row\u00a0kg'), findsOneWidget);
+      expect(findShownContaining('ml/kg/min ${t('ped_full_flow_at')} $row kg'), findsOneWidget);
     }
 
     testWidgets('Suggests the full flow as a range (EN, 5 kg, text ×1.0)',
-        (tester) => suggests(tester, AppLocale.en, 1.0, 5, '0.60\u00a0– 1.00', '≤ 7'));
+        (tester) => suggests(tester, AppLocale.en, 1.0, 5, '0.60 – 1.00', '≤ 7'));
     testWidgets('Suggests the full flow as a range (DE, 5 kg, text ×2.0)',
-        (tester) => suggests(tester, AppLocale.de, 2.0, 5, '0.60\u00a0– 1.00', '≤ 7'));
+        (tester) => suggests(tester, AppLocale.de, 2.0, 5, '0.60 – 1.00', '≤ 7'));
     testWidgets('Suggests a single full flow where the table has one value (DE, 22 kg)',
         (tester) => suggests(tester, AppLocale.de, 1.0, 22, '2.20', '20 – 25'));
 
     testWidgets('Without a weight the flow suggestion asks for it', (tester) async {
       await _pump(tester, PediatricScreen(patientData: PatientData()),
           width: 360, height: 12000);
-      expect(find.text(t('ped_full_flow')), findsOneWidget);
-      expect(find.textContaining('ml/kg/min ${t('ped_full_flow_at')} '), findsNothing);
+      expect(findShown(t('ped_full_flow')), findsOneWidget);
+      expect(findShownContaining('ml/kg/min ${t('ped_full_flow_at')} '), findsNothing);
     });
 
     testWidgets('Finck tables render without overflow (EN, text ×1.0, 360 dp)',
