@@ -10,52 +10,47 @@
 
   <!-- ═══ Security Headers ═══ -->
   <!--
-    CSP-Hinweise für den WASM-Build:
-      - 'wasm-unsafe-eval' ist zwingend, damit der Browser das WebAssembly-
-        Modul (skwasm bzw. CanvasKit-Fallback) kompilieren darf.
-      - worker-src 'self' blob: erlaubt den skwasm-Render-Worker.
-      - child-src spiegelt worker-src für Browser, die worker-src (noch) nicht
-        unterstützen (z. B. ältere Safari) und auf child-src zurückfallen.
-      - fonts.gstatic.com in font-src UND connect-src ist ZWINGEND, solange
-        CanvasKit seine Standardschrift zur Laufzeit nachlädt.
-        --no-web-resources-cdn holt nur canvaskit.js/.wasm lokal, NICHT die
-        Roboto-Schrift. Wird die Quelle gesperrt, rendert die App vollständig
-        OHNE TEXT: Layout, Karten und Material-Icons (gebündeltes Asset)
-        erscheinen, jede Beschriftung fehlt. Genau das ist mit v0.4.2
-        passiert - der Auditbefund 2.6 hatte die Einträge für ungenutzt
-        gehalten.
-        Zusätzlich ist Roboto seit v0.4.3 als Schriftfamilie mitgebündelt
-        (pubspec fonts:), damit die Anwendung ohne diesen Abruf auskommt -
-        Voraussetzung für die Offline-Windows-Distribution. Die CSP-Einträge
-        bleiben trotzdem als Rückfallweg stehen; einen zweiten stummen
-        Textausfall ist das nicht wert.
-      - www.gstatic.com in script-src ist dagegen tatsächlich entbehrlich:
-        CanvasKit selbst kommt durch --no-web-resources-cdn vom eigenen
-        Origin. Bleibt entfernt.
+    Notes on the CSP for the WASM build:
+      - 'wasm-unsafe-eval' is required, otherwise the browser may not compile
+        the WebAssembly module (skwasm or the CanvasKit fallback).
+      - worker-src 'self' blob: allows the skwasm render worker.
+      - child-src mirrors worker-src for browsers that do not support
+        worker-src (older Safari) and fall back to child-src.
+      - No fonts from elsewhere (maintainer decision, v0.4.52): font-src and
+        connect-src allow our own origin only. Flutter fetches a font from
+        fonts.gstatic.com in two cases, and neither may happen here:
+          1. "Roboto" is missing from the font manifest. It is bundled since
+             v0.4.3 (pubspec.yaml, fonts:). Do NOT remove it there: with this
+             policy the app would then show no text at all, as in v0.4.2.
+          2. A character is missing from the bundled fonts. Check 20 in
+             tool/verify/consistency_check.py finds those before a release.
+             One typed by a user shows as a box and nothing is requested.
+        See PROJECT_STATE.md § 7.5s.
+      - www.gstatic.com is not needed in script-src: with
+        --no-web-resources-cdn CanvasKit comes from our own origin.
   -->
   <!--
-    Welche Security-Header als <meta> überhaupt wirken:
+    Which security headers work as a <meta> tag at all:
 
-      Content-Security-Policy   ja, per http-equiv
-      X-Content-Type-Options    NEIN - nur als echter HTTP-Header
-      Permissions-Policy        NEIN - nur als echter HTTP-Header
-      X-Frame-Options           NEIN - nur als echter HTTP-Header
-      frame-ancestors           NEIN - in <meta> per Spezifikation ignoriert
-      referrer                  ja, als <meta name="referrer">
+      Content-Security-Policy   yes, through http-equiv
+      X-Content-Type-Options    NO - only as a real HTTP header
+      Permissions-Policy        NO - only as a real HTTP header
+      X-Frame-Options           NO - only as a real HTTP header
+      frame-ancestors           NO - ignored in <meta> by specification
+      referrer                  yes, as <meta name="referrer">
 
-    Die drei wirkungslosen Tags standen hier und suggerierten Schutz, den es
-    nicht gab (Audit 2.6) - entfernt. GitHub Pages kann keine HTTP-Header
-    setzen; wer sie wirklich braucht, muss einen Reverse-Proxy oder ein CDN
-    davorsetzen. Für den Offline-Windows-Bundle liesse sich das in der
-    Caddyfile nachrüsten.
+    The three tags without effect used to be here and suggested protection
+    that did not exist (audit 2.6) - removed. GitHub Pages cannot set HTTP
+    headers; whoever really needs them has to put a reverse proxy or a CDN
+    in front.
   -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
     script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';
     style-src 'self' 'unsafe-inline';
     img-src 'self' data: blob:;
-    font-src 'self' data: https://fonts.gstatic.com;
-    connect-src 'self' https://fonts.gstatic.com;
+    font-src 'self' data:;
+    connect-src 'self';
     worker-src 'self' blob:;
     child-src 'self' blob:;
     object-src 'none';
@@ -80,17 +75,16 @@
   <title>PerfusionCalc</title>
   <link rel="manifest" href="manifest.json?v=10">
 
-  <!-- Bootstrap früh laden lassen (Browser darf vorab fetchen) -->
+  <!-- Load the bootstrap early (the browser may fetch it ahead) -->
   <link rel="preload" href="flutter_bootstrap.js" as="script">
 
   <!--
-    ═══ Leichtgewichtiger CSS-Splash ═══
-    Reines HTML/CSS (kein JS, kein Bild-Decode-Overhead), erscheint sofort
-    beim Laden und überbrückt die Zeit, bis die WASM-Engine gestartet ist und
-    Flutter das erste Frame rendert. Verbessert die *gefühlte* Ladezeit
-    spürbar - der Nutzer sieht statt eines leeren Bildschirms sofort das
-    Branding. Flutter entfernt beim ersten Frame automatisch den Inhalt von
-    <body>, daher verschwindet der Splash ohne zusätzliches JS.
+    ═══ Lightweight CSS splash ═══
+    Plain HTML/CSS (no JS, no image to decode). It appears at once and covers
+    the time until the WASM engine has started and Flutter renders the first
+    frame, so users see the name instead of an empty screen. Flutter removes
+    the content of <body> with the first frame, so the splash disappears
+    without extra JS.
   -->
   <style>
     #pc-splash {
@@ -117,26 +111,24 @@
 
   <!--
     ═══ Service Worker Registration (Offline-PWA) ═══
-    Registriert unseren eigenen sw.js. Der SW macht die App offline-fähig und
-    als PWA installierbar (App-Shell-Precache + stale-while-revalidate).
+    Registers our own sw.js. It makes the app available offline and
+    installable as a PWA (precache + stale-while-revalidate).
 
-    HINWEIS: Die früher hier vorhandene Cross-Origin-Isolation (COOP/COEP +
-    automatischer Reload) wurde entfernt. Ein Performance-Trace zeigte, dass die
-    COI-Header WebGL deaktivierten und CanvasKit dadurch auf langsames CPU-
-    Rendering zurückfiel. GPU-Rendering ist auf Smartphones der größere Hebel.
+    NOTE: the cross-origin isolation that used to be here (COOP/COEP +
+    automatic reload) was removed. A performance trace showed that its headers
+    disabled WebGL, so CanvasKit fell back to slow CPU rendering. On phones,
+    GPU rendering matters more.
 
-    Flutters eigener Service Worker: Der Hinweis, der früher hier stand
-    ("stört sich nicht daran"), war falsch. Ein Service Worker wird pro SCOPE
-    registriert, nicht pro Dateiname. flutter_service_worker.js und unser
-    sw.js beanspruchen beide '/' - die spätere Registrierung ersetzt die
-    frühere. Online fällt das nicht auf, weil beide aus dem Netz liefern;
-    offline bricht die App ab. Deshalb wird jetzt mit --pwa-strategy=none
-    gebaut: Flutter erzeugt gar keinen eigenen Worker mehr.
+    Flutter's own service worker: a worker is registered per SCOPE, not per
+    file name. flutter_service_worker.js and our sw.js both claim '/' - the
+    later registration replaces the earlier one. Online nobody notices,
+    because both deliver from the network; offline the app breaks. That is why
+    the build uses --pwa-strategy=none: Flutter creates no worker of its own.
 
-    Der Aufräumblock unten entfernt eine bereits vorhandene Registrierung von
-    flutter_service_worker.js bei Nutzern, die eine ältere Fassung geöffnet
-    hatten. Ohne ihn bliebe deren Browser auf dem falschen Worker stehen,
-    weil unser sw.js sich nicht selbst an dessen Stelle setzen kann.
+    The cleanup block below removes an existing registration of
+    flutter_service_worker.js for users who had opened an older version.
+    Without it their browser would stay on the wrong worker, because our sw.js
+    cannot take its place by itself.
   -->
   <script>
     (function () {
@@ -155,7 +147,7 @@
             }
             return null;
           }));
-        }).catch(function () { /* nicht kritisch */ });
+        }).catch(function () { /* not critical */ });
       }
 
       window.addEventListener('load', function () {
