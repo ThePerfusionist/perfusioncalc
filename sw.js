@@ -52,7 +52,7 @@
 //     fell back to CPU rendering -> slower than without. GPU rendering is the
 //     bigger lever. This version discards the responses cached with COI
 //     headers in v5.
-const BUILD_ID = 'cbe1e209e6f7fa2b97460ccac1ca691eac8f44c7';
+const BUILD_ID = '6b84afc2e15e66642e7ecdf00420d15adc95246f';
 const VERSION = `pcalc-${BUILD_ID}`;
 const CACHE_NAME = `perfusioncalc-${VERSION}`;
 
