@@ -1,8 +1,8 @@
 # Security Policy
 
-PerfusionCalc is a learning app for cardiac perfusion. It has no medical
-purpose, is **not a medical device** under Regulation (EU) 2017/745 and must not
-be used on patients. Reports are taken seriously all the same: people learn from
+PerfusionCalc is a learning app for cardiac perfusion. It has **no medical
+purpose**, carries no CE marking, has not been through a conformity assessment
+under Regulation (EU) 2017/745 (MDR), and must not be used on patients. Reports are taken seriously all the same: people learn from
 the numbers it shows.
 
 ## Supported versions

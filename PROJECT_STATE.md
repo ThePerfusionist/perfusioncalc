@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.52+74 · 12 tabs · **380 tests** (20 files, incl. widget tests) · i18n complete
+**State:** v0.4.53+75 · 12 tabs · **391 tests** (20 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -91,7 +91,7 @@ lib/
                          external_link, line_breaks
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    20 files, 380 tests
+test/                    20 files, 391 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -231,7 +231,7 @@ its protocol-specific pressure instead.
 | Area | Formula/value | Primary source |
 |---|---|---|
 | BSA | DuBois 1916 | DuBois & DuBois, Arch Intern Med 1916 |
-| CI default 2.4 | – | Kunst et al., EACTS/EACTAIC/EBCP, Br J Anaesth 2025 |
+| CI default 2.4 | – | Wahba et al., EACTS/EACTAIC/EBCP, Br J Anaesth 2025 |
 | DO₂i threshold **272** ml/min/m² | warning via `ResultCard.warnBelow` | Ranucci et al., Ann Thorac Surg 2005;80:2213 |
 | Blood volume | 0.041×kg+1.53 (♂) / 0.047×kg+0.86 (♀) | Silbernagl/Despopoulos (Nadler 1962 as cross-check) |
 | Expected Hb/Hct after priming | X × BV / (BV + priming) | same dilution law for both |
@@ -1235,6 +1235,119 @@ project up to date. Documentation and comments only, plus one new check.
 - **Check 15 (new, the number was vacant):** the number of checks stated in the
   documentation has to match. This file said 15, the README 20; there were 19.
 
+### 7.5u Purpose wording, source identifiers, screen vs PDF (v0.4.53)
+
+Two maintainer requests of 24 December 2026 (points 2 and 3 of the MDR
+review) plus a file-by-file audit of the whole app.
+
+- **Wording that reads as use on a patient** (the MDR review's point 3). Five
+  strings and three documents were imperative instructions for a running case
+  rather than explanations, or named a patient as the source of an entered
+  value: `cardio_interval_calafiore` ("recalculate the Perfusor rate whenever
+  flow changes"), `help_cardioplegia_reading` ("when the flow changes, enter it
+  again"), `cardio_serum_k` ("Patient serum [K⁺]"), `cardio_no_dose_needed`
+  ("Patient's serum K⁺ ... no supplementation needed at this flow"),
+  `cardio_dn_per_kg_hint` ("Cross-check against the protocol dose"), the README
+  ("live Perfusor rate that tracks the current pump flow", "DO₂i
+  goal-directed-perfusion warning") and section 3 of both privacy policies
+  ("Patient and measurement values you enter", "particularly if it relates to
+  an identifiable patient"). Nothing calculated changed. The `disclaimer_*`
+  strings keep "cross-checking" — that is the prohibition itself, and
+  `i18n_test.dart` pins it.
+  **Check 19 now carries all of them**, so they cannot come back unnoticed.
+  It caught `privacy_policy.md` on the first run: only `web/privacy.html` had
+  been edited.
+- **Ten of the 40 source identifiers were wrong** — resolved against Crossref
+  and Europe PMC on 24 December 2026, which is how they were found. Titles,
+  journals and years were right throughout; only the identifier pointed
+  elsewhere, which is the failure mode § 7.6.5 warns about (Skimming 1997).
+  Five PMIDs led to an entirely different paper ([4] Nadler → "The N400 effect
+  in children"; [13] Barratt-Boyes → a 1957 Khirurgiia paper; [24] Howie → an
+  AMIA paper on citation classification; [7] Newland 2017 → "Colloid Oncotic
+  Pressure" in the same volume; [5] Ranucci 2005 → the invited commentary on
+  p. 2220). Five DOIs likewise ([2] EACTS 2024 → Joshi et al. on NSAIDs; [15]
+  Mellemgaard → Andersen & Engel, the preceding article in the issue; [38]
+  Gebhard → Robicsek et al. on sternal-wound thermography), did not resolve at
+  all ([16] Nahas, issue 3346 instead of 3351; [26] Ramakrishnan,
+  `tp-23-141`), or came with the wrong author list ([2] mixed in the authors of
+  the 2019 guideline and a "Gerber V" who is in neither; [26] carried another
+  paper's six authors and its page range). Corrected in `AppSources` and the
+  README, and the Nadler author list — which the repository spelled three
+  different ways — follows PubMed everywhere: Nadler SB, Hidalgo JH, Bloch T.
+  **Check 16 still cannot see this**: it verifies that the `doi` field holds
+  identifiers and nothing else, and the checker makes no network requests by
+  design. Resolving the identifiers stays a manual step, to be repeated when
+  a source is added.
+- **Screen and PDF disagreed on the two magnesium readouts** (§ 7.6, the first
+  entry under "areas that have hidden bugs"). With an empty Calafiore tab the
+  PDF printed "—" for the continuous Mg²⁺ delivery and the resulting
+  [Mg²⁺] in the syringe, while the cards read "0.00 mmol/h" and
+  "0.000 mmol/ml" — a delivery rate and a concentration asserted for a syringe
+  that does not exist, directly beneath a Perfusor rate that correctly said
+  "—". The cards now carry the same guard the PDF's `resultIf()` uses.
+  Magnesium stays optional: with the KCl side entered and no Mg, 0 remains the
+  answer on both. Two PDF tests and one widget test; the widget test fails
+  against the previous code.
+- **The PDF did not name the cardiac index** the cardiac output was computed
+  from. It is a setting with a default, so the input row stays empty until the
+  user touches it (`bsaCardiacIndexTouched`, § 3) — and without it the number
+  cannot be reproduced. It now sits as a note on the result row, the same
+  remedy the pediatric tab uses for the RBC haematocrit.
+- **Hygiene:** the last German comment in `lib/` (`heart_anatomy_screen.dart`,
+  § 7.8) is translated.
+
+A second pass over every file, asked for on 25 December, found three more.
+All of them are in this same release, which had not been published yet.
+
+- **Two numeric fields had none of the guards the other fields have.** The
+  cardiac output / index card on the O₂ tab and the cardiac index card on the
+  BSA tab are hand-built rather than an `InputCard`, and they parsed with a
+  bare `double.tryParse`, without `DecimalTextInputFormatter` and without a
+  length limit. `double.tryParse` accepts the literal "Infinity" — and, with
+  no length limit, so does a 400-digit number, which overflows to it and
+  consists of digits only, so the formatter would pass it anyway. An infinite
+  cardiac output survives every guard in `PatientData` that only tests for
+  null, and `_safe` does not cover `do2`: **DO₂ read "Infinity" and O₂-ER
+  "NaN"**. On the BSA tab `cardiacOutput` is caught by `_safe`, but the card
+  label carries the index, so it read "(CI Infinity)". The parse rule is now
+  one top-level function, `safeParseFieldNumber` in `common.dart`, together
+  with `kNumericFieldFormatters` and `kNumericFieldMaxLength`; all three cards
+  use them. It had been a private method on `InputCard`'s State, which is
+  precisely why the other two could not use it. Two widget tests, both failing
+  against the previous code, and six unit tests on the parse rule.
+- **A vascular resistance that comes out zero or negative said so to nobody.**
+  PAP 10 and LAP 20 are each inside their plausibility range, so neither field
+  warns — but the PVR is then −160 dyn·s/cm⁵, which the tab printed as a
+  result without comment. Same for MAP ≤ CVP and the SVR. Almost always the
+  two values are in the wrong fields. The tab now says so, in the same shape
+  the ultrafiltration tab has used for its own impossible case since v0.4.44 —
+  that asymmetry between two sibling screens was the smell. Three widget
+  tests.
+- **`cardio_serum_k` read "Serum-[K⁺] (eingegebener Wert)"** after the first
+  pass of this release, which the PDF turned into "Serum-[K⁺] (eingegebener
+  Wert) (Calafiore)". Dropping "Patienten-" was the point; the parenthesis
+  added nothing. Now plain "Serum-[K⁺]".
+
+Left alone deliberately: `minHb` can go negative when the dissolved oxygen
+alone covers the DO₂i target. Reaching it needs a combination no patient has
+(BSA 0.1 m² with a cardiac output of 12 l/min), even though each value is
+inside its own range. The same holds for a target sodium of 130 mmol/l as the
+preset — below the normal range, but a plausible figure on bypass and the
+maintainer's to decide, not a defect.
+
+Checked without a finding, so the next pass need not repeat it: every formula
+and guard in `patient_data.dart`, `bga_model.dart`, `calafiore_syringe.dart`
+and `finck_cannula_tables.dart` against its cited source; every `load()` of the
+persisted settings against invalid stored values; the `missingInputs` guard of
+every result card against the matching `resultIf()` in the PDF (the two
+magnesium rows were the only mismatch); `main.dart`, `common.dart`,
+`pdf_export.dart`, all twelve screens, the Android manifest and Gradle signing,
+the four workflows and their pinned action SHAs, the CSP, the service worker
+and the offline bundle.
+
+Version 0.4.53+75. Verified with Flutter 3.50.2: `flutter analyze` without
+findings, 391 tests green, consistency check 20/20.
+
 ### 7.6 Rules for future audits
 
 1. **Do not implement a finding that declares a resource "unused" without a
@@ -1375,3 +1488,89 @@ never appeared. Details in § 7.5f. Copied text keeps one line per line and a
 blank line between references (`JoinedSelection` in `common.dart`). The
 bracketed number is wrapped in `SelectionContainer.disabled`: "[35]" labels
 the dialog, it is not part of the citation.
+
+### 7.5v Second and third pass on v0.4.53: wording, input guards, empirical run
+
+**The classification claim is gone (v0.4.53).** Five published files —
+`SECURITY.md`, `privacy_policy.md`, `web/privacy.html` and, as an instruction
+for the store listing, `docs/PLAY_DATA_SAFETY.md` — stated that the
+application "is not a medical device under Regulation (EU) 2017/745".
+Under Art. 2(12) MDR the manufacturer sets the intended purpose; whether a
+product then falls under the regulation is decided by an authority or a
+court, not by the manufacturer. Asserting the conclusion is therefore a claim
+the project cannot make for itself, and it contradicted the project's own MDR
+assessment of 24 December, which puts the classification risk for the dosing
+calculators at somewhere between a third and a half and leaves the legal
+review open.
+
+The documents now state the purpose and stop there: education only, **no
+medical purpose**, no CE marking, no conformity assessment under the
+regulation, not for use on patients. `PLAY_DATA_SAFETY.md` asks for that
+sentence verbatim in the store description and explicitly forbids any
+statement about the legal classification.
+
+Check 19 gained a second pattern for this. It needed a normaliser: the old
+sentence read `is **not a medical device**`, and `\s+` does not match the
+asterisks between the words, so the first version of the pattern found
+nothing. `plain()` strips tags, `*` and `_` and collapses whitespace before
+matching. The check was proven in both directions — it fails with the old
+sentence restored in any one of the files, and passes once it is removed.
+
+**Two hand-built number fields parsed unguarded (v0.4.53).** `_CoCiCard` in
+`o2_delivery_screen.dart` and `_CIInputCard` in `bsa_screen.dart` do not use
+`InputCard` and called `double.tryParse` directly. That function accepts
+`Infinity`, and a long enough digit string overflows to the same value: DO₂
+then read `Infinity`, O₂-ER `NaN`, and the BSA label `(CI Infinity)`. Both
+now go through `safeParseFieldNumber` in `common.dart`, which rejects NaN,
+infinities and anything above 1e6, and both carry
+`kNumericFieldFormatters` and `kNumericFieldMaxLength`. Any further
+hand-built field belongs on the same three helpers rather than on a fresh
+copy of the logic.
+
+**A vascular resistance can be negative without the input being out of
+range.** PAP 10 with LAP 20 are each plausible on their own and give a PVR of
+−160. The screen showed the number without comment. SVR and PVR now carry a
+warning when the driving pressure is not above the downstream pressure, with
+the range check left as it was: the inputs are not implausible, their
+combination is.
+
+**What the empirical pass covered**, so that it need not be re-derived:
+
+- Network of a release build, first start included: only `127.0.0.1` is
+  contacted. The `gstatic.com` string in `flutter.js` is a dead code path;
+  all three web builds pass `--no-web-resources-cdn` and CanvasKit is local.
+- Offline: the service worker stamped exactly as CI stamps it (39 files,
+  33.5 MB, 48 cache entries), then the browser set offline **and the HTTP
+  server stopped**. The app reloads from the cache and reaches the
+  disclaimer.
+- PDFs rendered for real and their text extracted; every number read back
+  against the screen, including the two Calafiore readouts and the new
+  cardiac-index note on the BSA report.
+- All 446 DE/EN string pairs compared for identical numbers and units.
+- Android merged manifest of the release build: one permission,
+  `com.perfusioncalc.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which
+  AndroidX declares for itself. No new permission in 0.4.53.
+- Unit switching persists from an input card and from a result card
+  (`UnitResultCard(switchable: true)`, used for SVR and PVR).
+- Light theme and 320 dp with text at 130 % in both languages.
+
+**Charrière was spelled three ways in the English interface** — `Chairre` on
+the tab, `Charriere` on five labels, `Charrière` in the help text and the
+glossary. The German side was correct throughout. All user-visible English
+strings now read `Charrière`. The file name `zoll_chairre_screen.dart` and
+the class `ZollChairreScreen` keep the old spelling on purpose: renaming them
+touches `main.dart` and the tab list for no user-visible gain.
+
+**Two traps for the next browser walk**, both of which nearly produced a
+false finding:
+
+- The `flt-semantics` rectangle of a small control can sit a dozen pixels
+  away from the painted control. Clicking the centre of the semantics node
+  then lands beside the chip, nothing happens, and it looks as though the
+  setting does not persist. Click the painted position, or verify against a
+  screenshot before concluding anything.
+- `web/assets/assets/coronary_arteries.svg` is a second, web-only copy of
+  the coronary diagram for the static `anatomy.html`, which runs without
+  Flutter. It looks exactly like a stale reference to the `.jpg` in
+  `assets/`, and it is not: both files are tracked, both are served, and
+  `CORE_SHELL` caches the SVG for the fallback page on purpose.

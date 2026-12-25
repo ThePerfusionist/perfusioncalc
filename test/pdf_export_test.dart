@@ -11,6 +11,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:perfusion_calc/i18n/app_strings.dart';
 import 'package:perfusion_calc/models/patient_data.dart';
 import 'package:perfusion_calc/screens/o2_delivery_screen.dart';
 import 'package:perfusion_calc/screens/bsa_screen.dart';
@@ -265,6 +266,19 @@ void main() {
         sections: buildO2PdfSections(pd),
       );
       expectValidPdf(bytes, reason: 'gefuellter O2-Tab');
+    });
+
+    test('The cardiac output row names the index it was computed from', () {
+      // The cardiac index is a setting with a default, so the input row
+      // stays empty until the user touches it - and without it a reader
+      // cannot reproduce the cardiac output. The screen has always carried
+      // it in the label; the PDF dropped it.
+      final pd = PatientData()..height = 175..weight = 80;
+      final rows = buildBsaPdfSections(pd).expand((s) => s.rows);
+      final co = rows.firstWhere((r) => r.label == t('bsa_result_co'));
+      expect(co.value, isNot('—'));
+      expect(co.note, contains('2.4'));
+      expect(co.note, contains(t('bsa_cardiac_index')));
     });
 
     test('Empty tab — nothing but em dashes must not fail', () async {

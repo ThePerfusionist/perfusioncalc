@@ -347,8 +347,14 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       SectionHeader(t('cardio_section_result')),
       ResultCard(label: t('cardio_perfusor_rate'), unit: 'ml/h', value: patientData.calafiorePerfusorRate(syringe),
           decimals: 1, missingInputs: rateMissing),
+      // Gated on the KCl/flow/serum-K inputs, exactly like the matching
+      // resultIf() in the PDF export below: without them there is no
+      // Perfusor rate, so there is no delivery rate either. Printing 0.00
+      // claimed "no magnesium is being delivered" while the rate above
+      // already read "—". Magnesium itself stays optional - with the inputs
+      // complete and no Mg in the syringe, 0.00 is the right answer.
       ResultCard(label: t('cardio_mg_delivery'), unit: 'mmol/h', value: patientData.calafioreMgDeliveryRate(syringe),
-          decimals: 2),
+          decimals: 2, missingInputs: rateMissing),
 
       if (showNoDoseNote)
         _noteRow(Icons.info_outline, t('cardio_no_dose_needed')),
@@ -391,10 +397,13 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
 
       ResultCard(label: t('cardio_syringe_k_conc'), unit: 'mmol/ml', value: syringe.resultingKConc,
           decimals: 2, missingInputs: syringeMissing),
-      // No missingInputs on the Mg readout: a blank value here is a valid
-      // "no magnesium added" configuration, not an incomplete entry.
+      // Gated on the KCl inputs only, like the matching resultIf() in the
+      // PDF: once the syringe is entered, a blank magnesium is a valid
+      // "no magnesium added" configuration and 0.000 is the right answer -
+      // but with no syringe at all there is nothing to state a
+      // concentration of.
       ResultCard(label: t('cardio_syringe_mg_conc'), unit: 'mmol/ml', value: syringe.resultingMgConc,
-          decimals: 3),
+          decimals: 3, missingInputs: syringeMissing),
       _noteRow(Icons.save_outlined, t('cardio_syringe_saved_hint')),
     ]);
   }

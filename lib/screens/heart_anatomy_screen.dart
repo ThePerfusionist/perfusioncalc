@@ -50,8 +50,8 @@ class HeartAnatomyScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // ── 4. Coronary arteries schematic ───────────────────────────────
-          // Vorher als SVG, konvertiert zu JPG (1600x1029, 252 KB) wegen
-          // besserer Browser-Kompatibilitaet mit BrowserSafeImage.
+          // Was an SVG, converted to JPG (1600x1029, 252 KB) for better
+          // browser compatibility with BrowserSafeImage.
           _sectionTitle(t('anat_coronary_arteries')),
           const SizedBox(height: 8),
           _imageCard(

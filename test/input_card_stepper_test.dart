@@ -23,7 +23,12 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:perfusion_calc/i18n/app_strings.dart';
+import 'package:perfusion_calc/models/patient_data.dart';
 import 'package:perfusion_calc/models/ranges.dart';
+import 'package:perfusion_calc/screens/bsa_screen.dart';
+import 'package:perfusion_calc/screens/o2_delivery_screen.dart';
 import 'package:perfusion_calc/widgets/common.dart';
 
 /// Minimal host that behaves like a real screen: it holds the value and
@@ -63,6 +68,9 @@ class _HostState extends State<_Host> {
 }
 
 void main() {
+  _parsing();
+  _handBuiltCards();
+
   /// The text currently rendered inside the field.
   String fieldText(WidgetTester tester) =>
       tester.widget<TextField>(find.byType(TextField)).controller!.text;
@@ -173,5 +181,96 @@ void main() {
     await tester.pump();
     await tapPlus(tester);
     expect(fieldText(tester), '81');
+  });
+}
+
+// ── Every numeric field parses the same way (v0.4.53) ─────────────────────
+//
+// InputCard has guarded against Infinity since v0.4.2, but the guard was a
+// private method on its State. The two hand-built cards - cardiac output /
+// index on the O2 tab, cardiac index on the BSA tab - parsed with a bare
+// double.tryParse and had neither the length limit nor the formatter. The
+// rule now lives in one place, and the cards use it.
+void _parsing() {
+  group('safeParseFieldNumber', () {
+    test('rejects what cannot be a measured value', () {
+      expect(safeParseFieldNumber(''), isNull);
+      expect(safeParseFieldNumber('abc'), isNull);
+      expect(safeParseFieldNumber('Infinity'), isNull);
+      expect(safeParseFieldNumber('-Infinity'), isNull);
+      expect(safeParseFieldNumber('NaN'), isNull);
+      // Overflows to Infinity, and consists of digits only - so the
+      // formatter passes it through.
+      expect(double.tryParse('1${'0' * 400}'), double.infinity);
+      expect(safeParseFieldNumber('1${'0' * 400}'), isNull);
+      expect(safeParseFieldNumber('1000001'), isNull);
+    });
+
+    test('takes the values a field is for', () {
+      expect(safeParseFieldNumber('4.7'), 4.7);
+      expect(safeParseFieldNumber('4,7'), 4.7);
+      expect(safeParseFieldNumber('-3'), -3);
+      expect(safeParseFieldNumber('0'), 0);
+      expect(safeParseFieldNumber('1000000'), 1000000);
+    });
+  });
+}
+
+/// The two cards that are not an InputCard. Typing "Infinity" into the
+/// cardiac output used to make DO2 read "Infinity" and O2-ER "NaN" - both
+/// getters guard against a null cardiac output, neither against an infinite
+/// one, and PatientData._safe does not cover do2.
+void _handBuiltCards() {
+  group('Hand-built numeric cards reject Infinity', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await LocaleNotifier.instance.setLocale(AppLocale.en);
+    });
+
+    testWidgets('O2 tab: cardiac output', (tester) async {
+      tester.view.physicalSize = const Size(400, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      // Everything CaO2 needs, so DO2 is calculable the moment a cardiac
+      // output arrives.
+      final pd = PatientData()..artHb = 10..saO2 = 99..paO2 = 200..kof = 2.0;
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(body: O2DeliveryScreen(patientData: pd))));
+      await tester.pump();
+
+      final field = find.byType(TextField).first;
+      for (final text in ['Infinity', '1${'0' * 400}']) {
+        await tester.enterText(field, text);
+        await tester.pump();
+        expect(pd.hzv, isNull, reason: 'accepted $text');
+        expect(pd.do2.isFinite, isTrue);
+      }
+
+      // A real value still arrives.
+      await tester.enterText(field, '4.7');
+      await tester.pump();
+      expect(pd.hzv, 4.7);
+    });
+
+    testWidgets('BSA tab: cardiac index', (tester) async {
+      tester.view.physicalSize = const Size(400, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final pd = PatientData()..height = 175..weight = 80;
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(body: BSAScreen(patientData: pd))));
+      await tester.pumpAndSettle();
+
+      // The cardiac index is the last field on the tab.
+      final field = find.byType(TextField).last;
+      await tester.enterText(field, 'Infinity');
+      await tester.pump();
+      expect(pd.bsaCardiacIndex.isFinite, isTrue);
+      // The card label carries the index, so an infinite one would read
+      // "(CI Infinity)" on screen.
+      expect(find.textContaining('Infinity'), findsNothing);
+    });
   });
 }

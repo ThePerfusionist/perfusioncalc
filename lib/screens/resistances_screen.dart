@@ -5,6 +5,7 @@ import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
+import '../utils/line_breaks.dart';
 import '../utils/pdf_export.dart';
 
 class ResistancesScreen extends StatefulWidget {
@@ -34,6 +35,19 @@ class _ResistancesScreenState extends State<ResistancesScreen>
     final hPap = (v: patientData.pap,    label: 'PAP');
     final hLap = (v: patientData.lap,    label: 'LAP');
 
+    // A resistance is a pressure DROP divided by a flow. With the upstream
+    // pressure at or below the downstream one the result is zero or
+    // negative, which no vessel can be - almost always the two values ended
+    // up in the wrong fields (PAP 10 / LAP 20 are both inside their
+    // plausibility ranges, so neither field warns on its own). The tab used
+    // to print "-160 dyn·s/cm⁵" as a result and say nothing. Same remedy
+    // as the ultrafiltration tab, which has warned about its own impossible
+    // case since v0.4.44.
+    final svrImpossible = patientData.map != null && patientData.cvp != null &&
+        patientData.map! <= patientData.cvp!;
+    final pvrImpossible = patientData.pap != null && patientData.lap != null &&
+        patientData.pap! <= patientData.lap!;
+
     return SingleChildScrollView(
       child: Column(children: [
         const SizedBox(height: 8),
@@ -51,6 +65,7 @@ class _ResistancesScreenState extends State<ResistancesScreen>
         UnitResultCard(kind: UnitKind.resistance, switchable: true, label: 'SVR', value: patientData.svr,
             rangeHint: unitRangeHint(UnitKind.resistance, 900, 1200), decimals: 0,
             missingInputs: missing([hCo, hMap, hCvp])),
+        if (svrImpossible) _impossibleWarning(t('res_warning_svr')),
         // ── Pulmonary ── a small gap sets the second block apart.
         const SizedBox(height: 20),
         InputCard(label: 'PAP', unit: 'mmHg', value: patientData.pap,
@@ -62,6 +77,7 @@ class _ResistancesScreenState extends State<ResistancesScreen>
         UnitResultCard(kind: UnitKind.resistance, switchable: true, label: 'PVR', value: patientData.pvr,
             rangeHint: unitRangeHint(UnitKind.resistance, 150, 300), decimals: 0,
             missingInputs: missing([hCo, hPap, hLap])),
+        if (pvrImpossible) _impossibleWarning(t('res_warning_pvr')),
         const SizedBox(height: 8),
         PdfExportButton(
           filename: 'resistances',
@@ -76,6 +92,17 @@ class _ResistancesScreenState extends State<ResistancesScreen>
       ]),
     );
   }
+
+  /// Same look as the warning on the ultrafiltration tab.
+  Widget _impossibleWarning(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFA726), size: 16),
+          const SizedBox(width: 6),
+          Expanded(child: Text(tidyBreaks(text),
+              style: TextStyle(color: kTextSecondary, fontSize: 12))),
+        ]),
+      );
 }
 
 // ── PDF sections (extracted, for the single-tab export and the combined report) ─

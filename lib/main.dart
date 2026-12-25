@@ -33,7 +33,7 @@ import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
     kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection, DialogTitle, kDialogInset;
 
-const kAppVersion = '0.4.52';
+const kAppVersion = '0.4.53';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,

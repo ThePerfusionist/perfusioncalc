@@ -63,7 +63,7 @@ void main() {
   group('Cardiac Output', () {
     // CO = BSA × CI    (default CI = 2.4 l/min/m²)
     // Source: 2024 EACTS/EACTAIC/EBCP Guidelines on cardiopulmonary bypass.
-    // Kunst G et al. Br J Anaesth. 2025;134(4):917–1008.
+    // Wahba A et al. Br J Anaesth. 2025;134(4):917–1008.
 
     test('CO = BSA × CI with default CI 2.4', () {
       final pd = PatientData()..height = 175..weight = 70;

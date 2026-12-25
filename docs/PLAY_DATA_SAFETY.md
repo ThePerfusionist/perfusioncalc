@@ -1,6 +1,6 @@
 # Play Console — Data safety, cross-checked against the privacy policy
 
-**State:** v0.4.52+74 · checked against `privacy_policy.md`, `web/privacy.html`,
+**State:** v0.4.53+75 · checked against `privacy_policy.md`, `web/privacy.html`,
 `pubspec.yaml` and the release manifest.
 
 A filling aid for *Play Console → App content → Data safety*. Each answer
@@ -75,8 +75,8 @@ there is no way to skip it for apps that collect nothing.
 **Category: *Education*, not *Medical*.**
 
 PerfusionCalc is intended exclusively for education and training and has no
-medical purpose (section 12 of the privacy policy: **not a medical device**
-within the meaning of Regulation (EU) 2017/745, no CE marking, not for use on
+medical purpose (section 12 of the privacy policy: **no medical purpose**, no CE
+marking, no conformity assessment under Regulation (EU) 2017/745, not for use on
 patients). *Education* is therefore the accurate category. *Medical* would
 announce a purpose the app does not have.
 
@@ -89,11 +89,25 @@ description.
 | "for training and continuing education in perfusion" | "for clinical use", "in the operating theatre" |
 | "practise and understand the calculations" | "calculator for perfusionists", "for treatment decisions", "for cross-checking" |
 | "every formula is traceable to its primary source" | "validated", "certified", "approved" |
-| the MDR exclusion verbatim | claims about patient safety or quality of care |
+| the intended purpose verbatim: education only, not for use on patients | claims about patient safety or quality of care |
+| "no medical purpose, no CE marking" | "not a medical device" or any other claim about its legal classification |
 
-The MDR exclusion belongs **verbatim in the store description**, not only in
+The intended purpose belongs **verbatim in the store description**, not only in
 the privacy policy. A cardiac perfusion calculator without that note in the
 listing invites exactly the question it is trying to avoid.
+
+But it stays a statement of *purpose*. Under Art. 2(12) MDR the manufacturer
+declares what the product is for, and that declaration is his to make. Whether
+the product is then a medical device is a *classification*, which follows from
+that purpose together with what the product does, and which an authority or a
+court decides. Up to v0.4.52 this file, the privacy policy and SECURITY.md all
+stated the classification outright ("not a medical device within the meaning of
+Regulation (EU) 2017/745"), and this file asked for it to be repeated in the
+store listing. That is a dated, public assertion by the manufacturer about a
+question he does not decide - and the one sentence that gets quoted back if the
+classification ever goes the other way. Removed in v0.4.53; check 19 now finds
+it. What remains is every statement that is his to make: no medical purpose, no
+CE marking, no conformity assessment, not for use on patients.
 
 **The health apps declaration depends on functionality, not on the category.**
 If Play asks for it, answer truthfully — *Education* does not exempt you. What

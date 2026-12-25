@@ -109,7 +109,7 @@ class PatientData {
   //
   // OPEN POINT, deliberately not changed unilaterally: this is a textbook
   // approximation, while the project otherwise insists on primary
-  // literature. Nadler WM, Hidalgo JU, Bloch T. Prediction of blood volume
+  // literature. Nadler SB, Hidalgo JH, Bloch T. Prediction of blood volume
   // in normal human adults. Surgery. 1962;51(2):224-232 is already cited as
   // AppSources.nadler but drives no calculation. Nadler additionally needs
   // body height (available as PatientData.height):

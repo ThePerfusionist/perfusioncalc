@@ -19,11 +19,11 @@ Anfragen zum Datenschutz werden über diese E-Mail-Adresse beantwortet. Eine Pos
 
 **PerfusionCalc erhebt keine personenbezogenen Daten.** Es gibt keine Registrierung, kein Nutzerkonto, keine Analytics, kein Tracking, keine Werbung, keine Werbe-IDs, keine Crash-Reporting-Dienste und keine Weitergabe an Dritte. Alle Berechnungen laufen ausschließlich auf dem Gerät.
 
-## 3. Eingegebene Patienten- und Messwerte
+## 3. Eingegebene Messwerte
 
 Alle in der App eingegebenen Werte (Größe, Gewicht, Hb/Hkt, Blutgase, Elektrolyte, Flussraten, Kardioplegie-Parameter usw.) werden **ausschließlich im Arbeitsspeicher** verarbeitet. Sie werden nicht auf ein Speichermedium geschrieben, nicht in ein Backup übernommen und nicht übertragen. Beim Schließen der App bzw. beim Neuladen der Webseite gehen sie verloren.
 
-Ausnahme: Wenn Sie selbst über die Export-Funktion ein PDF erzeugen, enthält diese Datei die von Ihnen eingegebenen Werte. Die Datei entsteht lokal auf Ihrem Gerät an dem von Ihnen gewählten Speicherort. Ab diesem Zeitpunkt liegt sie in Ihrer Verantwortung — insbesondere, wenn sie Patientenbezug aufweist.
+Ausnahme: Wenn Sie selbst über die Export-Funktion ein PDF erzeugen, enthält diese Datei die von Ihnen eingegebenen Werte. Die Datei entsteht lokal auf Ihrem Gerät an dem von Ihnen gewählten Speicherort. Ab diesem Zeitpunkt liegt sie in Ihrer Verantwortung.
 
 ## 4. Lokal gespeicherte Einstellungen
 
@@ -74,9 +74,9 @@ Ihnen stehen die Rechte nach Art. 15–21 DSGVO zu (Auskunft, Berichtigung, Lös
 
 Die Anwendung richtet sich an Erwachsene, die Kardiotechnik lernen oder lehren. Sie ist nicht für Kinder bestimmt und erhebt keine Daten von Kindern.
 
-## 12. Kein Medizinprodukt
+## 12. Zweckbestimmung und MDR
 
-PerfusionCalc ist ausschließlich für Aus-, Fort- und Weiterbildung bestimmt. Es hat keine medizinische Zweckbestimmung, trägt keine CE-Kennzeichnung und ist **kein Medizinprodukt** im Sinne der Verordnung (EU) 2017/745 (MDR). Es darf nicht an Patienten angewendet werden: nicht zum Berechnen, Gegenrechnen, Überwachen oder Dokumentieren und nicht als Grundlage für Diagnose oder Therapieentscheidungen.
+PerfusionCalc ist ausschließlich für Aus-, Fort- und Weiterbildung bestimmt. Diese Zweckbestimmung legt der Hersteller fest: Die Anwendung hat **keine medizinische Zweckbestimmung**, sie trägt keine CE-Kennzeichnung und hat kein Konformitätsbewertungsverfahren nach der Verordnung (EU) 2017/745 (MDR) durchlaufen. Sie darf nicht an Patienten angewendet werden: nicht zum Berechnen, Gegenrechnen, Überwachen oder Dokumentieren und nicht als Grundlage für Diagnose oder Therapieentscheidungen.
 
 ## 13. Änderungen
 
@@ -97,11 +97,11 @@ Data protection enquiries are answered at this e-mail address. A postal address 
 
 **PerfusionCalc collects no personal data.** There is no sign-up, no user account, no analytics, no tracking, no advertising, no advertising identifiers, no crash-reporting service and no sharing with third parties. All calculations run entirely on the device.
 
-## 3. Patient and measurement values you enter
+## 3. Measurement values you enter
 
 Every value entered into the app (height, weight, Hb/Hct, blood gases, electrolytes, flow rates, cardioplegia parameters and so on) is held **in memory only**. It is never written to storage, never included in a backup and never transmitted. Closing the app or reloading the web page discards it.
 
-One exception: if you use the export function to produce a PDF, that file contains the values you entered. It is created locally, at a location you choose. From that point the file is your responsibility — particularly if it relates to an identifiable patient.
+One exception: if you use the export function to produce a PDF, that file contains the values you entered. It is created locally, at a location you choose. From that point the file is your responsibility.
 
 ## 4. Settings stored locally
 
@@ -152,9 +152,9 @@ You have the rights set out in Art. 15–21 GDPR (access, rectification, erasure
 
 The application is aimed at adults learning or teaching perfusion. It is not directed at children and collects no data from children.
 
-## 12. Not a medical device
+## 12. Intended purpose and the MDR
 
-PerfusionCalc is intended exclusively for education and training. It has no medical purpose, carries no CE marking and is **not a medical device** within the meaning of Regulation (EU) 2017/745 (MDR). It must not be used on patients: not for calculating, cross-checking, monitoring or documenting, and not as a basis for diagnosis or treatment decisions.
+PerfusionCalc is intended exclusively for education and training. That intended purpose is the manufacturer's own: the application has **no medical purpose**, carries no CE marking and has not been through a conformity assessment under Regulation (EU) 2017/745 (MDR). It must not be used on patients: not for calculating, cross-checking, monitoring or documenting, and not as a basis for diagnosis or treatment decisions.
 
 ## 13. Changes
 

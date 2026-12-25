@@ -264,8 +264,11 @@ class _CIInputCardState extends State<_CIInputCard> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 textAlign: TextAlign.center,
                 style:  TextStyle(color: kTextSecondary, fontSize: 22),
-                decoration: const InputDecoration(border: InputBorder.none),
-                onChanged: (s) => widget.onChanged(double.tryParse(s.replaceAll(',', '.'))),
+                // Same guards as InputCard, see safeParseFieldNumber.
+                maxLength: kNumericFieldMaxLength,
+                inputFormatters: kNumericFieldFormatters,
+                decoration: const InputDecoration(border: InputBorder.none, counterText: ''),
+                onChanged: (s) => widget.onChanged(safeParseFieldNumber(s)),
                 onEditingComplete: () => FocusScope.of(context).unfocus(),
                 onTapOutside: (_) => FocusScope.of(context).unfocus(),
               ),
@@ -312,7 +315,13 @@ List<PdfSection> buildBsaPdfSections(PatientData pd) => [
   ]),
   PdfSection(title: t('pdf_results'), rows: [
     PdfRow.numeric(label: t('bsa_result_dubois'),     value: pd.bsa,             unit: 'm²'),
-    PdfRow.numeric(label: t('bsa_result_co'),         value: pd.cardiacOutput,   unit: 'l/min'),
+    // The cardiac index belongs on this row, not only in the inputs: it is
+    // a setting with a default, so the input row above stays empty until the
+    // user touches it - and a reader cannot reproduce a cardiac output
+    // without knowing which index it was multiplied by. Same reasoning as
+    // the RBC haematocrit note on the pediatric tab.
+    PdfRow.numeric(label: t('bsa_result_co'),         value: pd.cardiacOutput,   unit: 'l/min',
+        note: '${t('bsa_cardiac_index')}: ${pd.bsaCardiacIndex.toStringAsFixed(1)} l/min/m²'),
     PdfRow.numeric(label: t('bsa_result_bv_male'),    value: pd.bloodVolumeMale,   unit: 'l'),
     PdfRow.numeric(label: t('bsa_result_bv_female'),  value: pd.bloodVolumeFemale, unit: 'l'),
     PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('bsa_expected_hb_m'), value: pd.expectedHbMale),

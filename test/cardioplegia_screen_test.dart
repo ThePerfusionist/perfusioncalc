@@ -95,6 +95,31 @@ void main() {
       final sections = buildCardioplegiaPdfSections(pd);
       expect(valueOf(sections, '${t('cardio_perfusor_rate')} (Calafiore)'), '—');
     });
+
+    test('Both magnesium readouts print "—" without the syringe', () {
+      // Counterpart to the screen test below: the PDF has always printed
+      // "—" here, the screen printed 0.00. Pinning both ends so they can
+      // only ever disagree again deliberately.
+      final pd = PatientData()
+        ..cardioplegiaCalafioreFlow = 200
+        ..cardioplegiaCalafioreSerumK = 4.8;
+      final sections = buildCardioplegiaPdfSections(pd);
+      expect(valueOf(sections, '${t('cardio_mg_delivery')} (Calafiore)'), '—');
+      expect(valueOf(sections, '${t('cardio_syringe_mg_conc')} (Calafiore)'), '—');
+    });
+
+    test('Entered syringe without magnesium gives a real 0, not "—"', () async {
+      // The other half of the rule: magnesium stays optional. With the KCl
+      // side entered and no Mg, 0 is the answer, not a missing input.
+      await cfg.setCalafioreKclVolume(40);
+      await cfg.setCalafioreKclConc(2.0);
+      final pd = PatientData()
+        ..cardioplegiaCalafioreFlow = 200
+        ..cardioplegiaCalafioreSerumK = 4.8;
+      final sections = buildCardioplegiaPdfSections(pd);
+      expect(valueOf(sections, '${t('cardio_syringe_mg_conc')} (Calafiore)'), '0.000');
+      expect(valueOf(sections, '${t('cardio_mg_delivery')} (Calafiore)'), '0.00');
+    });
   });
 
   group('Layout', () {
@@ -149,6 +174,24 @@ void main() {
         expect(info, lessThan(pdf), reason: '${entry.key}: info above PDF');
         expect(findShown(entry.value), findsOneWidget,
             reason: '${entry.key}: info box rendered once');
+      }
+    });
+
+    testWidgets('Magnesium readouts show "—", not 0, with nothing entered',
+        (tester) async {
+      // Screen and PDF disagreed here: with an empty tab the PDF printed
+      // "—" for both magnesium rows while the cards read "0.00 mmol/h" and
+      // "0.000 mmol/ml" - a delivery rate and a concentration asserted for
+      // a syringe that does not exist, right next to a Perfusor rate that
+      // correctly said "—".
+      await pumpScreen(tester);
+      for (final label in [t('cardio_mg_delivery'), t('cardio_syringe_mg_conc')]) {
+        final card = find.ancestor(
+            of: findShown(label), matching: find.byType(ResultCard));
+        expect(card, findsOneWidget, reason: label);
+        expect(find.descendant(of: card, matching: findShown('\u2014')),
+            findsOneWidget,
+            reason: '$label shows "—" while its inputs are missing');
       }
     });
 

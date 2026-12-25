@@ -812,15 +812,62 @@ def check_intended_purpose() -> None:
         r"|medical calculator|clinical tool|clinical workstation"
         r"|inform clinical work|personal use(?! but cannot be published)"
         r"|persönliche[nr]? Nutzung|Perfusionsbericht|Perfusion report"
-        r"|\bim OP\b|OP-Dokumentation", re.I)
+        r"|\bim OP\b|OP-Dokumentation"
+        # v0.4.53: wording that reads as an instruction for a running case,
+        # or that names a patient as the source of an entered value. Each of
+        # these stood in the app until this release; the MDR review asked
+        # for them because a reader takes them as use on a patient, not as
+        # an explanation.
+        r"|recalculate the \w+ rate|bei Flussänderung neu berechnen"
+        r"|when the flow changes, enter it again|Ändert er sich, neu eingeben"
+        r"|[Pp]atient'?s? serum|Patienten-Serum|Serum-Kaliumwert des Patienten"
+        r"|Cross-check against|Gegenprobe zur"
+        r"|live Perfusor rate|Patienten- und Messwerte"
+        r"|Patientenbezug aufweist|identifiable patient", re.I)
+    # The other direction, and just as damaging (v0.4.53). Declaring the
+    # intended purpose is the manufacturer's own (Art. 2(12) MDR); declaring
+    # the classification that follows from it is not. Up to v0.4.52 the
+    # privacy policy, SECURITY.md and docs/PLAY_DATA_SAFETY.md stated
+    # outright that the app "is not a medical device within the meaning of
+    # Regulation (EU) 2017/745" - a public assertion about a question an
+    # authority or a court decides, and the sentence that would be quoted
+    # back if the classification ever went the other way.
+    overclaiming = re.compile(
+        r"(?:is|are) not a medical device"
+        r"|kein Medizinprodukt"
+        r"|nicht als Medizinprodukt (?:einzustufen|anzusehen)"
+        r"|no medical device", re.I)
+    claim_files = files + ("docs/PLAY_DATA_SAFETY.md", "AI-NOTICE.md",
+                           "CONTRIBUTING.rst")
+
+    def plain(rel: str) -> str:
+        """The text without the emphasis that sits between the words.
+
+        The first version of this check missed `is **not a medical device**`
+        in SECURITY.md, because the two asterisks stand between "is" and
+        "not" and `\\s+` does not match them. Markdown bold, underscores and
+        HTML tags are stripped and runs of whitespace collapsed, so the same
+        sentence is found whichever file it is written in.
+        """
+        t = re.sub(r"<[^>]+>", " ", read(rel))
+        t = t.replace("*", " ").replace("_", " ")
+        return re.sub(r"\s+", " ", t)
+
     hits = [f"{f}: {m.group(0)}" for f in files
             for m in contradicting.finditer(read(f))]
+    over = [f"{f}: {m.group(0)}" for f in claim_files
+            for m in overclaiming.finditer(plain(f))]
     if hits:
         fail("Intended purpose",
              "wording that contradicts 'education only':\n        "
              + "\n        ".join(hits))
+    elif over:
+        fail("Intended purpose",
+             "states the MDR classification instead of the intended purpose "
+             "- that is not the manufacturer's to declare:\n        "
+             + "\n        ".join(over))
     else:
-        ok(f"{len(files)} published files state education only")
+        ok(f"{len(files)} published files state the purpose, none the classification")
 
 
 # ═══════════════════════════════════════════════════════════════════════════

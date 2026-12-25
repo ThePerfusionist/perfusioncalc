@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SelectedContent;
+import 'package:flutter/services.dart' show TextInputFormatter;
 
 import '../utils/decimal_input_formatter.dart';
 import '../utils/line_breaks.dart';
@@ -55,6 +56,46 @@ String formatFieldNumber(double? v) {
   final s = v.toStringAsFixed(2);
   return s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
 }
+
+/// Parses what was typed into a numeric field, or null for anything that
+/// cannot be a measured value: empty, unparseable, NaN, Infinity, or beyond
+/// ±1e6.
+///
+/// Infinity is the one that matters. `double.tryParse` accepts the literal
+/// "Infinity", and - reachable with a bare number pad - so is a 400-digit
+/// number: `double.tryParse('1' + '0' * 400)` is Infinity too, and
+/// `DecimalTextInputFormatter` lets digits through by design. An Infinity
+/// that reaches PatientData survives every guard that only checks for null,
+/// and `toStringAsFixed` renders it as the word "Infinity" (DO₂) or "NaN"
+/// (O₂-ER, from Infinity/Infinity).
+///
+/// Top-level, next to [formatFieldNumber], and for the same reason: this
+/// was a private method on InputCard's State, so the two hand-built cards
+/// on the O₂ and BSA tabs could not reach it and parsed with a bare
+/// `double.tryParse`. One rule, one place.
+double? safeParseFieldNumber(String s) {
+  if (s.isEmpty) return null;
+  final v = double.tryParse(s.replaceAll(',', '.'));
+  if (v == null) return null;
+  if (v.isNaN || v.isInfinite) return null;
+  // Clinical values are always within ±1e6; anything beyond is certainly bogus.
+  if (v.abs() > 1e6) return null;
+  return v;
+}
+
+/// Everything a numeric text field needs so that nothing unparseable gets
+/// past it. Shared by [InputCard] and the two hand-built cards, which used
+/// to have neither.
+const List<TextInputFormatter> kNumericFieldFormatters = [
+  // NOT FilteringTextInputFormatter.allow with a regex anchored by ^…$ -
+  // that clears the whole field on a mistyped character. Rationale and test
+  // cases in utils/decimal_input_formatter.dart.
+  DecimalTextInputFormatter(),
+];
+
+/// Characters a numeric field accepts. Ten is enough for every value in the
+/// app and short enough that no entry can reach Infinity.
+const int kNumericFieldMaxLength = 10;
 
 /// Tooltip text shown next to an out-of-range value.
 ///
@@ -221,19 +262,6 @@ class _InputCardState extends State<InputCard> {
   @override
   void dispose() { _focus.dispose(); _ctrl.dispose(); super.dispose(); }
 
-  /// Safely parse a numeric string input. Returns null for invalid/extreme values.
-  /// Rejects NaN, Infinity, and values outside a sensible clinical range (±1e6).
-  /// This protects all downstream calculations from overflow and malformed input.
-  double? _safeParse(String s) {
-    if (s.isEmpty) return null;
-    final v = double.tryParse(s.replaceAll(',', '.'));
-    if (v == null) return null;
-    if (v.isNaN || v.isInfinite) return null;
-    // Clinical values are always within ±1e6; anything beyond is certainly bogus.
-    if (v.abs() > 1e6) return null;
-    return v;
-  }
-
   /// Thin wrapper - the logic lives in utils/step_clamp.dart so it can be
   /// unit tested (audit R-3); the reasoning is documented there.
   double _clampStep(double v) =>
@@ -333,15 +361,10 @@ class _InputCardState extends State<InputCard> {
                   color: outOfRange ? warnColor : kTextSecondary,
                   fontSize: 22,
                 ),
-                // Input validation: max 10 chars, only digits/decimals/minus
-                maxLength: 10,
-                inputFormatters: const [
-                  // NOT FilteringTextInputFormatter.allow with a regex
-                  // anchored by ^…$ — that clears the whole field on a
-                  // mistyped character. Rationale and test cases in
-                  // utils/decimal_input_formatter.dart.
-                  DecimalTextInputFormatter(),
-                ],
+                // Input validation: length and character set, see
+                // safeParseFieldNumber above.
+                maxLength: kNumericFieldMaxLength,
+                inputFormatters: kNumericFieldFormatters,
                 decoration: InputDecoration(
                   counterText: '', // hide the "x/10" counter
                   border: InputBorder.none,
@@ -349,7 +372,7 @@ class _InputCardState extends State<InputCard> {
                   hintStyle:  TextStyle(color: kTextGhost2, fontSize: 18),
                 ),
                 focusNode: _focus,
-                onChanged: (s) => widget.onChanged(_safeParse(s)),
+                onChanged: (s) => widget.onChanged(safeParseFieldNumber(s)),
                 onEditingComplete: () => FocusScope.of(context).unfocus(),
                 onTapOutside: (_) => FocusScope.of(context).unfocus(),
               ),
@@ -966,10 +989,10 @@ class AppSources {
 
   static const eactsKunst2024 = SourceRef(
     num: 2,
-    authors: 'Kunst G, Gerber V, Milojevic M, et al; ESAIC Guidelines Task Force; EACTS, EACTAIC, EBCP Guidelines Committees.',
+    authors: 'Wahba A, Kunst G, De Somer F, et al; EACTS, EACTAIC, EBCP Guidelines Committees.',
     title: '2024 EACTS/EACTAIC/EBCP Guidelines on cardiopulmonary bypass in adult cardiac surgery.',
     journal: 'British Journal of Anaesthesia. 2025;134(4):917–1008.',
-    doi: 'doi: 10.1016/j.bja.2024.10.018',
+    doi: 'doi: 10.1016/j.bja.2025.01.015  \u00b7  PMID: 39955230',
     noteKey: 'src_note_eacts_kunst_2024',
   );
 
@@ -986,7 +1009,7 @@ class AppSources {
     authors: 'Nadler SB, Hidalgo JH, Bloch T.',
     title: 'Prediction of blood volume in normal human adults.',
     journal: 'Surgery. 1962;51(2):224–232.',
-    doi: 'PMID: 21272930',
+    doi: 'PMID: 21936146',
   );
 
   static const ranucci2005 = SourceRef(
@@ -994,7 +1017,7 @@ class AppSources {
     authors: 'Ranucci M, Romitti F, Isgro G, et al.',
     title: 'Oxygen delivery during cardiopulmonary bypass and acute renal failure after coronary operations.',
     journal: 'Annals of Thoracic Surgery. 2005;80(6):2213–2220.',
-    doi: 'doi: 10.1016/j.athoracsur.2005.05.069 · PMID: 16305875',
+    doi: 'doi: 10.1016/j.athoracsur.2005.05.069 · PMID: 16305874',
   );
 
   static const deSomer = SourceRef(
@@ -1010,7 +1033,7 @@ class AppSources {
     authors: 'Newland RF, Baker RA.',
     title: 'Low oxygen delivery as a predictor of acute kidney injury during cardiopulmonary bypass.',
     journal: 'Journal of ExtraCorporeal Technology. 2017;49(4):224–230.',
-    doi: 'PMID: 29302115',
+    doi: 'doi: 10.1051/ject/201749224  \u00b7  PMID: 29302112',
   );
 
   static const newland2019 = SourceRef(
@@ -1062,7 +1085,7 @@ class AppSources {
     authors: 'Barratt-Boyes BG, Wood EH.',
     title: 'Cardiac output and related measurements and pressure values in the right heart and associated vessels, together with an analysis of the hemodynamic response to the inhalation of high oxygen mixtures in healthy subjects.',
     journal: 'Journal of Laboratory and Clinical Medicine. 1958;51(1):72–90.',
-    doi: 'PMID: 13502983',
+    doi: 'PMID: 13514210',
     noteKey: 'src_note_barrett_boyes',
   );
 
@@ -1079,7 +1102,7 @@ class AppSources {
     authors: 'Mellemgaard K, Astrup P.',
     title: 'The quantitative determination of surplus amounts of acid or base in the human body.',
     journal: 'Scandinavian Journal of Clinical and Laboratory Investigation. 1960;12(2):187–199.',
-    doi: 'doi: 10.3109/00365516009062420',
+    doi: 'doi: 10.3109/00365516009062421',
     noteKey: 'src_note_mellemgaard_astrup_1960',
   );
 
@@ -1087,8 +1110,8 @@ class AppSources {
     num: 16,
     authors: 'Nahas GG.',
     title: 'Use of an organic carbon dioxide buffer in vivo.',
-    journal: 'Science. 1959;129(3346):782–783.',
-    doi: 'doi: 10.1126/science.129.3346.782',
+    journal: 'Science. 1959;129(3351):782–783.',
+    doi: 'doi: 10.1126/science.129.3351.782  \u00b7  PMID: 13635015',
     noteKey: 'src_note_nahas_1959',
   );
 
@@ -1161,7 +1184,7 @@ class AppSources {
     authors: 'Howie SR.',
     title: 'Blood sample volumes in child health research: review of safe limits.',
     journal: 'Bulletin of the World Health Organization. 2011;89(1):46–53.',
-    doi: 'doi: 10.2471/BLT.10.080010 · PMID: 21346931',
+    doi: 'doi: 10.2471/BLT.10.080010 · PMID: 21346890',
   );
 
   static const davies = SourceRef(
@@ -1174,10 +1197,10 @@ class AppSources {
 
   static const ramakrishnan2023 = SourceRef(
     num: 26,
-    authors: 'Ramakrishnan KV, Zurakowski D, Pearson GD, Pourmoghadam KK, Jonas RA, Sinha P.',
+    authors: 'Ramakrishnan K, Kumar TKS, Boston US, Allen J, Knott-Craig CJ.',
     title: 'Cardiopulmonary bypass in neonates and infants: advantages of high flow high hematocrit bypass strategy — clinical practice review.',
-    journal: 'Translational Pediatrics. 2023;12(7):1483–1495.',
-    doi: 'doi: 10.21037/tp-23-141',
+    journal: 'Translational Pediatrics. 2023;12(7):1431–1438.',
+    doi: 'doi: 10.21037/tp-23-94  \u00b7  PMID: 37575895',
     noteKey: 'src_note_ramakrishnan_2023',
   );
 
@@ -1285,7 +1308,7 @@ class AppSources {
     authors: 'Gebhard MM, Preusse CJ, Schnabel PA, Bretschneider HJ.',
     title: 'Different effects of cardioplegic solution HTK during single or intermittent administration.',
     journal: 'Thorac Cardiovasc Surg. 1984;32(5):271\u2013276.',
-    doi: 'doi: 10.1055/s-2007-1023400',
+    doi: 'doi: 10.1055/s-2007-1023403  \u00b7  PMID: 6083614',
     noteKey: 'src_note_gebhard_1984',
   );
 

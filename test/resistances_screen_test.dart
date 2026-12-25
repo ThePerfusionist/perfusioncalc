@@ -66,6 +66,30 @@ void main() {
       expect(find.text('160'), findsOneWidget);
     });
 
+    testWidgets('A resistance that cannot be negative says so', (tester) async {
+      // PAP 10 and LAP 20 are both inside their plausibility ranges, so
+      // neither field warns - but the PVR comes out at -160 dyn·s/cm⁵. The
+      // tab used to print that as a result and say nothing.
+      await _pump(tester, PatientData()..hzvRes = 5..map = 80..cvp = 5..pap = 10..lap = 20);
+      expect(tester.takeException(), isNull);
+      expect(find.text(t('res_warning_pvr')), findsOneWidget);
+      // Only the affected one: SVR is fine here.
+      expect(find.text(t('res_warning_svr')), findsNothing);
+    });
+
+    testWidgets('No warning while the pressures are in the usual order',
+        (tester) async {
+      await _pump(tester, PatientData()..hzvRes = 5..map = 80..cvp = 5..pap = 20..lap = 10);
+      expect(find.text(t('res_warning_svr')), findsNothing);
+      expect(find.text(t('res_warning_pvr')), findsNothing);
+    });
+
+    testWidgets('An equal pair warns too - the resistance would be zero',
+        (tester) async {
+      await _pump(tester, PatientData()..hzvRes = 5..map = 60..cvp = 60..pap = 20..lap = 10);
+      expect(find.text(t('res_warning_svr')), findsOneWidget);
+    });
+
     test('PDF inputs follow the screen order, one cardiac output row', () {
       final sections = buildResistancesPdfSections(PatientData());
       expect(sections.first.rows.map((r) => r.label).toList(),

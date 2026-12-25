@@ -361,9 +361,16 @@ class _CoCiCardState extends State<_CoCiCard> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textAlign: TextAlign.center,
               style: TextStyle(color: outOfRange ? warnColor : kTextSecondary, fontSize: 22),
-              decoration: InputDecoration(border: InputBorder.none, hintText: t('o2_enter_value'),
+              // Same guards as InputCard. Without them a bare
+              // double.tryParse let "Infinity" - and any number of digits
+              // that overflows to it - into the cardiac output, and DO₂
+              // then read "Infinity" and O₂-ER "NaN".
+              maxLength: kNumericFieldMaxLength,
+              inputFormatters: kNumericFieldFormatters,
+              decoration: InputDecoration(border: InputBorder.none, counterText: '',
+                  hintText: t('o2_enter_value'),
                   hintStyle:  TextStyle(color: kTextGhost2, fontSize: 18)),
-              onChanged: (s) => _cb(double.tryParse(s.replaceAll(',', '.'))),
+              onChanged: (s) => _cb(safeParseFieldNumber(s)),
               onEditingComplete: () => FocusScope.of(context).unfocus(),
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
             )),
