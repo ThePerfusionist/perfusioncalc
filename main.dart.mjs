@@ -198,7 +198,7 @@ class CompiledApp {
       FJ: x0 => x0.completed,
       FK: x0 => x0.rasterEndMilliseconds,
       G: s => JSON.stringify(s),
-      GB: s => s.toUpperCase(),
+      GB: (x0,x1) => x0[x1],
       GC: Function.prototype.call.bind(DataView.prototype.setUint8),
       GD: (wasmFunction,f) => finalizeWrapper(f, function(x0) { return wasmFunction(f,arguments.length,x0) }),
       GE: (x0,x1) => x0.createTextNode(x1),
@@ -209,7 +209,7 @@ class CompiledApp {
       GJ: x0 => x0.ready,
       GK: x0 => x0.rasterStartMilliseconds,
       H: Function.prototype.call.bind(Number.prototype.toString),
-      HB: Object.is,
+      HB: x0 => x0.index,
       HC: Function.prototype.call.bind(DataView.prototype.getFloat64),
       HD: x0 => x0.state,
       HE: (x0,x1) => { x0.nonce = x1 },
@@ -220,7 +220,7 @@ class CompiledApp {
       HJ: x0 => x0.tracks,
       HK: x0 => x0.imageBitmaps,
       I: Function.prototype.call.bind(String.prototype.indexOf),
-      IB: (x0,x1) => x0.test(x1),
+      IB: (o, p, r) => o.replace(p, () => r),
       IC: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Float64Array) return 1;
@@ -240,7 +240,7 @@ class CompiledApp {
       IJ: () => globalThis.window.ImageDecoder,
       IK: x0 => x0.canvasKitMaximumSurfaces,
       J: (s, p, i) => s.lastIndexOf(p, i),
-      JB: (a, i, v) => a[i] = v,
+      JB: s => s.toUpperCase(),
       JC: (t, s) => t.set(s),
       JD: (x0,x1) => x0.go(x1),
       JE: () => globalThis.window.flutterConfiguration,
@@ -262,12 +262,7 @@ class CompiledApp {
           return null;
         }
       },
-      KB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-        const setValue = dartInstance.exports.$wasmI8ArraySet;
-        for (let i = 0; i < length; i++) {
-          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
-        }
-      },
+      KB: Object.is,
       KC: Function.prototype.call.bind(DataView.prototype.setFloat32),
       KD: (x0,x1) => x0.append(x1),
       KE: (x0,x1) => x0.attachShadow(x1),
@@ -278,12 +273,7 @@ class CompiledApp {
       KJ: (x0,x1,x2,x3) => x0.open(x1,x2,x3),
       KK: (x0,x1) => x0.debug(x1),
       L: o => o === undefined,
-      LB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-        const setValue = dartInstance.exports.$wasmI16ArraySet;
-        for (let i = 0; i < length; i++) {
-          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
-        }
-      },
+      LB: (x0,x1) => x0.test(x1),
       LC: Function.prototype.call.bind(DataView.prototype.getFloat32),
       LD: (x0,x1) => { x0.textContent = x1 },
       LE: x0 => x0.preventDefault(),
@@ -294,12 +284,7 @@ class CompiledApp {
       LJ: (wasmFunction,f) => finalizeWrapper(f, function(x0) { return wasmFunction(f,arguments.length,x0) }),
       LK: x0 => x0.hostElement,
       M: o => String(o),
-      MB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-        const setValue = dartInstance.exports.$wasmI32ArraySet;
-        for (let i = 0; i < length; i++) {
-          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
-        }
-      },
+      MB: (a, i, v) => a[i] = v,
       MC: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Float32Array) return 1;
@@ -316,7 +301,12 @@ class CompiledApp {
       MK: x0 => x0.location,
       N: (c) =>
       queueMicrotask(() => dartInstance.exports.$invokeCallback(c)),
-      NB: Function.prototype.call.bind(String.prototype.toLowerCase),
+      NB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+        const setValue = dartInstance.exports.$wasmI8ArraySet;
+        for (let i = 0; i < length; i++) {
+          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+        }
+      },
       NC: Function.prototype.call.bind(DataView.prototype.getUint32),
       ND: x0 => x0.parentElement,
       NE: (x0,x1) => x0.focus(x1),
@@ -327,7 +317,12 @@ class CompiledApp {
       NJ: x0 => x0.send(),
       NK: (x0,x1) => x0.getModifierState(x1),
       O: (x0,x1) => x0.didCreateEngineInitializer(x1),
-      OB: (o, p, r) => o.replace(p, () => r),
+      OB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+        const setValue = dartInstance.exports.$wasmI16ArraySet;
+        for (let i = 0; i < length; i++) {
+          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+        }
+      },
       OC: Function.prototype.call.bind(DataView.prototype.setUint32),
       OD: (x0,x1) => x0.querySelectorAll(x1),
       OE: (x0,x1) => x0.closest(x1),
@@ -338,7 +333,12 @@ class CompiledApp {
       OJ: x0 => x0.status,
       OK: x0 => x0.metaKey,
       P: (wasmFunction,f) => finalizeWrapper(f, function(x0) { return wasmFunction(f,arguments.length,x0) }),
-      PB: (o, p, r) => o.replaceAll(p, () => r),
+      PB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+        const setValue = dartInstance.exports.$wasmI32ArraySet;
+        for (let i = 0; i < length; i++) {
+          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+        }
+      },
       PC: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Uint32Array) return 1;
@@ -353,7 +353,7 @@ class CompiledApp {
       PJ: x0 => x0.response,
       PK: x0 => x0.altKey,
       Q: (wasmFunction,f) => finalizeWrapper(f, function() { return wasmFunction(f,arguments.length) }),
-      QB: (x0,x1) => x0[x1],
+      QB: Function.prototype.call.bind(String.prototype.toLowerCase),
       QC: Function.prototype.call.bind(DataView.prototype.getInt32),
       QD: (x0,x1) => x0.item(x1),
       QE: x0 => x0.activeElement,
@@ -364,7 +364,7 @@ class CompiledApp {
       QJ: (x0,x1,x2) => x0.setRequestHeader(x1,x2),
       QK: x0 => x0.ctrlKey,
       R: (x0,x1) => ({initializeEngine: x0,autoStart: x1}),
-      RB: x0 => x0.index,
+      RB: (o, p, r) => o.replaceAll(p, () => r),
       RC: Function.prototype.call.bind(DataView.prototype.setInt32),
       RD: x0 => x0.userAgent,
       RE: (x0,x1) => x0.add(x1),
