@@ -7,6 +7,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../models/calculation_steps.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
 import 'common.dart';
@@ -100,6 +101,11 @@ class UnitResultCard extends StatelessWidget {
   /// no input field on the tab (SVR, PVR).
   final bool switchable;
 
+  /// Working and sources, passed straight through. The steps always hold
+  /// the base unit, which their formula text names.
+  final List<CalcStep> steps;
+  final List<SourceRef> stepSources;
+
   const UnitResultCard({
     super.key,
     required this.kind,
@@ -109,6 +115,8 @@ class UnitResultCard extends StatelessWidget {
     this.rangeHint,
     this.missingInputs = const [],
     this.switchable = false,
+    this.steps = const [],
+    this.stepSources = const [],
   });
 
   @override
@@ -124,6 +132,8 @@ class UnitResultCard extends StatelessWidget {
       decimals: u.decimals ?? decimals,
       rangeHint: rangeHint,
       missingInputs: missingInputs,
+      steps: steps,
+      stepSources: stepSources,
     );
   }
 }

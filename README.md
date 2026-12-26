@@ -4,13 +4,13 @@
 
 **An evidence-based learning app for cardiopulmonary bypass calculations**
 
-[![Version](https://img.shields.io/badge/version-0.4.53-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.54-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.47-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-391%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-431%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -54,11 +54,11 @@ protection, then downstream/derived quantities, and finally the pure reference t
 
 | Tab | Calculations |
 |-----|-------------|
-| 🫀 **BSA / CO / Hb / Hct** | Body surface area (DuBois), cardiac output, blood volume ♂/♀, expected Hb & Hct after priming |
+| 🫀 **BSA / CO / Hb / Hct** | Body surface area (DuBois), cardiac output, blood volume ♂/♀ (Nadler), a second estimate from a BMI of 30 (Lemmens), expected Hb & Hct after priming |
 | 💨 **O₂ Delivery** | CaO₂, CvO₂, Ca-vDO₂, DO₂, DO₂i, VO₂, VO₂i, O₂-ER, min. cardiac output, min. Hb · CO/CI toggle · **DO₂i marked below the goal-directed-perfusion threshold of 272 ml/min/m²** |
 | ❄️ **Hypothermia** | Level table (Light/Moderate/Deep/Profound) · **BGA temperature correction (Severinghaus)** |
 | 💉 **Cardioplegia** | **Calafiore** – pressure-controlled warm blood cardioplegia: Perfusor rate for an entered pump flow, per-dose K⁺ schedule (dose 1–6), configurable K⁺/Mg²⁺ syringe with mmol/ml ⇄ % entry · **Bretschneider (HTK/Custodiol)** – delivered volume from flow × time · **del Nido** – configurable crystalloid:blood ratio (persisted), mixture, delivery time and dose per kg with the 20 ml/kg recommendation · published re-dose intervals as reference text for all protocols |
-| ⚗️ **Electrolytes / Buffer** | Sodium, potassium, calcium needs · NaBic 8.4% · TRIS 36.34% |
+| ⚗️ **Electrolytes / Buffer** | Sodium and potassium needs · NaBic 8.4% · TRIS 36.34% |
 | 💧 **Ultrafiltration** | Volume to remove to reach a target haematocrit **or** haemoglobin, resulting circulating volume (mass-conservation principle) |
 | 🔁 **Resistances** | SVR and PVR in dyn·s/cm⁵ or Wood units from one shared cardiac output |
 | 👶 **Pediatric** | Tube sizes (Oldeen) · Perfusion rates (Ramakrishnan) · VA/VV cannula sizes (Finck) · Suggested full ECMO flow for the entered weight (Finck) · Blood volume (Linderkamp) · Transfusion volume (Davies) with a **configurable haematocrit of the red cell concentrate** (persisted, printed in the PDF — the calculated volume scales directly with it) |
@@ -83,6 +83,16 @@ protection, then downstream/derived quantities, and finally the pure reference t
 - **Abbreviations** in both languages, with a filter field, in the menu.
 - **Favourites:** the star in the menu moves a tab to the front; the first
   favourite opens on start.
+
+### 🧮 Worked Calculations
+
+Every calculated result in the app shows how it comes about: the formula in
+words, the same formula with the entered numbers, step by step where there is
+more than one, and the source where a formula or constant is taken from a
+paper. The formulas are visible before anything is entered, so a result can be
+worked out by hand first and compared afterwards. A unit test evaluates every
+printed line like a pocket calculator and compares it with the number on the
+card.
 
 ### 🌐 Internationalization
 
@@ -125,7 +135,6 @@ The warning tooltip is fully translated (EN/DE).
 |---|---|
 | PO₂, PCO₂ | mmHg · kPa |
 | Haemoglobin | g/dl · g/l · mmol/l (monomer, factor 0.6206 [40]) |
-| Calcium | mmol/l · mg/dl |
 | SVR, PVR | dyn·s/cm⁵ · Wood units |
 
 The switch sits on the card itself. The choice applies to that quantity on every
@@ -195,9 +204,9 @@ Drawing is slower, the calculations are unaffected.
 
 ### 🧪 Tests and Verification
 
-**391 tests** across 20 files. Most verify the formulas against published
+**431 tests** across 21 files. Most verify the formulas against published
 reference values:
-- BSA (DuBois), CO, blood volume (Silbernagl/Nadler)
+- BSA (DuBois), CO, blood volume (Nadler, Lemmens in obesity)
 - CaO₂/CvO₂/DO₂i/VO₂/O₂-ER (Hüfner/Ranucci) with goal-directed perfusion threshold,
   including the guard that keeps an incomplete venous data set from reporting O₂-ER 100 %
 - Electrolyte and buffer corrections (Mellemgaard/Astrup · Nahas · Adrogué/Madias)
@@ -248,8 +257,9 @@ every push and pull request via `.github/workflows/checks.yml`.
 |-----------|---------|--------|
 | BSA | `0.007184 × H^0.725 × W^0.425` | Du Bois & Du Bois, 1916 |
 | Cardiac output | `BSA × CI` (CI default 2.4 l/min/m²) | EACTS/EACTAIC/EBCP Guidelines 2024 |
-| Blood volume ♂ | `0.041 × kg + 1.53 L` | Silbernagl & Despopoulos |
-| Blood volume ♀ | `0.047 × kg + 0.86 L` | Silbernagl & Despopoulos |
+| Blood volume ♂ | `0.3669 × h[m]³ + 0.03219 × kg + 0.6041 L` | Nadler 1962 |
+| Blood volume ♀ | `0.3561 × h[m]³ + 0.03308 × kg + 0.1833 L` | Nadler 1962 |
+| Blood volume, BMI ≥ 30 | `70 × kg ÷ √(BMI ÷ 22) mL` | Lemmens 2006 |
 | Expected Hb ♂/♀ | `Hb × BV / (BV + priming)` | dilution, BV from the rows above |
 | Expected Hct ♂/♀ | `Hct × BV / (BV + priming)` | the same |
 
@@ -390,6 +400,10 @@ source list is available in [`lib/widgets/common.dart`](lib/widgets/common.dart)
 | [38] | Gebhard MM, Preusse CJ, Schnabel PA, Bretschneider HJ. Different effects of cardioplegic solution HTK during single or intermittent administration. *Thorac Cardiovasc Surg.* 1984;32(5):271–276. doi:10.1055/s-2007-1023403 |
 | [39] | Rosenthal TB. The effect of temperature on the pH of blood and plasma in vitro. *J Biol Chem.* 1948;173(1):25–30. doi:10.1016/S0021-9258(18)35552-2. PMID: 18902367 |
 | [40] | Zwart A, van Assendelft OW, Bull BS, England JM, Lewis SM, Zijlstra WG. Recommendations for reference method for haemoglobinometry in human blood (ICSH standard 1995) and specifications for international haemiglobincyanide standard (4th edition). *J Clin Pathol.* 1996;49(4):271–274. doi:10.1136/jcp.49.4.271. PMID: 8655699 |
+| [41] | B. Braun Melsungen AG. Natriumchlorid Braun 10 % Konzentrat zur Herstellung einer Infusionslösung – Fachinformation. *Stand Juli 2021.* Zul.-Nr. 6697716.00.00. |
+| [42] | B. Braun Melsungen AG. Kaliumchlorid B. Braun 74,5 mg/ml Konzentrat zur Herstellung einer Infusionslösung – Fachinformation. *Stand Juli 2026.* Z.Nr. 1-18536. |
+| [43] | Frenkel A, Hassan L, Segal A, Israeli A, Binyamin Y, Zlotnik A, Novack V, Klein M. Estimation of potassium changes following potassium supplements in hypokalemic critically ill adult patients – a patient personalized practical treatment formula. *J Clin Med.* 2021;10(9):1986. doi:10.3390/jcm10091986. PMID: 34063164 |
+| [44] | Lemmens HJM, Bernstein DP, Brodsky JB. Estimating blood volume in obese and morbidly obese patients. *Obes Surg.* 2006;16(6):773–776. doi:10.1381/096089206777346673. PMID: 16756741 |
 
 ---
 
@@ -639,6 +653,7 @@ lib/
 │   ├── transfusion_settings.dart   # Persisted: haematocrit of the red cell concentrate
 │   ├── finck_cannula_tables.dart   # Finck 2025 V-A/V-V cannula tables (transcribed data)
 │   ├── bga_model.dart              # Severinghaus BGA temperature correction
+│   ├── calculation_steps.dart      # Worked calculations shown below the results
 │   ├── example_case.dart           # Example patient: fill, restore, PDF marking
 │   ├── favourite_tabs.dart         # Persisted favourites, tab order
 │   ├── intro_state.dart            # "Short guide shown" flag
@@ -683,6 +698,7 @@ PROJECT_STATE.md                    # Compact maintainer context: conventions,
 test/
 ├── patient_data_test.dart          # BSA, CO, BV, Hb, DO₂, electrolytes, etc.
 ├── bga_model_test.dart             # Severinghaus temperature correction
+├── calculation_steps_test.dart     # Recalculates every worked calculation shown
 ├── ranges_test.dart                # Plausibility range validation
 ├── reference_tables_test.dart      # Finck tables, wide table with a fixed column
 ├── cardioplegia_*_test.dart, transfusion_settings_test.dart, unit_settings_test.dart,

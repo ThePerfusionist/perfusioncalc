@@ -48,8 +48,8 @@ final List<(RegExp, String Function(Match))> _rules = [
   // space follows, hence the joiner in both.
   (RegExp(r'(\d) – (?=\d)'), (m) => '${m[1]}$_nbsp–$_join$_nbsp'),
   (RegExp(r'(\d)–(?=\d)'), (m) => '${m[1]}–$_join'),
-  // "ml/kg", "ml/min/m²", "dyn·s/cm⁵", "%/°C", "mmHg / °C"
-  (RegExp('(\\b(?:mmol|mmHg|kPa|mg|kg|ml|g|l|min|s)|%)/(?=(?:kg|min|m²|cm⁵|dl|l|ml|°C)$_end)'),
+  // "ml/kg", "ml/min/m²", "mmol/h", "g/mol", "dyn·s/cm⁵", "%/°C", "mmHg / °C"
+  (RegExp('(\\b(?:mmol|mmHg|kPa|mg|kg|ml|g|l|min|s)|%)/(?=(?:kg|min|h|m²|cm⁵|dl|l|ml|mol|°C)$_end)'),
       (m) => '${m[1]}/$_join'),
   (RegExp(r'(\S) / (?=°C)'), (m) => '${m[1]}$_nbsp/$_nbsp'),
   // Short abbreviations around a slash: "LAD / RIVA"

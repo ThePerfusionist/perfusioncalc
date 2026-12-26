@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show TextInputFormatter;
 import '../utils/decimal_input_formatter.dart';
 import '../utils/line_breaks.dart';
 import '../utils/step_clamp.dart';
+import '../models/calculation_steps.dart' show CalcStep;
 import '../models/example_case.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
@@ -434,6 +435,16 @@ class ResultCard extends StatelessWidget {
   final List<String>? unitOptions;
   final ValueChanged<String>? onUnitChanged;
 
+  /// How the result comes about, shown below it (v0.4.54). The formulas are
+  /// always there, the entered numbers as soon as they are complete.
+  final List<CalcStep> steps;
+
+  /// Where a formula or one of its constants comes from. Left empty for plain
+  /// arithmetic, and where no source has been confirmed.
+  final List<SourceRef> stepSources;
+
+  /// A remark on the steps, e.g. the unit they are calculated in.
+
   const ResultCard({
     super.key,
     required this.label,
@@ -447,6 +458,8 @@ class ResultCard extends StatelessWidget {
     this.valueText,
     this.unitOptions,
     this.onUnitChanged,
+    this.steps = const [],
+    this.stepSources = const [],
   });
 
   @override
@@ -493,50 +506,90 @@ class ResultCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text(tidyBreaks(label), style:  TextStyle(color: kText, fontSize: 14))),
-                if (belowThreshold) ...[
-                  const SizedBox(width: 6),
-                  Tooltip(
-                    message: warnMessage ?? t('result_below_threshold'),
-                    triggerMode: TooltipTriggerMode.tap,
-                    showDuration: const Duration(seconds: 4),
-                    child: Semantics(
-                      label: '${t('a11y_warning')}: ${warnMessage ?? t('result_below_threshold')}',
-                      excludeSemantics: true,
-                      child: const Icon(Icons.warning_amber_rounded,
-                          color: warnColor, size: 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(child: Text(tidyBreaks(label), style:  TextStyle(color: kText, fontSize: 14))),
+                  if (belowThreshold) ...[
+                    const SizedBox(width: 6),
+                    Tooltip(
+                      message: warnMessage ?? t('result_below_threshold'),
+                      triggerMode: TooltipTriggerMode.tap,
+                      showDuration: const Duration(seconds: 4),
+                      child: Semantics(
+                        label: '${t('a11y_warning')}: ${warnMessage ?? t('result_below_threshold')}',
+                        excludeSemantics: true,
+                        child: const Icon(Icons.warning_amber_rounded,
+                            color: warnColor, size: 16),
+                      ),
                     ),
+                  ],
+                ]),
+                if (rangeHint != null && !hasMissing)
+                  Text(tidyBreaks(rangeHint!), style:  TextStyle(color: kTextMuted, fontSize: 11)),
+                if (hasMissing) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    tidyBreaks('${t('missing_inputs_hint')}${missingInputs.join(', ')}'),
+                    style:  TextStyle(color: kTextFaint, fontSize: 11, fontStyle: FontStyle.italic),
                   ),
                 ],
-              ]),
-              if (rangeHint != null && !hasMissing)
-                Text(tidyBreaks(rangeHint!), style:  TextStyle(color: kTextMuted, fontSize: 11)),
-              if (hasMissing) ...[
-                const SizedBox(height: 2),
-                Text(
-                  tidyBreaks('${t('missing_inputs_hint')}${missingInputs.join(', ')}'),
-                  style:  TextStyle(color: kTextFaint, fontSize: 11, fontStyle: FontStyle.italic),
-                ),
-              ],
-            ])),
-            const SizedBox(width: 12),
-            // A preformatted value (a range) gets a share of the width; at
-            // text size ×2 "0.60 – 1.00" is wider than a phone can give it
-            // next to the label. A plain number keeps its natural width.
-            if (valueText != null && !hasMissing)
-              Flexible(child: valueColumn)
-            else
-              valueColumn,
-          ],
-        ),
+              ])),
+              const SizedBox(width: 12),
+              // A preformatted value (a range) gets a share of the width; at
+              // text size ×2 "0.60 – 1.00" is wider than a phone can give it
+              // next to the label. A plain number keeps its natural width.
+              if (valueText != null && !hasMissing)
+                Flexible(child: valueColumn)
+              else
+                valueColumn,
+            ],
+          ),
+          if (steps.isNotEmpty)
+            _CalcSteps(steps: steps, sources: stepSources),
+        ]),
       ),
     );
+  }
+}
+
+/// The working below a result: formula, the same with the entered numbers,
+/// source. Not a card of its own, so that it reads as part of the result.
+class _CalcSteps extends StatelessWidget {
+  final List<CalcStep> steps;
+  final List<SourceRef> sources;
+
+  const _CalcSteps({required this.steps, required this.sources});
+
+  @override
+  Widget build(BuildContext context) {
+    final formulaStyle = TextStyle(color: kTextMuted, fontSize: 12, height: 1.35);
+    final workedStyle = TextStyle(color: kTextSecondary, fontSize: 13, height: 1.35);
+    final smallStyle = TextStyle(color: kTextMuted, fontSize: 11, height: 1.35);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 8),
+      Divider(height: 1, thickness: 1, color: kDivider),
+      const SizedBox(height: 7),
+      Text(t('calc_title'),
+          style: TextStyle(color: kTextMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+      for (final (i, step) in steps.indexed) ...[
+        const SizedBox(height: 3),
+        Text(tidyBreaks('${steps.length > 1 ? '${i + 1}.\u00a0' : ''}${step.formula}'),
+            style: formulaStyle),
+        if (step.worked != null) Text(tidyBreaks(step.worked!), style: workedStyle),
+      ],
+      if (sources.isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Text(
+            tidyBreaks('${t(sources.length > 1 ? 'sources' : 'source')}: '
+                '${sources.map((s) => s.shortLabel).join(', ')}'),
+            style: smallStyle),
+      ],
+    ]);
   }
 }
 
@@ -967,6 +1020,19 @@ class SourceRef {
   /// independent, the second is not.
   final String? noteKey;
 
+  /// "Davies 2007 [25]", for a line on a result card. Put together from the
+  /// entry itself, so it cannot name another paper than the source dialog.
+  String get shortLabel {
+    final words = authors.split(' ');
+    // A leading initial belongs to the name behind it ("B. Braun Melsungen
+    // AG"), a trailing one does not ("Davies MJ, Walters JH, ...").
+    final name = RegExp(r'^[A-Z]\.$').hasMatch(words.first) && words.length > 1
+        ? '${words[0]}\u00a0${words[1]}'
+        : words.first;
+    final year = RegExp(r'\b(?:19|20)\d\d\b').firstMatch(journal)?.group(0);
+    return '$name${year == null ? '' : '\u00a0$year'}\u00a0[$num]';
+  }
+
   const SourceRef({
     required this.num,
     required this.authors,
@@ -1010,6 +1076,7 @@ class AppSources {
     title: 'Prediction of blood volume in normal human adults.',
     journal: 'Surgery. 1962;51(2):224–232.',
     doi: 'PMID: 21936146',
+    noteKey: 'src_note_nadler',
   );
 
   static const ranucci2005 = SourceRef(
@@ -1328,5 +1395,48 @@ class AppSources {
     journal: 'J Clin Pathol. 1996;49(4):271\u2013274.',
     doi: 'doi: 10.1136/jcp.49.4.271  \u00b7  PMID: 8655699',
     noteKey: 'src_note_zwart_1996',
+  );
+
+  // ── Electrolyte corrections ──────────────────────────────────────────────
+  //
+  // The deficit formulas of the electrolyte tab are not from a paper. They
+  // are printed, word for word, in the product information of the infusion
+  // concentrates, which is where they explain the 0.2 l/kg as well. That is
+  // their actual origin, so that is what is cited (v0.4.54). Until then [17]
+  // carried the sodium formula, which it does not contain.
+
+  static const smpcSodiumChloride10 = SourceRef(
+    num: 41,
+    authors: 'B. Braun Melsungen AG.',
+    title: 'Natriumchlorid Braun 10 % Konzentrat zur Herstellung einer Infusionsl\u00f6sung \u2013 Fachinformation.',
+    journal: 'Stand Juli 2021. Zul.-Nr. 6697716.00.00.',
+    noteKey: 'src_note_smpc_nacl',
+  );
+
+  static const smpcPotassiumChloride = SourceRef(
+    num: 42,
+    authors: 'B. Braun Melsungen AG.',
+    title: 'Kaliumchlorid B. Braun 74,5 mg/ml Konzentrat zur Herstellung einer Infusionsl\u00f6sung \u2013 Fachinformation.',
+    journal: 'Stand Juli 2026. Z.Nr. 1-18536.',
+    noteKey: 'src_note_smpc_kcl',
+  );
+
+  static const frenkel2021 = SourceRef(
+    num: 43,
+    authors: 'Frenkel A, Hassan L, Segal A, Israeli A, Binyamin Y, Zlotnik A, Novack V, Klein M.',
+    title: 'Estimation of potassium changes following potassium supplements in hypokalemic critically ill adult patients \u2013 a patient personalized practical treatment formula.',
+    journal: 'J Clin Med. 2021;10(9):1986.',
+    doi: 'doi: 10.3390/jcm10091986  \u00b7  PMID: 34063164',
+    noteKey: 'src_note_frenkel_2021',
+  );
+
+
+  static const lemmens2006 = SourceRef(
+    num: 44,
+    authors: 'Lemmens HJM, Bernstein DP, Brodsky JB.',
+    title: 'Estimating blood volume in obese and morbidly obese patients.',
+    journal: 'Obes Surg. 2006;16(6):773–776.',
+    doi: 'doi: 10.1381/096089206777346673  ·  PMID: 16756741',
+    noteKey: 'src_note_lemmens_2006',
   );
 }

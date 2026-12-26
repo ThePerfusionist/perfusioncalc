@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../models/calculation_steps.dart';
 import '../models/bga_model.dart';
 import '../widgets/common.dart';
 import '../widgets/reference_table.dart';
@@ -142,7 +143,8 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             label: t('hypo_corr_pao2'),
             value: _model.corrPaO2!,
             decimals: 1,
-            rangeHint: 'PO\u2082(T) = PO\u2082(37) \u00d7 e^(f(T)\u00d7\u0394T)\nSeveringhaus 1979, Eq. 3',
+            steps: bgaPaO2Steps(_model),
+            stepSources: const [AppSources.severinghaus1979],
           ),
           if (_model.fTPercent != null)
             _formulaHintCard(
@@ -157,7 +159,8 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             label: t('hypo_corr_paco2'),
             value: _model.corrPaCO2!,
             decimals: 1,
-            rangeHint: 'PCO\u2082(T) = PCO\u2082(37) \u00d7 10^(0.0185\u00d7\u0394T)\nBradley & Severinghaus 1956',
+            steps: bgaPaCO2Steps(_model),
+            stepSources: const [AppSources.bradleySeveringhaus1956],
           ),
 
         if (hasCorrPH)
@@ -166,7 +169,8 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             unit: '',
             value: _model.corrPH!,
             decimals: 3,
-            rangeHint: 'pH(T) = pH(37) \u2212 0.0147 \u00d7 \u0394T\nRosenthal 1948',
+            steps: bgaPhSteps(_model),
+            stepSources: const [AppSources.rosenthal1948],
           ),
 
         if (_model.hco3 != null)
@@ -175,7 +179,8 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             unit: 'mmol/l',
             value: _model.hco3!,
             decimals: 1,
-            rangeHint: 'HCO\u2083\u207b = 0.0307 \u00d7 PCO\u2082 \u00d7 10^(pH\u22126.105)\nPCO\u2082 in mmHg  ·  Severinghaus 1966',
+            steps: bgaHco3Steps(_model),
+            stepSources: const [AppSources.severinghaus1966],
           ),
 
         if (_model.satFromPaO2 != null)
@@ -184,7 +189,8 @@ class _HypothermiaScreenState extends State<HypothermiaScreen>
             unit: '%',
             value: _model.satFromPaO2!,
             decimals: 1,
-            rangeHint: 'S = (23400\u00d7(PO\u2082\u00b3+150\u00d7PO\u2082)\u207b\u00b9 + 1)\u207b\u00b9\nPO\u2082 in mmHg  ·  Severinghaus 1979, Eq. 1',
+            steps: bgaSatSteps(_model),
+            stepSources: const [AppSources.severinghaus1979],
           ),
 
         // Clinical thumb rules

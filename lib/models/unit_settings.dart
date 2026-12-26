@@ -1,6 +1,6 @@
 // Selectable display units
 // ========================
-// Blood gases, haemoglobin, calcium and vascular resistances are reported in
+// Blood gases, haemoglobin and vascular resistances are reported in
 // different units depending on country and laboratory. The user picks one in
 // the field itself; the choice applies to that quantity on every tab and in
 // the PDF, and survives restarts.
@@ -53,12 +53,6 @@ enum UnitKind {
     DisplayUnit('g/dl', 1),
     DisplayUnit('g/l', 10, decimals: 1, step: 1),
     DisplayUnit('mmol/l', 0.6206, decimals: 2, step: 0.1),
-  ]),
-
-  /// Molar mass of calcium 40.08 g/mol, so 1 mmol/l = 4.008 mg/dl.
-  calcium('unit_calcium', [
-    DisplayUnit('mmol/l', 1),
-    DisplayUnit('mg/dl', 4.008, decimals: 2, step: 0.1),
   ]),
 
   /// 1 Wood unit = 1 mmHg·min/l = 80 dyn·s/cm⁵ - the same factor 80 as in

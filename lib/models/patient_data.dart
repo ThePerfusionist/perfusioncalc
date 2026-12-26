@@ -63,9 +63,6 @@ class PatientData {
   double? kaliumIst;
   double? kaliumSoll = 4.8;
   bool kaliumSollTouched = false;
-  double? calziumIst;
-  double? calziumSoll = 1.2;
-  bool calziumSollTouched = false;
   double? baseExcess;
 
   // Tube volume
@@ -92,42 +89,82 @@ class PatientData {
   // (Calafiore fields are declared further below, next to their getters)
 
   // ── BSA/CO calculations ──────────────────────────────────────────────────
+  /// Du Bois 1916. Named since v0.4.54 because the worked calculation on the
+  /// card shows the same number.
+  static const double kDuBoisFactor = 0.007184;
+
   double get bsa {
     if (height == null || weight == null) return 0;
     // Reject non-physiological or extreme inputs that would cause overflow
     if (height! <= 0 || weight! <= 0 || height! > 300 || weight! > 1000) return 0;
-    final result = 0.007184 * pow(height!, 0.725) * pow(weight!, 0.425);
+    final result = kDuBoisFactor * pow(height!, 0.725) * pow(weight!, 0.425);
     return _safe(result.toDouble());
   }
 
   /// Cardiac output uses user-defined CI (default 2.4) instead of fixed value
   double get cardiacOutput => _safe(bsa * bsaCardiacIndex);
 
-  // Weight-only linear approximation of the circulating blood volume, as
-  // used in clinical perfusion practice (Silbernagl & Despopoulos,
-  // Taschenatlas Physiologie - AppSources.silbernagl).
-  //
-  // OPEN POINT, deliberately not changed unilaterally: this is a textbook
-  // approximation, while the project otherwise insists on primary
-  // literature. Nadler SB, Hidalgo JH, Bloch T. Prediction of blood volume
-  // in normal human adults. Surgery. 1962;51(2):224-232 is already cited as
-  // AppSources.nadler but drives no calculation. Nadler additionally needs
-  // body height (available as PatientData.height):
-  //   male   BV(l) = 0.3669 x H(m)^3 + 0.03219 x W(kg) + 0.6041
-  //   female BV(l) = 0.3561 x H(m)^3 + 0.03308 x W(kg) + 0.1833
-  // Switching would move every displayed blood volume AND both expected
-  // Hct/Hb values, and would make height a required input for them - a
-  // clinical product decision, not a bug fix. Until it is taken, the UI
-  // labels these two results as an approximation.
-  double get bloodVolumeMale {
-    if (weight == null || weight! <= 0) return 0;
-    return 0.041 * weight! + 1.53;
+  // Circulating blood volume after Nadler 1962 (AppSources.nadler), since
+  // v0.4.54. Up to v0.4.53 this was a weight-only textbook approximation
+  // (0.041 × kg + 1.53 and 0.047 × kg + 0.86, Silbernagl & Despopoulos).
+  // Three reasons for the change, see PROJECT_STATE § 7.5y:
+  //   1. the two old lines crossed at about 112 kg, above which the female
+  //      value stood above the male one,
+  //   2. they did not know the body height and were a litre off for a tall
+  //      slim adult,
+  //   3. they had no primary source.
+  // Nadler is a regression over height and weight, fitted to ⁵¹Cr-labelled
+  // red cell measurements, and is the formula validated for cardiac surgery
+  // (Cumpston 2023). Height is therefore a required input here and for the
+  // expected Hb/Hct below.
+  static const kNadlerHeightMale = 0.3669;
+  static const kNadlerWeightMale = 0.03219;
+  static const kNadlerConstMale = 0.6041;
+  static const kNadlerHeightFemale = 0.3561;
+  static const kNadlerWeightFemale = 0.03308;
+  static const kNadlerConstFemale = 0.1833;
+
+  /// Height in metres, 0 while nothing usable is entered.
+  double get _heightM => (height ?? 0) <= 0 ? 0 : height! / 100;
+
+  double _nadler(double a, double b, double c) {
+    if (_heightM <= 0 || weight == null || weight! <= 0) return 0;
+    final h = _heightM;
+    return _safe(a * h * h * h + b * weight! + c);
   }
 
-  double get bloodVolumeFemale {
-    if (weight == null || weight! <= 0) return 0;
-    return 0.047 * weight! + 0.86;
+  double get bloodVolumeMale =>
+      _nadler(kNadlerHeightMale, kNadlerWeightMale, kNadlerConstMale);
+
+  double get bloodVolumeFemale =>
+      _nadler(kNadlerHeightFemale, kNadlerWeightFemale, kNadlerConstFemale);
+
+  /// Body mass index, needed for Lemmens below and for the threshold that
+  /// decides whether the second blood volume is worth showing.
+  double get bmi {
+    if (_heightM <= 0 || weight == null || weight! <= 0) return 0;
+    return _safe(weight! / (_heightM * _heightM));
   }
+
+  /// Lemmens, Bernstein and Brodsky 2006 (AppSources.lemmens2006). Fat is
+  /// poorly perfused, so the indexed blood volume falls as weight rises and
+  /// the 70 ml/kg of a normal-weight adult cannot be carried upwards. The
+  /// formula has no sex term: the difference between men and women is for
+  /// the most part a difference in body fat, which the BMI already carries.
+  /// Shown beside Nadler from [kObesityBmi] upwards, where the two part.
+  static const kLemmensMlPerKg = 70.0;
+  static const kLemmensReferenceBmi = 22.0;
+  static const kObesityBmi = 30.0;
+
+  double get bloodVolumeLemmens {
+    final b = bmi;
+    if (b <= 0) return 0;
+    return _safe(kLemmensMlPerKg * weight! / sqrt(b / kLemmensReferenceBmi) / 1000);
+  }
+
+  /// True once the entered patient is obese, i.e. once Nadler alone would
+  /// hide that the formulas disagree here.
+  bool get showsLemmens => bmi >= kObesityBmi;
 
   // Hemodilution after priming, for Hb exactly as for Hct below: the red
   // cell mass is unchanged, only the volume it is distributed in grows.
@@ -165,13 +202,26 @@ class PatientData {
   }
 
   // ── O2 delivery ──────────────────────────────────────────────────────────
+  /// Hüfner's number: millilitres of oxygen one gram of haemoglobin binds.
+  static const double kHufnerMlPerG = 1.34;
+
+  /// Physically dissolved oxygen, ml per dl and mmHg.
+  static const double kO2SolubilityPerMmHg = 0.0031;
+
+  /// Critical oxygen delivery index, ml/min/m² (Ranucci 2005). The minimum
+  /// cardiac output and the minimum haemoglobin are solved for this value.
+  static const double kCriticalDo2i = 272.0;
+
   double get cardiacIndexEffective {
     if (cardiacIndex != null && cardiacIndex! > 0) return cardiacIndex!;
     if (hzv != null && hzv! > 0 && kof != null && kof! > 0) return hzv! / kof!;
     return 0;
   }
 
-  double get _coEffective {
+  /// The cardiac output the oxygen figures run on: the entered value, or
+  /// the one the cardiac index and the BSA imply. Public since v0.4.54
+  /// because the working on the cards prints it.
+  double get cardiacOutputEffective {
     if (hzv != null && hzv! > 0) return hzv!;
     if (cardiacIndex != null && cardiacIndex! > 0 && kof != null && kof! > 0) return cardiacIndex! * kof!;
     return 0;
@@ -181,12 +231,12 @@ class PatientData {
 
   double get caO2 {
     if (artHb == null || saO2 == null || paO2 == null) return 0;
-    return (artHb! * 1.34 * (saO2! / 100)) + (paO2! * 0.0031);
+    return (artHb! * kHufnerMlPerG * (saO2! / 100)) + (paO2! * kO2SolubilityPerMmHg);
   }
 
   double get cvO2 {
     if (venHb == null || svO2 == null || pvO2 == null) return 0;
-    return (venHb! * 1.34 * (svO2! / 100)) + (pvO2! * 0.0031);
+    return (venHb! * kHufnerMlPerG * (svO2! / 100)) + (pvO2! * kO2SolubilityPerMmHg);
   }
 
   /// Arteriovenous oxygen content difference.
@@ -204,7 +254,7 @@ class PatientData {
   }
 
   double get do2 {
-    final co = _coEffective;
+    final co = cardiacOutputEffective;
     if (co <= 0) return 0;
     return caO2 * co * 10;
   }
@@ -216,7 +266,7 @@ class PatientData {
   }
 
   double get vo2 {
-    final co = _coEffective;
+    final co = cardiacOutputEffective;
     if (co <= 0) return 0;
     return cavDO2 * co * 10;
   }
@@ -236,15 +286,15 @@ class PatientData {
   double get minCardiacOutput {
     final bsaVal = _bsaEffective;
     if (caO2 <= 0 || bsaVal <= 0) return 0;
-    return (272 * bsaVal) / (caO2 * 10);
+    return (kCriticalDo2i * bsaVal) / (caO2 * 10);
   }
 
   double get minHb {
-    final co = _coEffective;
+    final co = cardiacOutputEffective;
     final bsaVal = _bsaEffective;
     if (co <= 0 || bsaVal <= 0 || saO2 == null || paO2 == null) return 0;
-    final num = (272 * bsaVal) - (10 * co * 0.0031 * paO2!);
-    final den = 10 * co * 1.34 * (saO2! / 100);
+    final num = (kCriticalDo2i * bsaVal) - (10 * co * kO2SolubilityPerMmHg * paO2!);
+    final den = 10 * co * kHufnerMlPerG * (saO2! / 100);
     if (den <= 0) return 0;
     return num / den;
   }
@@ -261,20 +311,28 @@ class PatientData {
   }
 
   // ── Electrolytes ─────────────────────────────────────────────────────────
+  // Named since v0.4.54, because the worked calculation on the cards
+  // (models/calculation_steps.dart) shows the same numbers.
+
+  /// Distribution volume of the extracellular space, l/kg, for sodium and
+  /// potassium. It does not carry over to calcium, which is why the tab has
+  /// no calcium at all (v0.4.54, see PROJECT_STATE \u00a7 7.5x and \u00a7 7.5aa).
+  static const double kIonDistributionLPerKg = 0.2;
+
+  /// NaCl 10 % and KCl 7.45 %.
+  static const double kNaClMmolPerMl = 1.71;
+  static const double kKClMmolPerMl = 1.0;
+
   double get natriumBedarf {
     if (natriumIst == null || natriumSoll == null || bodyWeightElec == null) return 0;
-    return ((natriumSoll! - natriumIst!) * bodyWeightElec! * 0.2) / 1.71;
+    return ((natriumSoll! - natriumIst!) * bodyWeightElec! * kIonDistributionLPerKg) / kNaClMmolPerMl;
   }
 
   double get kaliumBedarf {
     if (kaliumIst == null || kaliumSoll == null || bodyWeightElec == null) return 0;
-    return ((kaliumSoll! - kaliumIst!) * bodyWeightElec! * 0.2) / 1.0;
+    return ((kaliumSoll! - kaliumIst!) * bodyWeightElec! * kIonDistributionLPerKg) / kKClMmolPerMl;
   }
 
-  double get calziumBedarf {
-    if (calziumIst == null || calziumSoll == null || bodyWeightElec == null) return 0;
-    return ((calziumSoll! - calziumIst!) * bodyWeightElec! * 0.2) / 0.225;
-  }
 
   // _safe(): catches the negative zero that a base excess of 0 produces via
   // the division by -10 — see the comment on _safe.
@@ -289,10 +347,17 @@ class PatientData {
   }
 
   // ── Tube volume ───────────────────────────────────────────────────────────
-  double get tubeVol12  => (tubeLength ?? 0) * 1.2668;
-  double get tubeVol38  => (tubeLength ?? 0) * 0.7126;
-  double get tubeVol14  => (tubeLength ?? 0) * 0.3167;
-  double get tubeVol316 => (tubeLength ?? 0) * 0.1781;
+  // Cross-section of the bore in cm², i.e. millilitres per centimetre of
+  // tubing. Named since v0.4.54, the cards show them in the working.
+  static const double kTubeMlPerCm12  = 1.2668;
+  static const double kTubeMlPerCm38  = 0.7126;
+  static const double kTubeMlPerCm14  = 0.3167;
+  static const double kTubeMlPerCm316 = 0.1781;
+
+  double get tubeVol12  => (tubeLength ?? 0) * kTubeMlPerCm12;
+  double get tubeVol38  => (tubeLength ?? 0) * kTubeMlPerCm38;
+  double get tubeVol14  => (tubeLength ?? 0) * kTubeMlPerCm14;
+  double get tubeVol316 => (tubeLength ?? 0) * kTubeMlPerCm316;
 
   // ── Charriere ─────────────────────────────────────────────────────────────
   double get chToMm => (chInput ?? 0) / 3;

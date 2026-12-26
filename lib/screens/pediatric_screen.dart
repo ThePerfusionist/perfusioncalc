@@ -3,6 +3,7 @@ import '../widgets/common.dart';
 import '../widgets/unit_cards.dart';
 import '../widgets/frozen_column_table.dart';
 import '../widgets/reference_table.dart';
+import '../models/calculation_steps.dart';
 import '../models/finck_cannula_tables.dart';
 import '../models/patient_data.dart';
 import '../models/transfusion_settings.dart';
@@ -175,7 +176,9 @@ class _PediatricScreenState extends State<PediatricScreen>
               missingInputs: [
                 if (patientData.pediatricWeight == null) t('bsa_body_weight'),
                 if (patientData.desiredHbIncrease == null) t('ped_desired_hb'),
-              ]),
+              ],
+              steps: transfusionSteps(patientData, tx.rbcUnitHematocritPercent),
+              stepSources: const [AppSources.davies]),
           const SizedBox(height: 8),
           PdfExportButton(
             filename: 'pediatric',
@@ -228,6 +231,8 @@ class _PediatricScreenState extends State<PediatricScreen>
       value: w * factor,
       decimals: 0,
       missingInputs: patientData.pediatricWeight == null ? [t('bsa_body_weight')] : const [],
+      steps: pediatricBloodVolumeSteps(patientData, factor),
+      stepSources: const [AppSources.linderkamp1977],
     );
   }
 
@@ -255,6 +260,9 @@ class _PediatricScreenState extends State<PediatricScreen>
       valueText: band.isSingleValue ? lo : '$lo \u2013 $hi',
       rangeHint: '${band.flowLabel} ml/kg/min '
           '${t('ped_full_flow_at')} ${band.weightLabel}\u00a0kg',
+      steps: fullFlowSteps(patientData, band.minMlPerKgMin.toDouble(),
+          band.maxMlPerKgMin.toDouble(), band.minLpm(w), band.maxLpm(w)),
+      stepSources: const [AppSources.finck],
     );
   }
 }

@@ -140,13 +140,15 @@ void main() {
 
     test('Expected Hb is exported per sex, like Hct', () {
       final pd = PatientData()
+        ..height = 175
         ..weight = 80
         ..currentHb = 14
         ..primingVolume = 1500;
       final sections = buildBsaPdfSections(pd);
       final male = valueContaining(sections, '(male)');
       expect(male, isNotNull);
-      expect(double.parse(male!), closeTo(10.67, 0.01));
+      // Nadler since v0.4.54: 5.1457 l, 14 × 5145.7 / 6645.7 = 10.84.
+      expect(double.parse(male!), closeTo(10.84, 0.01));
     });
   });
 

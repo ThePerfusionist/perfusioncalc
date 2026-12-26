@@ -156,7 +156,6 @@ class ExampleCase extends ChangeNotifier {
           ExampleField(80, () => pd.bodyWeightElec, (v) => pd.bodyWeightElec = v),
           ExampleField(125, () => pd.natriumIst, (v) => pd.natriumIst = v),
           ExampleField(3.8, () => pd.kaliumIst, (v) => pd.kaliumIst = v),
-          ExampleField(1, () => pd.calziumIst, (v) => pd.calziumIst = v),
           ExampleField(-4, () => pd.baseExcess, (v) => pd.baseExcess = v),
         ],
         // The Hct pair; the Hb pair has to be empty (one metric at a time).

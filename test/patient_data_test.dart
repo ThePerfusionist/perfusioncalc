@@ -80,60 +80,101 @@ void main() {
     });
   });
 
-  group('Blood Volume (Silbernagl & Despopoulos)', () {
-    // ♂: BV = 0.041 × kg + 1.53 L
-    // ♀: BV = 0.047 × kg + 0.86 L
+  group('Blood volume (Nadler 1962)', () {
+    // ♂: BV = 0.3669 × h[m]³ + 0.03219 × kg + 0.6041 [l]
+    // ♀: BV = 0.3561 × h[m]³ + 0.03308 × kg + 0.1833 [l]
+    // Worked by hand for 175 cm / 70 kg:
+    //   0.3669 × 5.359375 + 2.2533 + 0.6041 = 4.8238
+    //   0.3561 × 5.359375 + 2.3156 + 0.1833 = 4.4074
 
-    test('Man 70 kg = 4.40 L', () {
-      final pd = PatientData()..weight = 70;
-      expect(pd.bloodVolumeMale, closeTo(4.40, 0.001));
-    });
-
-    test('Woman 60 kg = 3.68 L', () {
-      final pd = PatientData()..weight = 60;
-      expect(pd.bloodVolumeFemale, closeTo(3.68, 0.001));
-    });
-
-    test('Sanity check against the Nadler 1962 gold-standard formula (175 cm / 70 kg man)', () {
-      // The app deliberately uses a simplified, weight-based approximation
-      // (Silbernagl/Despopoulos) instead of the full Nadler regression
-      // formula (which additionally factors in height). Nadler SB, Hidalgo
-      // JH, Bloch T. Surgery. 1962;51(2):224-232:
-      //   BV_male = 0.3669 × h[m]³ + 0.03219 × w[kg] + 0.6041
-      // For 175 cm / 70 kg: 0.3669×1.75³ + 0.03219×70 + 0.6041 ≈ 4.824 L
-      // vs. the simplified formula here: 4.40 L (≈ 8.8% lower).
-      // This test ensures the simplified approximation doesn't accidentally
-      // drift far from the clinical gold standard (e.g. due to a typo in a
-      // coefficient) - 15% tolerance band, since both formulas are
-      // deliberately different and aren't meant to be identical.
-      const nadlerBV = 0.3669 * 1.75 * 1.75 * 1.75 + 0.03219 * 70 + 0.6041;
+    test('Man 175 cm / 70 kg = 4.824 l', () {
       final pd = PatientData()..height = 175..weight = 70;
-      expect(pd.bloodVolumeMale, closeTo(nadlerBV, nadlerBV * 0.15));
+      expect(pd.bloodVolumeMale, closeTo(4.8238, 0.001));
+    });
+
+    test('Woman 175 cm / 70 kg = 4.407 l', () {
+      final pd = PatientData()..height = 175..weight = 70;
+      expect(pd.bloodVolumeFemale, closeTo(4.4074, 0.001));
+    });
+
+    test('The man stays above the woman at every weight, same height', () {
+      // The approximation used up to v0.4.53 crossed over at about 112 kg
+      // and put the female value above the male one from there (§ 7.5y).
+      for (var w = 40.0; w <= 300; w += 10) {
+        final pd = PatientData()..height = 175..weight = w;
+        expect(pd.bloodVolumeMale, greaterThan(pd.bloodVolumeFemale), reason: '$w kg');
+      }
+    });
+
+    test('Height counts: 70 kg at 1.60 m and at 1.90 m differ by about a litre', () {
+      final short = PatientData()..height = 160..weight = 70;
+      final tall = PatientData()..height = 190..weight = 70;
+      expect(tall.bloodVolumeMale - short.bloodVolumeMale, closeTo(1.0137, 0.001));
+    });
+
+    test('Without height there is no result', () {
+      final pd = PatientData()..weight = 70;
+      expect(pd.bloodVolumeMale, 0);
+      expect(pd.bloodVolumeFemale, 0);
+      expect(pd.expectedHbMale, 0);
+    });
+  });
+
+  group('Blood volume in obesity (Lemmens 2006)', () {
+    // BV[ml] = 70 × kg ÷ √(BMI ÷ 22); BMI = kg ÷ h[m]²
+    test('173 cm / 120 kg: BMI 40.09 and 6.22 l', () {
+      final pd = PatientData()..height = 173..weight = 120;
+      expect(pd.bmi, closeTo(40.0949, 0.001));
+      expect(pd.bloodVolumeLemmens, closeTo(6.2222, 0.001));
+    });
+
+    test('At the reference BMI of 22 it is exactly 70 ml/kg', () {
+      final pd = PatientData()..height = 180..weight = 22 * 1.8 * 1.8;
+      expect(pd.bmi, closeTo(22, 1e-9));
+      expect(pd.bloodVolumeLemmens, closeTo(0.070 * pd.weight!, 1e-9));
+    });
+
+    test('The second card appears from a BMI of 30, not before', () {
+      final pd = PatientData()..height = 170;
+      pd.weight = 29.9 * 1.7 * 1.7;
+      expect(pd.showsLemmens, isFalse);
+      pd.weight = 30.1 * 1.7 * 1.7;
+      expect(pd.showsLemmens, isTrue);
+    });
+
+    test('Without height neither BMI nor Lemmens has a value', () {
+      final pd = PatientData()..weight = 120;
+      expect(pd.bmi, 0);
+      expect(pd.bloodVolumeLemmens, 0);
+      expect(pd.showsLemmens, isFalse);
     });
   });
 
   group('Expected Hb/Hct after priming', () {
     // One dilution law for both metrics, because it is the same red cell
     // mass in a larger volume:  X_after = X_before × BV / (BV + priming)
-    // BV_male   = 0.041 × kg + 1.53 [l]
-    // BV_female = 0.047 × kg + 0.86 [l]
+    // The blood volume behind it is Nadler's since v0.4.54, so the height
+    // is part of every case here: 175 cm gives 4.8238 l for the man and
+    // 4.4074 l for the woman at 70 kg.
 
     test('Hb 14 g/dl, 1500 ml priming, 70 kg male → 10.39 g/dl', () {
       final pd = PatientData()
         ..currentHb = 14
         ..primingVolume = 1500
+        ..height = 175
         ..weight = 70;
-      // BV_male = 4.40 l = 4400 ml; 14 × 4400 / (4400 + 1500) = 10.4407
-      expect(pd.expectedHbMale, closeTo(10.4407, 0.001));
+      // 14 × 4823.8 / (4823.8 + 1500) = 10.6792
+      expect(pd.expectedHbMale, closeTo(10.6792, 0.001));
     });
 
     test('Hb 14 g/dl, 1500 ml priming, 70 kg female → uses female BV', () {
       final pd = PatientData()
         ..currentHb = 14
         ..primingVolume = 1500
+        ..height = 175
         ..weight = 70;
-      // BV_female = 4.15 l = 4150 ml; 14 × 4150 / (4150 + 1500) = 10.2832
-      expect(pd.expectedHbFemale, closeTo(10.2832, 0.001));
+      // 14 × 4407.4 / (4407.4 + 1500) = 10.4451
+      expect(pd.expectedHbFemale, closeTo(10.4451, 0.001));
       // Lower blood volume dilutes more.
       expect(pd.expectedHbFemale, lessThan(pd.expectedHbMale));
     });
@@ -141,14 +182,16 @@ void main() {
     test('Regression: expectedHb no longer uses weight × 100 ml', () {
       // The old implementation returned 11.38 g/dl for this case (implied
       // BV 8000 ml, linearised). Exact dilution against the model's own
-      // blood volume: BV_male = 0.041 x 80 + 1.53 = 4.81 l = 4810 ml,
-      // 14 x 4810 / (4810 + 1500) = 10.6719. The +0.71 g/dl was systematic
-      // and always on the optimistic side. Audit finding 1.3.
+      // blood volume: at 175 cm / 80 kg Nadler gives 5.1457 l,
+      // 14 × 5145.7 / (5145.7 + 1500) = 10.8400. The +0.71 g/dl of the old
+      // implementation was systematic and always on the optimistic side.
+      // Audit finding 1.3.
       final pd = PatientData()
         ..currentHb = 14
         ..primingVolume = 1500
+        ..height = 175
         ..weight = 80;
-      expect(pd.expectedHbMale, closeTo(10.6719, 0.001));
+      expect(pd.expectedHbMale, closeTo(10.8400, 0.001));
       expect(pd.expectedHbMale, lessThan(11.0));
     });
 
@@ -156,9 +199,10 @@ void main() {
       final pd = PatientData()
         ..currentHct = 42
         ..primingVolume = 1500
+        ..height = 175
         ..weight = 70;
-      // BV_male = 4.40 L = 4400 ml; 42 × 4400 / (4400 + 1500) = 31.32
-      expect(pd.expectedHctMale, closeTo(31.32, 0.02));
+      // 42 × 4823.8 / (4823.8 + 1500) = 32.04
+      expect(pd.expectedHctMale, closeTo(32.04, 0.02));
     });
 
     test('Hb and Hct dilute by the same factor', () {
@@ -166,6 +210,7 @@ void main() {
         ..currentHb = 14
         ..currentHct = 42
         ..primingVolume = 1500
+        ..height = 175
         ..weight = 70;
       expect(pd.expectedHbMale / 14, closeTo(pd.expectedHctMale / 42, 1e-9));
     });
@@ -174,6 +219,7 @@ void main() {
       final pd = PatientData()
         ..currentHb = 14
         ..primingVolume = 0
+        ..height = 175
         ..weight = 70;
       expect(pd.expectedHbMale, closeTo(14.0, 0.001));
       expect(pd.expectedHbFemale, closeTo(14.0, 0.001));
@@ -335,13 +381,8 @@ void main() {
       expect(pd.kaliumBedarf, closeTo(25.2, 0.01));
     });
 
-    test('Ca requirement (target 1.2, current 0.8, 70 kg) ≈ 24.89 ml', () {
-      final pd = PatientData()
-        ..calziumSoll = 1.2
-        ..calziumIst = 0.8
-        ..bodyWeightElec = 70;
-      expect(pd.calziumBedarf, closeTo(24.89, 0.01));
-    });
+    // Calcium has no requirement: the tab shows published starting doses
+    // instead of a formula (v0.4.54, PROJECT_STATE § 7.5x).
   });
 
   group('Buffer (NaBic / TRIS)', () {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/unit_cards.dart';
+import '../models/calculation_steps.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
@@ -64,7 +65,9 @@ class _ResistancesScreenState extends State<ResistancesScreen>
             onChanged: (v) { patientData.cvp = v; onChanged(); }),
         UnitResultCard(kind: UnitKind.resistance, switchable: true, label: 'SVR', value: patientData.svr,
             rangeHint: unitRangeHint(UnitKind.resistance, 900, 1200), decimals: 0,
-            missingInputs: missing([hCo, hMap, hCvp])),
+            missingInputs: missing([hCo, hMap, hCvp]),
+            steps: resistanceSteps(patientData, systemic: true),
+            stepSources: const [AppSources.barrettBoyes]),
         if (svrImpossible) _impossibleWarning(t('res_warning_svr')),
         // ── Pulmonary ── a small gap sets the second block apart.
         const SizedBox(height: 20),
@@ -76,7 +79,9 @@ class _ResistancesScreenState extends State<ResistancesScreen>
             onChanged: (v) { patientData.lap = v; onChanged(); }),
         UnitResultCard(kind: UnitKind.resistance, switchable: true, label: 'PVR', value: patientData.pvr,
             rangeHint: unitRangeHint(UnitKind.resistance, 150, 300), decimals: 0,
-            missingInputs: missing([hCo, hPap, hLap])),
+            missingInputs: missing([hCo, hPap, hLap]),
+            steps: resistanceSteps(patientData, systemic: false),
+            stepSources: const [AppSources.barrettBoyes]),
         if (pvrImpossible) _impossibleWarning(t('res_warning_pvr')),
         const SizedBox(height: 8),
         PdfExportButton(

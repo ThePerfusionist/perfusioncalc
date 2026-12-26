@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.53+75 · 12 tabs · **391 tests** (20 files, incl. widget tests) · i18n complete
+**State:** v0.4.54+76 · 12 tabs · **431 tests** (21 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -71,6 +71,7 @@ lib/
     ranges.dart          plausibility ranges (UI warning only, never blocking)
     cardioplegia_settings.dart      persisted del Nido mixing ratio + Calafiore syringe
     calafiore_syringe.dart          pure value object: syringe composition + derived [K+]/[Mg2+]
+    calculation_steps.dart           worked calculations below the results (§ 7.5w)
     transfusion_settings.dart        persisted RBC unit haematocrit
     unit_settings.dart               persisted display units (§ 7.5q)
     example_case.dart                example patient: fill, restore, PDF marking
@@ -91,7 +92,7 @@ lib/
                          external_link, line_breaks
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    20 files, 391 tests
+test/                    21 files, 431 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -114,7 +115,7 @@ tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
   `const` — so `Color?` plus `?? kText` in default parameters.
 - `debugPrint`, never `print` (lint `avoid_print`).
 - **Values in models and formulas are always in the base unit.** A field for
-  PO₂, PCO₂, Hb, calcium or a resistance is a `UnitInputCard` /
+  PO₂, PCO₂, Hb or a resistance is a `UnitInputCard` /
   `UnitResultCard`, its PDF row a `PdfRow.quantity`, never a hard-coded unit.
 
 ---
@@ -233,11 +234,14 @@ its protocol-specific pressure instead.
 | BSA | DuBois 1916 | DuBois & DuBois, Arch Intern Med 1916 |
 | CI default 2.4 | – | Wahba et al., EACTS/EACTAIC/EBCP, Br J Anaesth 2025 |
 | DO₂i threshold **272** ml/min/m² | warning via `ResultCard.warnBelow` | Ranucci et al., Ann Thorac Surg 2005;80:2213 |
-| Blood volume | 0.041×kg+1.53 (♂) / 0.047×kg+0.86 (♀) | Silbernagl/Despopoulos (Nadler 1962 as cross-check) |
+| Blood volume | 0.3669×h³+0.03219×kg+0.6041 (♂) / 0.3561×h³+0.03308×kg+0.1833 (♀), h in m | Nadler 1962 |
+| Blood volume, BMI ≥ 30 | 70×kg ÷ √(BMI ÷ 22), in ml | Lemmens 2006 |
 | Expected Hb/Hct after priming | X × BV / (BV + priming) | same dilution law for both |
 | BGA temperature correction | PaO₂ f(T), PCO₂ 0.0185, **pH 0.0147** | Severinghaus 1958/1979; pH constant = **Rosenthal 1948** (not Bradley) |
 | O₂ dissociation | S = ((PO₂³+150·PO₂)⁻¹×23400+1)⁻¹, P50 Eq.1 = 26.86 | Severinghaus, J Appl Physiol 1979 |
 | Ultrafiltration | Hct₁×V₁ = Hct₂×V₂ (also with Hb) | Klineberg et al., Anesthesiology 1984;60:478 · Hensley et al., Perfusion 2024 |
+| Na⁺, K⁺, Ca²⁺ need | (target − current) × kg × 0.2 l/kg ÷ mmol/ml of the solution | Na⁺: Adrogué/Madias 2000 as listed in the app; factor and K⁺/Ca²⁺ see § 6 |
+| NaBic, TRIS | −BE × kg × 0.3 l/kg ÷ 1 or 3 mmol/ml | Mellemgaard & Astrup, Scand J Clin Lab Invest 1960 · Nahas, Science 1959 |
 | Pediatric transfusion | weight × ΔHb × 3 / Hct(RBC unit, a **fraction**) | Davies et al., Transfusion 2007;47:212 |
 | Cardioplegia Buckberg | 4:1 blood:crystalloid, 15–20 min | Buckberg, J Thorac Cardiovasc Surg 1987;93:127 |
 | Cardioplegia del Nido | 4:1 crystalloid:blood, max. 1000 ml | Matte & del Nido, J Extra Corpor Technol 2012;44:98 |
@@ -250,13 +254,16 @@ its protocol-specific pressure instead.
 
 | Item | Status |
 |---|---|
-| **Nadler instead of the weight-only blood volume approximation** | open — a clinical product decision. It would move every displayed blood volume *and* both expected values, and make height a mandatory input. The formula is written out in the comment on `bloodVolumeMale`; until then the two cards are labelled as an approximation. |
+| **Nadler instead of the weight-only blood volume approximation** | done in v0.4.54, see § 7.5y. Height is now a mandatory input for the blood volume and the expected Hb/Hct. Open within it: the BMI threshold of 30 for the second card is set, not derived, and the approach over the lean body mass (Boer 1984) was not pursued because the conversion factor could not be verified against the primary text. |
 | **Play Store closed testing** (20 testers / 14 days) | paused by the maintainer until the legal questions are settled (December 2026). Package `com.perfusioncalc`, `versionCode` must increase strictly. |
 | **Play Store listing icon** | open since v0.4.44: upload `assets/branding/play-store-icon-512.png` under *Store listing → App icon*. The launcher icon inside the app bundle does not update the listing. |
 | **Play Data safety form** | fill in using `docs/PLAY_DATA_SAFETY.md`. Category **Education**, not Medical. |
 | **RBC unit haematocrit 0.55** | deliberately left as is. Configurable in the pediatric tab since v0.4.4 and printed in the PDF. |
 | **Postal address in the privacy policy** | deliberately omitted by the controller. Art. 13(1)(a) GDPR formally requires it. |
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
+| **Source for 0.2 l/kg (Na⁺, K⁺)** | settled in v0.4.54, see § 7.5x: the product information of NaCl 10 % and of KCl states both the factor and the formula. Adrogué/Madias 2000 stays in the tab as background on hyponatraemia, with its note corrected. Calcium no longer has a formula. |
+| **Dose that a potassium formula should aim at** | open, a clinical question for the maintainer. Over the extracellular volume, 16 mmol raise a serum potassium of 3.8 to 4.8 mmol/l in an 80 kg adult; the product information doubles that; Frenkel 2021 measured about 0.25 mmol/l from 20 mmol in critically ill adults. The card keeps the formula of the product information without the factor 2 and says what it does not cover. |
+| **Source for the Calafiore targets per dose** (20 / 12 mmol/l, alternatives 10 / 8, Mg²⁺ boluses) | to confirm by the maintainer: which of these figures the two Calafiore papers state. Until then the Perfusor rate shows its working without a source line. |
 | Safari PDF export | the only fix from block E without confirmation — needs a Mac or iPhone. |
 | **Dosing calculators in a learning app** | cardioplegia, electrolytes and transfusion stay as they are for now (maintainer decision, 23 December 2026). To be discussed with a specialist lawyer. See § 7.5p. |
 | **Finck full-flow band boundaries (v0.4.45)** | to confirm by the maintainer: 10 kg → 7 – 10, 20 kg → 10 – 20, 25 kg → ≥ 25. See § 7.5j. |
@@ -1098,7 +1105,6 @@ shared by all tabs and the PDF, persisted (`unit_*` keys):
 |---|---|---|---|
 | PO₂, PCO₂ | mmHg | kPa | 0.133322 |
 | Hb | g/dl | g/l, mmol/l | 10 · 0.6206 (monomer, ICSH 1995, [40]) |
-| Calcium | mmol/l | mg/dl | 4.008 |
 | SVR, PVR | dyn·s/cm⁵ | WU | 1/80 |
 
 - Conversion happens in `unit_cards.dart` and `PdfRow.quantity` only. No
@@ -1574,3 +1580,202 @@ false finding:
   Flutter. It looks exactly like a stale reference to the `.jpg` in
   `assets/`, and it is not: both files are tracked, both are served, and
   `CORE_SHELL` caches the SVG for the fallback page on purpose.
+
+### 7.5w Worked calculations below the results (v0.4.54)
+
+Learners should be able to follow and check a result, not just read it. The
+dosing calculators came first — cardioplegia (Calafiore, Bretschneider, del
+Nido), electrolytes, the transfusion volume — each with formula in words, the
+same with the entered numbers, and the source. § 7.5z extended it to the whole
+app.
+
+- **No result changed.** `models/calculation_steps.dart` writes text; the last
+  number in it is the value of the `PatientData` getter. The only edit to the
+  model names four constants (0.2 l/kg, 1.71, 1.0 and 0.225 mmol/ml) that were
+  literals before.
+- **The formula is there before the inputs are.** While something is missing the
+  card shows "—", what to enter, and the formula without numbers.
+- **`=` or `≈`:** `≈` where the number shown is rounded. Intermediate values have
+  up to four decimals, the last one exactly those of the card.
+- **Decimal point in both languages,** like the results themselves. Only the
+  names of the solutions keep the comma in German ("KCl 7,45 %"), as in the unit
+  label on the same card.
+- **Units:** calculated in mmol/l and g/dl whatever the field shows. With mg/dl,
+  g/l or mmol/l (Hb) selected the card says so.
+- **Source line** via `SourceRef.shortLabel`, put together from the registry
+  entry. It is left out for plain arithmetic and for the Calafiore rate: that is
+  a mass balance, but it starts from the target per dose, whose source is open
+  (§ 6). Sodium and potassium got theirs in the same version, see § 7.5x.
+- **Not in the PDF.** It lists inputs and results as before.
+- `tidyBreaks()` now also keeps `ml/h`, `mmol/h` and `g/mol` in one piece.
+
+**How the texts are checked:** `test/calculation_steps_test.dart` evaluates each
+line like a pocket calculator and compares it with the number behind the equals
+sign, and the last line with the card. The constants inside the translated
+formulas are compared with the ones the model uses. Five deliberate errors
+(a changed constant in the model, in the steps and in a translation, a wrong
+divisor, a wrong factor) were each caught.
+
+Version 0.4.54+76, delivered together with § 7.5x and § 7.5y.
+
+### 7.5x Where the electrolyte formulas come from, and calcium (v0.4.54)
+
+Writing the working under each result made the sources of the three ion
+formulas the next question. Looking for them changed the tab.
+
+- **Sodium [41] and potassium [42]:** the formula and the 0.2 l/kg are in the
+  product information of NaCl 10 % and of KCl 7.45 %. That is where this kind of
+  calculation comes from, so that is what the cards now cite.
+- **Adrogué/Madias 2000 [17] was cited for the wrong thing.** The paper predicts
+  the change in serum sodium caused by one litre of infusate, over the total
+  body water (0.45–0.6 × weight), which is a different calculation. It stays in
+  the tab as background, its note says what it actually does.
+- **Both cards now say what they leave out.** Sodium fills the extracellular
+  volume; formulas over the total body water arrive at more. Potassium is mostly
+  inside the cells, so the extracellular share is a fraction of the deficit of
+  the whole body — the product information doubles the result for that reason,
+  and Frenkel 2021 [43] measured about 0.25 mmol/l from 20 mmol in critically
+  ill adults. The formula is unchanged; what it covers is now written down, and
+  the dose it should aim at is an open question (§ 6).
+- **Calcium is gone from the tab.** No product information and no guideline
+  gives a deficit formula, and the pattern does not carry over: about half of
+  the calcium is bound to protein and the bone buffers large amounts, so the
+  extracellular volume says little about what is missing. The old card asked
+  for a target and produced 21 ml of calcium gluconate 10 % for 80 kg and +0.3
+  mmol/l, twice the usual starting dose. A middle step put a reference table of
+  the published doses in its place; trying that in the emulator showed that
+  neither the measured value nor the table earned its room on a tab that is
+  about calculating, so the whole section went — see § 7.5aa.
+- Three sources added, [41] to [43].
+
+Version 0.4.54+76, delivered together with § 7.5w.
+
+### 7.5y Nadler instead of the weight-only blood volume (v0.4.54)
+
+The blood volume cards of the BSA tab ran on a textbook approximation,
+`0.041 × kg + 1.53` for men and `0.047 × kg + 0.86` for women. It is gone.
+
+**Why.** Three faults, found while the sources of every formula were being
+checked (§ 7.5x). The two lines crossed at about 112 kg, and above that the
+female value stood above the male one. They did not know the height, so a
+1.90 m, 70 kg adult came out almost a litre low. And they had no primary
+source, in a project that otherwise insists on one.
+
+**What replaces it.** Nadler 1962 [4], a regression over height and weight
+fitted to ⁵¹Cr-labelled red cell measurements, and the formula validated for
+cardiac surgery (Cumpston 2023, *Perfusion* 38(3):455–463). The research
+behind the choice is written up in the Claude doc "Blutvolumen: welche Formel
+ist die genaueste?" of 26 December 2026; the short version is that no formula
+is accurate for the individual, and among those that are not, Nadler has the
+best evidence for this population.
+
+**Lemmens beside it from a BMI of 30.** Fat is poorly perfused, so the blood
+volume per kilogram falls as weight rises, and Nadler with the entered weight
+drifts upwards there. Lemmens 2006 [46] indexes to the BMI and carries no sex
+term. For an obese patient both numbers now stand on the tab; below a BMI of
+30 the second card is not drawn, because there the formulas agree within a
+few hundred millilitres.
+
+**What else moved.**
+- Height is a mandatory input for both blood volume cards and for all four
+  expected Hb/Hct cards. Without it they show "—" instead of a number.
+- Both blood volume cards carry a worked calculation (§ 7.5w) and a note that
+  says what the number is: an estimate for a group, not a measurement.
+- Silbernagl/Despopoulos [3] stays in the source dialog as background, with a
+  note that says what it actually was.
+- One source added, [46]. Test count 412 → 422.
+- The test evaluator of `calculation_steps_test.dart` now understands `²`,
+  `³` and `√`, so the formulas can be written the way they are published.
+- `calcNumber` stops at four decimals, Nadler's weight terms carry five, so
+  the worked lines print coefficients through `_coef` instead.
+
+**Not done, deliberately.** The plain ml/kg rule was not added as a
+calculator — it is the largest outlier of all the formulas compared and
+simply wrong in obesity. The haematocrit-corrected Allen formula of Lee 2019
+was not adopted either: it is a single-centre fit over 113 patients that
+nobody has reproduced.
+
+Version 0.4.54+76. Verified with Flutter 3.50.2: `flutter analyze` without
+findings, 431 tests green, consistency check 20/20, web build looked at in
+both themes and languages. No Android build.
+
+### 7.5z Working on every result, and no prose under it (v0.4.54)
+
+Two changes from the same review of the finished tabs.
+
+**The explanatory notes under the working are gone.** Sodium, potassium and
+the three blood volume cards carried two to four lines explaining what the
+calculation does not cover. On a phone that doubled the height of the card and
+pushed the next result off the screen, and the content belongs in the cited
+sources rather than under every result. `ResultCard.stepNote` and the five
+texts behind it were removed. The source line stays — that is where a learner
+goes for the reasoning. The one note worth keeping, that the transfusion
+volume is calculated in g/dl, moved into the formula text where it is always
+visible.
+
+**Every remaining result got a working.** 37 cards across nine tabs:
+
+| Tab | Added |
+| --- | --- |
+| BSA / CO / Hb / Hct | BSA, cardiac output, expected Hb ♂/♀, expected Hct ♂/♀ |
+| Oxygen delivery | CaO₂, CvO₂, Ca-vDO₂, DO₂, DO₂i, VO₂, VO₂i, O₂-ER, minimum cardiac output, minimum Hb |
+| Hypothermia | correction factor and corrected PaO₂, corrected PaCO₂, corrected pH, HCO₃⁻, SO₂ |
+| Cardioplegia | the three Buckberg mixing volumes |
+| Paediatrics | blood volume per age group, full flow (both ends of the band) |
+| Resistances | SVR, PVR |
+| Tube volume | all four bores |
+| Ultrafiltration | volume to filter off, final volume |
+| Charrière | Ch to mm and back |
+
+Notes on the implementation:
+
+- The hypothermia tab already printed its formulas in `rangeHint`, without
+  numbers and with the source squeezed in behind a middle dot. Those became
+  real workings, and the source moved to `stepSources` like everywhere else.
+- `UnitResultCard` passes `steps` and `stepSources` through to `ResultCard`,
+  so a card with a unit switch can carry a working. The steps always hold the
+  base unit, and their formula text names it.
+- Six constants were named for it: `kDuBoisFactor`, `kHufnerMlPerG`,
+  `kO2SolubilityPerMmHg`, `kCriticalDo2i` and the four tube cross-sections.
+  `_coEffective` became the public `cardiacOutputEffective`, because the
+  minimum Hb prints the cardiac output it actually used — entered, or implied
+  by the cardiac index.
+- The test evaluator understands `^` and `e` now, so Severinghaus' correction
+  can be written the way it is published. The correction factor is printed
+  with five decimals rather than four: it is multiplied by the temperature
+  difference and then raised, and a rounded factor drifted off the corrected
+  value by more than the last digit.
+- One documented exception to the rule that the last line is the card's
+  value: the paediatric full flow prints a band, so its two lines are the two
+  ends of that band.
+
+Test count 422 → 432. Version 0.4.54+76.
+
+### 7.5aa Calcium removed from the electrolyte tab (v0.4.54)
+
+The maintainer built the APK, ran it in the Android emulator and came back
+with one sentence: on that tab neither the calcium input nor the reference
+table earns its place. He is right. Every other card on the tab answers "how
+much do I give"; calcium could not, and a measured value with a look-up table
+beside it is a different kind of content that belongs where someone is reading
+rather than calculating.
+
+So the whole section went, and with it everything that only existed for it:
+
+- the input `calziumIst`, `Ranges.calzium`, the example value, the PDF row
+- `UnitKind.calcium` and its help text — the electrolyte tab was the only
+  place a calcium unit could be switched, so the entry would have been a unit
+  switch for a quantity the app no longer holds. The persisted `unit_calcium`
+  key of an earlier session is simply ignored
+- the product information of calcium gluconate and Melchers 2023, which were
+  cited for nothing else. Since v0.4.54 has never been published, Lemmens
+  moved up from [46] to [44] rather than leaving a gap in the list
+- the three tests of the reference card; the unit tests that used calcium as
+  their example now use the resistance and the haemoglobin
+
+What stays is the reasoning, in § 7.5x and in the Claude doc behind it: there
+is no deficit formula for calcium, and the app should not invent one.
+
+Test count 432 → 431. Version 0.4.54+76. Verified with Flutter 3.50.2:
+`flutter analyze` without findings, 431 tests green, consistency check 20/20,
+web build looked at in both themes and languages.

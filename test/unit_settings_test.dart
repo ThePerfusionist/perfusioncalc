@@ -102,7 +102,6 @@ void main() {
       expect(show(UnitKind.gasPressure, 100, 'kPa'), '13.33');
       expect(show(UnitKind.hemoglobin, 15, 'g/l'), '150.00');
       expect(show(UnitKind.hemoglobin, 15, 'mmol/l'), '9.31');
-      expect(show(UnitKind.calcium, 1.25, 'mg/dl'), '5.01');
       expect(show(UnitKind.resistance, 1200, 'WU'), '15.00');
     });
 
@@ -124,21 +123,21 @@ void main() {
       await _units.load();
       expect(_units.of(UnitKind.gasPressure).symbol, 'kPa');
       expect(_units.of(UnitKind.hemoglobin).symbol, 'mmol/l');
-      expect(_units.of(UnitKind.calcium).symbol, 'mmol/l');
+      expect(_units.of(UnitKind.resistance).symbol, 'dyn·s/cm⁵');
     });
 
     test('Unknown or damaged entries fall back to the base unit', () async {
       SharedPreferences.setMockInitialValues(
-          {'unit_gas_pressure': 'psi', 'unit_hemoglobin': 7, 'unit_calcium': 'mg/dl'});
+          {'unit_gas_pressure': 'psi', 'unit_hemoglobin': 7, 'unit_resistance': 'WU'});
       await _units.load();
       expect(_units.of(UnitKind.gasPressure).symbol, 'mmHg');
       expect(_units.of(UnitKind.hemoglobin).symbol, 'g/dl');
-      expect(_units.of(UnitKind.calcium).symbol, 'mg/dl');
+      expect(_units.of(UnitKind.resistance).symbol, 'WU');
     });
 
     test('Selecting an unknown unit changes nothing', () async {
-      await _units.select(UnitKind.calcium, 'g/l');
-      expect(_units.of(UnitKind.calcium).symbol, 'mmol/l');
+      await _units.select(UnitKind.resistance, 'g/l');
+      expect(_units.of(UnitKind.resistance).symbol, 'dyn·s/cm⁵');
     });
   });
 
@@ -202,14 +201,14 @@ void main() {
     });
 
     testWidgets('The plausible range is converted along', (tester) async {
-      final pd = PatientData()..calziumIst = 1.2;
-      await _units.select(UnitKind.calcium, 'mg/dl');
-      await _pump(tester, ElectrolytesScreen(patientData: pd));
-      final card = tester.widget<InputCard>(_card(t('elec_calcium_current')));
-      expect(card.range!.min, closeTo(Ranges.calzium.min * 4.008, 0.005));
-      expect(card.range!.max, closeTo(Ranges.calzium.max * 4.008, 0.005));
+      final pd = PatientData()..artHb = 12;
+      await _units.select(UnitKind.hemoglobin, 'g/l');
+      await _pump(tester, O2DeliveryScreen(patientData: pd));
+      final card = tester.widget<InputCard>(_card(t('o2_art_hb')));
+      expect(card.range!.min, closeTo(Ranges.hb.min * 10, 0.005));
+      expect(card.range!.max, closeTo(Ranges.hb.max * 10, 0.005));
       expect(card.range!.contains(card.value), isTrue);
-      expect(card.range!.display, endsWith('mg/dl'));
+      expect(card.range!.display, endsWith('g/l'));
       // A limit typed exactly as shown is still inside.
       expect(card.range!.max, double.parse(formatFieldNumber(card.range!.max)));
     });
@@ -270,24 +269,20 @@ void main() {
     test('Prints value and unit as chosen on screen', () async {
       final pd = PatientData()
         ..paO2 = 100..artHb = 12
-        ..calziumIst = 1.25
         ..hzvRes = 5..map = 80..cvp = 5
         ..desiredHbIncrease = 2;
       final m = BgaModel()..temp = 32..paO2 = 100;
       expect(_pdf(buildO2PdfSections(pd))['PaO₂'], '100.00 mmHg');
       expect(_pdf(buildResistancesPdfSections(pd))['SVR'], '1200 dyn·s/cm⁵');
-      expect(_pdf(buildElectrolytesPdfSections(pd))[t('elec_calcium_current')], '1.25 mmol/l');
 
       await _units.select(UnitKind.gasPressure, 'kPa');
       await _units.select(UnitKind.hemoglobin, 'g/l');
-      await _units.select(UnitKind.calcium, 'mg/dl');
       await _units.select(UnitKind.resistance, 'WU');
       final o2 = _pdf(buildO2PdfSections(pd));
       expect(o2['PaO₂'], '13.33 kPa');
       expect(o2['PvO₂'], startsWith('—'));
       expect(o2[t('o2_art_hb')], '120.0 g/l');
       expect(_pdf(buildResistancesPdfSections(pd))['SVR'], '15.0 WU');
-      expect(_pdf(buildElectrolytesPdfSections(pd))[t('elec_calcium_current')], '5.01 mg/dl');
       expect(_pdf(buildPediatricPdfSections(pd))[t('ped_desired_hb')], '20.0 g/l');
       expect(_pdf(buildHypothermiaPdfSections(m))[t('hypo_pao2')], '13.33 kPa');
     });
@@ -299,7 +294,7 @@ void main() {
       final pd = PatientData()
         ..hzvRes = 5..map = 80..cvp = 5..pap = 20..lap = 10
         ..paO2 = 900 // out of range: the warning icon takes room, too
-        ..artHb = 12..calziumIst = 1.25..currentHb = 14;
+        ..artHb = 12..currentHb = 14;
       final m = BgaModel()..temp = 32..paO2 = 100..paCO2 = 40..pH = 7.4;
       for (var i = 0; i < 3; i++) {
         for (final kind in UnitKind.values) {

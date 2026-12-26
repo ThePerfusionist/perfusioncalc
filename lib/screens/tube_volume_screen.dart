@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/reference_table.dart';
+import '../models/calculation_steps.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
@@ -47,10 +48,14 @@ class _TubeVolumeScreenState extends State<TubeVolumeScreen> {
         Builder(builder: (_) {
           final missing = patientData.tubeLength == null ? [t('tube_length')] : const <String>[];
           return Column(children: [
-            ResultCard(label: '1/2"',  unit: 'ml', value: patientData.tubeVol12,  decimals: 1, missingInputs: missing),
-            ResultCard(label: '3/8"',  unit: 'ml', value: patientData.tubeVol38,  decimals: 1, missingInputs: missing),
-            ResultCard(label: '1/4"',  unit: 'ml', value: patientData.tubeVol14,  decimals: 1, missingInputs: missing),
-            ResultCard(label: '3/16"', unit: 'ml', value: patientData.tubeVol316, decimals: 1, missingInputs: missing),
+            ResultCard(label: '1/2"',  unit: 'ml', value: patientData.tubeVol12,  decimals: 1, missingInputs: missing,
+                steps: tubeVolumeSteps(patientData, PatientData.kTubeMlPerCm12, patientData.tubeVol12)),
+            ResultCard(label: '3/8"',  unit: 'ml', value: patientData.tubeVol38,  decimals: 1, missingInputs: missing,
+                steps: tubeVolumeSteps(patientData, PatientData.kTubeMlPerCm38, patientData.tubeVol38)),
+            ResultCard(label: '1/4"',  unit: 'ml', value: patientData.tubeVol14,  decimals: 1, missingInputs: missing,
+                steps: tubeVolumeSteps(patientData, PatientData.kTubeMlPerCm14, patientData.tubeVol14)),
+            ResultCard(label: '3/16"', unit: 'ml', value: patientData.tubeVol316, decimals: 1, missingInputs: missing,
+                steps: tubeVolumeSteps(patientData, PatientData.kTubeMlPerCm316, patientData.tubeVol316)),
           ]);
         }),
         SectionHeader(t('flow_title')),

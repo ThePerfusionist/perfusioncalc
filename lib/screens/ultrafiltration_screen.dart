@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/unit_cards.dart';
+import '../models/calculation_steps.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
@@ -155,10 +156,13 @@ class _UltrafiltrationScreenState extends State<UltrafiltrationScreen>
         SectionHeader(t('uf_section_result')),
         ResultCard(label: t('uf_volume_remove'), unit: 'ml', value: patientData.ufVolumeToRemove,
             decimals: 0,
-            missingInputs: missing([hVolume, hCurrent, hTarget])),
+            missingInputs: missing([hVolume, hCurrent, hTarget]),
+            steps: ufSteps(patientData, removed: true),
+            stepSources: const [AppSources.klineberg1984]),
         ResultCard(label: t('uf_final_volume'), unit: 'ml', value: patientData.ufFinalVolume,
             decimals: 0,
-            missingInputs: missing([hVolume, hCurrent, hTarget])),
+            missingInputs: missing([hVolume, hCurrent, hTarget]),
+            steps: ufSteps(patientData, removed: false)),
 
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),

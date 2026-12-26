@@ -37,7 +37,6 @@ const Map<String, List<UnitKind>> kTabUnits = {
   'tab_bsa': [UnitKind.hemoglobin],
   'tab_o2': [UnitKind.gasPressure, UnitKind.hemoglobin],
   'tab_hypothermia': [UnitKind.gasPressure],
-  'tab_electrolytes': [UnitKind.calcium],
   'tab_ultrafiltration': [UnitKind.hemoglobin],
   'tab_resistances': [UnitKind.resistance],
   'tab_pediatric': [UnitKind.hemoglobin],
@@ -47,7 +46,6 @@ const Map<String, List<UnitKind>> kTabUnits = {
 String unitHelp(UnitKind kind) => switch (kind) {
       UnitKind.gasPressure => t('help_unit_gas'),
       UnitKind.hemoglobin => t('help_unit_hb'),
-      UnitKind.calcium => t('help_unit_calcium'),
       UnitKind.resistance => t('help_unit_resistance'),
     };
 

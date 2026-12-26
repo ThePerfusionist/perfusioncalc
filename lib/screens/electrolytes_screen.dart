@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/unit_cards.dart';
+import '../models/calculation_steps.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
-import '../models/unit_settings.dart';
 import '../i18n/app_strings.dart';
 import '../utils/pdf_export.dart';
 
@@ -35,8 +35,6 @@ class _ElectrolytesScreenState extends State<ElectrolytesScreen>
     final hNaSoll  = (v: patientData.natriumSoll,    label: t('elec_sodium_target'));
     final hKIst    = (v: patientData.kaliumIst,      label: t('elec_potassium_current'));
     final hKSoll   = (v: patientData.kaliumSoll,     label: t('elec_potassium_target'));
-    final hCaIst   = (v: patientData.calziumIst,     label: t('elec_calcium_current'));
-    final hCaSoll  = (v: patientData.calziumSoll,    label: t('elec_calcium_target'));
     final hBE      = (v: patientData.baseExcess,     label: t('elec_base_excess'));
 
     return SingleChildScrollView(
@@ -53,7 +51,9 @@ class _ElectrolytesScreenState extends State<ElectrolytesScreen>
             range: Ranges.natrium,
             onChanged: (v) { patientData.natriumSoll = v; patientData.natriumSollTouched = true; onChanged(); }),
         ResultCard(label: t('elec_sodium_need'), unit: 'ml NaCl 10%', value: patientData.natriumBedarf,
-            missingInputs: missing([hWeight, hNaIst, hNaSoll])),
+            missingInputs: missing([hWeight, hNaIst, hNaSoll]),
+            steps: sodiumSteps(patientData),
+            stepSources: const [AppSources.smpcSodiumChloride10]),
         SectionHeader(t('elec_section_potassium')),
         InputCard(label: t('elec_potassium_current'), unit: 'mmol/l', value: patientData.kaliumIst,
             range: Ranges.kalium,
@@ -62,24 +62,21 @@ class _ElectrolytesScreenState extends State<ElectrolytesScreen>
             range: Ranges.kalium,
             onChanged: (v) { patientData.kaliumSoll = v; patientData.kaliumSollTouched = true; onChanged(); }),
         ResultCard(label: t('elec_potassium_need'), unit: 'ml KCl 7,45%', value: patientData.kaliumBedarf,
-            missingInputs: missing([hWeight, hKIst, hKSoll])),
-        SectionHeader(t('elec_section_calcium')),
-        UnitInputCard(kind: UnitKind.calcium, label: t('elec_calcium_current'), value: patientData.calziumIst,
-            range: Ranges.calzium,
-            onChanged: (v) { patientData.calziumIst = v; onChanged(); }),
-        UnitInputCard(kind: UnitKind.calcium, label: t('elec_calcium_target'), value: patientData.calziumSoll,
-            range: Ranges.calzium,
-            onChanged: (v) { patientData.calziumSoll = v; patientData.calziumSollTouched = true; onChanged(); }),
-        ResultCard(label: t('elec_calcium_need'), unit: 'ml Ca.gluc. 10%', value: patientData.calziumBedarf,
-            missingInputs: missing([hWeight, hCaIst, hCaSoll])),
+            missingInputs: missing([hWeight, hKIst, hKSoll]),
+            steps: potassiumSteps(patientData),
+            stepSources: const [AppSources.smpcPotassiumChloride, AppSources.frenkel2021]),
         SectionHeader(t('elec_section_buffer')),
         InputCard(label: t('elec_base_excess'), unit: 'mmol/l', value: patientData.baseExcess,
             range: Ranges.baseExcess,
             onChanged: (v) { patientData.baseExcess = v; onChanged(); }),
         ResultCard(label: 'NaBic 8,4%', unit: 'ml', value: patientData.nabic,
-            missingInputs: missing([hWeight, hBE])),
+            missingInputs: missing([hWeight, hBE]),
+            steps: nabicSteps(patientData),
+            stepSources: const [AppSources.mellemgaardAstrup1960]),
         ResultCard(label: 'TRIS 36,34%', unit: 'ml', value: patientData.tris,
-            missingInputs: missing([hWeight, hBE])),
+            missingInputs: missing([hWeight, hBE]),
+            steps: trisSteps(patientData),
+            stepSources: const [AppSources.mellemgaardAstrup1960, AppSources.nahas1959]),
         const SizedBox(height: 8),
         PdfExportButton(
           filename: 'electrolytes',
@@ -87,14 +84,18 @@ class _ElectrolytesScreenState extends State<ElectrolytesScreen>
           buildSections: () => buildElectrolytesPdfSections(patientData),
         ),
         SourceButton(refs: [
+          AppSources.smpcSodiumChloride10,
+          AppSources.adrogueMadias2000,
+          AppSources.smpcPotassiumChloride,
+          AppSources.frenkel2021,
           AppSources.mellemgaardAstrup1960,
           AppSources.nahas1959,
-          AppSources.adrogueMadias2000,
         ]),
         const SizedBox(height: 16),
       ]),
     );
   }
+
 }
 
 // ── PDF sections (extracted, for the single-tab export and the combined report) ─
@@ -107,9 +108,6 @@ List<PdfSection> buildElectrolytesPdfSections(PatientData pd) => [
     PdfRow.numeric(label: t('elec_potassium_current'),value: pd.kaliumIst,      unit: 'mmol/l'),
     PdfRow.numeric(label: t('elec_potassium_target'),
         value: pd.kaliumSollTouched ? pd.kaliumSoll : null, unit: 'mmol/l'),
-    PdfRow.quantity(kind: UnitKind.calcium, label: t('elec_calcium_current'), value: pd.calziumIst),
-    PdfRow.quantity(kind: UnitKind.calcium, label: t('elec_calcium_target'),
-        value: pd.calziumSollTouched ? pd.calziumSoll : null),
     // BE 0 is a normal, entered finding - not a missing input.
     PdfRow.numeric(label: t('elec_base_excess'),      value: pd.baseExcess,     unit: 'mmol/l', zeroIsValid: true),
   ]),
@@ -125,9 +123,6 @@ List<PdfSection> buildElectrolytesPdfSections(PatientData pd) => [
     PdfRow.numeric(label: t('elec_potassium_need'),
         value: resultIf([pd.bodyWeightElec, pd.kaliumIst, pd.kaliumSoll], pd.kaliumBedarf),
         unit: 'ml KCl 7,45%',    decimals: 1, zeroIsValid: true),
-    PdfRow.numeric(label: t('elec_calcium_need'),
-        value: resultIf([pd.bodyWeightElec, pd.calziumIst, pd.calziumSoll], pd.calziumBedarf),
-        unit: 'ml Ca.gluc. 10%', decimals: 1, zeroIsValid: true),
     PdfRow.numeric(label: 'NaBic 8,4%',
         value: resultIf([pd.bodyWeightElec, pd.baseExcess], pd.nabic),
         unit: 'ml',              decimals: 1, zeroIsValid: true),

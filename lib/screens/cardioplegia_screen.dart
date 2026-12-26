@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
+import '../models/calculation_steps.dart';
 import '../models/patient_data.dart';
 import '../models/cardioplegia_settings.dart';
 import '../models/calafiore_syringe.dart';
@@ -230,11 +231,16 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
 
       SectionHeader(t('cardio_section_result')),
       ResultCard(label: t('cardio_total_volume'), unit: 'ml', value: patientData.buckbergDoseVolume,
-          decimals: 0, missingInputs: missing([hWeight, hDose])),
+          decimals: 0, missingInputs: missing([hWeight, hDose]),
+          steps: buckbergSteps(patientData)),
       ResultCard(label: t('cardio_blood_volume'), unit: 'ml', value: patientData.buckbergBloodVolume,
-          decimals: 0, missingInputs: missing([hWeight, hDose])),
+          decimals: 0, missingInputs: missing([hWeight, hDose]),
+          steps: buckbergSteps(patientData, share: 4),
+          stepSources: const [AppSources.buckberg1987]),
       ResultCard(label: t('cardio_crystalloid_volume'), unit: 'ml', value: patientData.buckbergCrystalloidVolume,
-          decimals: 0, missingInputs: missing([hWeight, hDose])),
+          decimals: 0, missingInputs: missing([hWeight, hDose]),
+          steps: buckbergSteps(patientData, share: 1),
+          stepSources: const [AppSources.buckberg1987]),
     ]);
   }
 
@@ -346,7 +352,8 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       // ── Results ("Kardioplegievolumen") ─────────────────────────────────
       SectionHeader(t('cardio_section_result')),
       ResultCard(label: t('cardio_perfusor_rate'), unit: 'ml/h', value: patientData.calafiorePerfusorRate(syringe),
-          decimals: 1, missingInputs: rateMissing),
+          decimals: 1, missingInputs: rateMissing,
+          steps: calafioreRateSteps(patientData, syringe)),
       // Gated on the KCl/flow/serum-K inputs, exactly like the matching
       // resultIf() in the PDF export below: without them there is no
       // Perfusor rate, so there is no delivery rate either. Printing 0.00
@@ -354,7 +361,8 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       // already read "—". Magnesium itself stays optional - with the inputs
       // complete and no Mg in the syringe, 0.00 is the right answer.
       ResultCard(label: t('cardio_mg_delivery'), unit: 'mmol/h', value: patientData.calafioreMgDeliveryRate(syringe),
-          decimals: 2, missingInputs: rateMissing),
+          decimals: 2, missingInputs: rateMissing,
+          steps: calafioreMgSteps(patientData, syringe)),
 
       if (showNoDoseNote)
         _noteRow(Icons.info_outline, t('cardio_no_dose_needed')),
@@ -396,14 +404,16 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       _noteRow(Icons.info_outline, t('cardio_mg_optional_hint')),
 
       ResultCard(label: t('cardio_syringe_k_conc'), unit: 'mmol/ml', value: syringe.resultingKConc,
-          decimals: 2, missingInputs: syringeMissing),
+          decimals: 2, missingInputs: syringeMissing,
+          steps: syringePotassiumSteps(syringe, molarMass: kclIsPercent ? _kKclMolarMass : null)),
       // Gated on the KCl inputs only, like the matching resultIf() in the
       // PDF: once the syringe is entered, a blank magnesium is a valid
       // "no magnesium added" configuration and 0.000 is the right answer -
       // but with no syringe at all there is nothing to state a
       // concentration of.
       ResultCard(label: t('cardio_syringe_mg_conc'), unit: 'mmol/ml', value: syringe.resultingMgConc,
-          decimals: 3, missingInputs: syringeMissing),
+          decimals: 3, missingInputs: syringeMissing,
+          steps: syringeMagnesiumSteps(syringe, molarMass: mgIsPercent ? _kMgso4MolarMass : null)),
       _noteRow(Icons.save_outlined, t('cardio_syringe_saved_hint')),
     ]);
   }
@@ -429,7 +439,8 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
           range: Ranges.cardioplegiaBretschneiderTime,
           step: 0.5, onChanged: (v) { patientData.cardioplegiaBretschneiderTime = v; onChanged(); }),
       ResultCard(label: t('cardio_bret_volume'), unit: 'ml', value: patientData.bretschneiderVolumeFromFlow,
-          decimals: 0, missingInputs: missing([hFlow, hTime])),
+          decimals: 0, missingInputs: missing([hFlow, hTime]),
+          steps: bretschneiderSteps(patientData)),
     ]);
   }
 
@@ -479,20 +490,25 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
       _noteRow(Icons.info_outline, t('cardio_dn_follower_hint')),
 
       ResultCard(label: t('cardio_dn_blood_label'), unit: 'ml', value: patientData.delNidoBloodFromCrystalloid(pct),
-          decimals: 0, missingInputs: missing([hCryst])),
+          decimals: 0, missingInputs: missing([hCryst]),
+          steps: delNidoBloodSteps(patientData, pct)),
       ResultCard(label: t('cardio_dn_total'), unit: 'ml', value: patientData.delNidoTotalFromCrystalloid(pct),
-          decimals: 0, missingInputs: missing([hCryst])),
+          decimals: 0, missingInputs: missing([hCryst]),
+          steps: delNidoTotalSteps(patientData, pct)),
       // Follower share is shown in the label so it always matches the
       // configured ratio instead of a hard-coded 25 %.
       ResultCard(
           label: '${t('cardio_dn_blood_flow')} '
               '(${t('cardio_dn_follower_word')} ${patientData.delNidoFollowerPercent(pct).toStringAsFixed(1)} %)',
           unit: 'ml/min', value: patientData.delNidoBloodPumpFlow(pct),
-          decimals: 0, missingInputs: missing([hFlow])),
+          decimals: 0, missingInputs: missing([hFlow]),
+          steps: delNidoBloodFlowSteps(patientData, pct)),
       ResultCard(label: t('cardio_dn_total_flow'), unit: 'ml/min', value: patientData.delNidoTotalFlow(pct),
-          decimals: 0, missingInputs: missing([hFlow])),
+          decimals: 0, missingInputs: missing([hFlow]),
+          steps: delNidoTotalFlowSteps(patientData, pct)),
       ResultCard(label: t('cardio_dn_time'), unit: 'min', value: patientData.delNidoDeliveryTimeMin,
-          decimals: 1, missingInputs: missing([hCryst, hFlow])),
+          decimals: 1, missingInputs: missing([hCryst, hFlow]),
+          steps: delNidoTimeSteps(patientData)),
 
       // ── Dose per body weight ────────────────────────────────────────────
       SectionHeader(t('cardio_dn_perkg_section')),
@@ -500,12 +516,15 @@ class _CardioplegiaScreenState extends State<CardioplegiaScreen> {
           range: Ranges.weight,
           onChanged: (v) { patientData.cardioplegiaWeight = v; onChanged(); }),
       ResultCard(label: t('cardio_dn_ideal_total'), unit: 'ml', value: patientData.delNidoRecommendedTotal,
-          decimals: 0, missingInputs: missing([hWeight])),
+          decimals: 0, missingInputs: missing([hWeight]),
+          steps: delNidoIdealSteps(patientData),
+          stepSources: const [AppSources.matteDelNido2012]),
       if (patientData.delNidoRecommendedExceedsMax)
         _noteRow(Icons.warning_amber_rounded, t('cardio_dn_ideal_capped'),
             color: const Color(0xFFFFA726), textColor: kTextSecondary),
       ResultCard(label: t('cardio_dn_per_kg'), unit: 'ml/kg', value: patientData.delNidoTotalPerKg(pct),
-          decimals: 1, missingInputs: missing([hCryst, hWeight])),
+          decimals: 1, missingInputs: missing([hCryst, hWeight]),
+          steps: delNidoPerKgSteps(patientData, pct)),
       _noteRow(Icons.info_outline, t('cardio_dn_per_kg_hint')),
     ]);
   }

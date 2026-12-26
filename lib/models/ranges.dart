@@ -106,8 +106,6 @@ class Ranges {
       noteKey: 'range_note_natrium');
   static const kalium = Range(1.5, 8.0, 'mmol/l',
       noteKey: 'range_note_kalium');
-  static const calzium = Range(0.3, 2.0, 'mmol/l',
-      noteKey: 'range_note_calzium');
   static const baseExcess = Range(-30, 30, 'mmol/l',
       noteKey: 'range_note_base_excess');
   static const pH = Range(6.8, 7.8, '',

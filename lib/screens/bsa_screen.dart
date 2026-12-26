@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/common.dart';
 import '../widgets/unit_cards.dart';
+import '../models/calculation_steps.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../models/unit_settings.dart';
@@ -102,54 +103,75 @@ class _BSAScreenState extends State<BSAScreen>
               unit: 'm\u00b2',
               value: pd.bsa,
               missingInputs: missing([hHeight, hWeight]),
+              steps: bsaSteps(pd),
+              stepSources: const [AppSources.dubois],
             ),
             ResultCard(
               label: '${t('bsa_result_co')} (CI ${pd.bsaCardiacIndex.toStringAsFixed(1)})',
               unit: 'l/min',
               value: pd.cardiacOutput,
               missingInputs: missing([hHeight, hWeight]),
+              steps: cardiacOutputSteps(pd),
             ),
-            // rangeHint marks these as a weight-only approximation rather
-            // than a primary-literature formula - see the comment on
-            // PatientData.bloodVolumeMale.
+            // Nadler 1962 since v0.4.54, so both cards now need the height
+            // as well - see PROJECT_STATE § 7.5y.
             ResultCard(
               label: t('bsa_result_bv_male'),
               unit: 'l',
               value: pd.bloodVolumeMale,
-              rangeHint: t('bsa_bv_approx'),
-              missingInputs: missing([hWeight]),
+              missingInputs: missing([hHeight, hWeight]),
+              steps: bloodVolumeSteps(pd, male: true),
+              stepSources: const [AppSources.nadler],
             ),
             ResultCard(
               label: t('bsa_result_bv_female'),
               unit: 'l',
               value: pd.bloodVolumeFemale,
-              rangeHint: t('bsa_bv_approx'),
-              missingInputs: missing([hWeight]),
+              missingInputs: missing([hHeight, hWeight]),
+              steps: bloodVolumeSteps(pd, male: false),
+              stepSources: const [AppSources.nadler],
             ),
+            // Only for the obese patient: there Nadler with the entered
+            // weight and Lemmens part company, and hiding that would teach
+            // a precision the literature does not have.
+            if (pd.showsLemmens)
+              ResultCard(
+                label: t('bsa_result_bv_lemmens'),
+                unit: 'l',
+                value: pd.bloodVolumeLemmens,
+                rangeHint: t('bsa_bv_lemmens_why'),
+                missingInputs: missing([hHeight, hWeight]),
+                steps: lemmensSteps(pd),
+                stepSources: const [AppSources.lemmens2006],
+              ),
             SectionHeader(t('bsa_section_expected')),
             UnitResultCard(
               kind: UnitKind.hemoglobin,
               label: t('bsa_expected_hb_m'),
               value: pd.expectedHbMale,
-              missingInputs: missing([hWeight, hHb, hPrim]),
+              missingInputs: missing([hHeight, hWeight, hHb, hPrim]),
+              steps: expectedHbSteps(pd, male: true),
             ),
             UnitResultCard(
               kind: UnitKind.hemoglobin,
               label: t('bsa_expected_hb_f'),
               value: pd.expectedHbFemale,
-              missingInputs: missing([hWeight, hHb, hPrim]),
+              missingInputs: missing([hHeight, hWeight, hHb, hPrim]),
+              steps: expectedHbSteps(pd, male: false),
             ),
             ResultCard(
               label: t('bsa_expected_hct_m'),
               unit: '%',
               value: pd.expectedHctMale,
-              missingInputs: missing([hWeight, hHct, hPrim]),
+              missingInputs: missing([hHeight, hWeight, hHct, hPrim]),
+              steps: expectedHctSteps(pd, male: true),
             ),
             ResultCard(
               label: t('bsa_expected_hct_f'),
               unit: '%',
               value: pd.expectedHctFemale,
-              missingInputs: missing([hWeight, hHct, hPrim]),
+              missingInputs: missing([hHeight, hWeight, hHct, hPrim]),
+              steps: expectedHctSteps(pd, male: false),
             ),
           ]);
         }),
@@ -161,8 +183,9 @@ class _BSAScreenState extends State<BSAScreen>
         ),
         SourceButton(refs: [
           AppSources.dubois,
-          AppSources.silbernagl,
           AppSources.nadler,
+          AppSources.lemmens2006,
+          AppSources.silbernagl,
           AppSources.icshZwart1996,
         ]),
         const SizedBox(height: 16),
@@ -324,6 +347,9 @@ List<PdfSection> buildBsaPdfSections(PatientData pd) => [
         note: '${t('bsa_cardiac_index')}: ${pd.bsaCardiacIndex.toStringAsFixed(1)} l/min/m²'),
     PdfRow.numeric(label: t('bsa_result_bv_male'),    value: pd.bloodVolumeMale,   unit: 'l'),
     PdfRow.numeric(label: t('bsa_result_bv_female'),  value: pd.bloodVolumeFemale, unit: 'l'),
+    // Only on the report of an obese patient, exactly as on screen.
+    if (pd.showsLemmens)
+      PdfRow.numeric(label: t('bsa_result_bv_lemmens'), value: pd.bloodVolumeLemmens, unit: 'l'),
     PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('bsa_expected_hb_m'), value: pd.expectedHbMale),
     PdfRow.quantity(kind: UnitKind.hemoglobin, label: t('bsa_expected_hb_f'), value: pd.expectedHbFemale),
     PdfRow.numeric(label: t('bsa_expected_hct_m'),    value: pd.expectedHctMale,   unit: '%'),

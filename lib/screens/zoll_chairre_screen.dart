@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/reference_table.dart';
+import '../models/calculation_steps.dart';
 import '../models/patient_data.dart';
 import '../models/ranges.dart';
 import '../i18n/app_strings.dart';
@@ -50,12 +51,14 @@ class _ZollChairreScreenState extends State<ZollChairreScreen> {
               range: Ranges.ch,
               onChanged: (v) { patientData.chInput = v; onChanged(); }),
           ResultCard(label: t('zoll_result_mm'), unit: 'mm', value: patientData.chToMm, decimals: 4,
-              missingInputs: patientData.chInput == null ? [t('zoll_ch_to_mm')] : const []),
+              missingInputs: patientData.chInput == null ? [t('zoll_ch_to_mm')] : const [],
+              steps: charriereSteps(patientData, toMm: true)),
           InputCard(label: t('zoll_mm_to_ch'), unit: 'mm', value: patientData.mmInput,
               range: Ranges.mm,
               onChanged: (v) { patientData.mmInput = v; onChanged(); }),
           ResultCard(label: t('zoll_result_ch'), unit: 'Ch', value: patientData.mmToCh, decimals: 1,
-              missingInputs: patientData.mmInput == null ? [t('zoll_mm_to_ch')] : const []),
+              missingInputs: patientData.mmInput == null ? [t('zoll_mm_to_ch')] : const [],
+              steps: charriereSteps(patientData, toMm: false)),
           const SizedBox(height: 16),
           PdfExportButton(
             filename: 'zoll_charriere',
