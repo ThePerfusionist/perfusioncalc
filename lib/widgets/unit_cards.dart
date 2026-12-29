@@ -41,13 +41,6 @@ String unitRangeHint(UnitKind kind, double min, double max) {
   return '(${n(min)}\u2013${n(max)} ${u.symbol})';
 }
 
-/// [r] in unit [u]. Rounded to the two decimals the field and the tooltip
-/// show, so that a limit typed exactly as displayed is still inside.
-Range _shown(Range r, DisplayUnit u) {
-  double c(double v) => double.parse(u.fromBase(v).toStringAsFixed(2));
-  return Range(c(r.min), c(r.max), u.symbol, noteKey: r.noteKey);
-}
-
 class UnitInputCard extends StatelessWidget {
   final UnitKind kind;
   final String label;
@@ -78,7 +71,7 @@ class UnitInputCard extends StatelessWidget {
       unitOptions: _symbols(kind),
       onUnitChanged: (s) => UnitSettings.instance.select(kind, s),
       value: v == null ? null : u.fromBase(v),
-      range: _shown(range, u),
+      range: u.limits(range),
       step: u.step ?? step,
       onChanged: (shown) => onChanged(shown == null ? null : u.toBase(shown)),
     );
@@ -101,8 +94,8 @@ class UnitResultCard extends StatelessWidget {
   /// no input field on the tab (SVR, PVR).
   final bool switchable;
 
-  /// Working and sources, passed straight through. The steps always hold
-  /// the base unit, which their formula text names.
+  /// Working and sources, passed straight through. The steps follow the
+  /// selected unit themselves (models/calculation_steps.dart).
   final List<CalcStep> steps;
   final List<SourceRef> stepSources;
 

@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.54+76 · 12 tabs · **431 tests** (21 files, incl. widget tests) · i18n complete
+**State:** v0.4.55+77 · 12 tabs · **450 tests** (21 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -92,7 +92,7 @@ lib/
                          external_link, line_breaks
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    21 files, 431 tests
+test/                    21 files, 450 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -117,6 +117,8 @@ tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 - **Values in models and formulas are always in the base unit.** A field for
   PO₂, PCO₂, Hb or a resistance is a `UnitInputCard` /
   `UnitResultCard`, its PDF row a `PdfRow.quantity`, never a hard-coded unit.
+  Its working starts and ends in the **selected** unit, its limits come from
+  `DisplayUnit.limits()` (§ 7.5ab).
 
 ---
 
@@ -1601,7 +1603,8 @@ app.
   names of the solutions keep the comma in German ("KCl 7,45 %"), as in the unit
   label on the same card.
 - **Units:** calculated in mmol/l and g/dl whatever the field shows. With mg/dl,
-  g/l or mmol/l (Hb) selected the card says so.
+  g/l or mmol/l (Hb) selected the card says so. *(No longer: the note went with
+  § 7.5z, and since v0.4.55 the working follows the unit, § 7.5ab.)*
 - **Source line** via `SourceRef.shortLabel`, put together from the registry
   entry. It is left out for plain arithmetic and for the Calafiore rate: that is
   a mass balance, but it starts from the target per dose, whose source is open
@@ -1734,7 +1737,8 @@ Notes on the implementation:
   real workings, and the source moved to `stepSources` like everywhere else.
 - `UnitResultCard` passes `steps` and `stepSources` through to `ResultCard`,
   so a card with a unit switch can carry a working. The steps always hold the
-  base unit, and their formula text names it.
+  base unit, and their formula text names it. *(Superseded by § 7.5ab. The
+  second half was not true either: several formulas named no unit.)*
 - Six constants were named for it: `kDuBoisFactor`, `kHufnerMlPerG`,
   `kO2SolubilityPerMmHg`, `kCriticalDo2i` and the four tube cross-sections.
   `_coEffective` became the public `cardiacOutputEffective`, because the
@@ -1779,3 +1783,70 @@ is no deficit formula for calcium, and the app should not invent one.
 Test count 432 → 431. Version 0.4.54+76. Verified with Flutter 3.50.2:
 `flutter analyze` without findings, 431 tests green, consistency check 20/20,
 web build looked at in both themes and languages.
+
+### 7.5ab The working and the limits follow the selected unit (v0.4.55)
+
+The maintainer asked whether the formulas still hold with the new units. They
+do: every result was entered in every unit and compared with a calculation
+done in that unit from the start. **No formula and no result changed.** Around
+the numbers three things were wrong.
+
+**1. The working spoke another unit than the card.** With mmol/l selected the
+minimum Hb read "5.02 mmol/l", the working under it ended in "≈ 8.09 g/dl", and
+the ultrafiltration showed converted Hb values with no unit at all. Request of
+29 December 2026: whoever switches a field to mmol/l works in mmol/l down to
+the result. Now:
+
+- Where the unit passes through or cancels out, the whole line is in the
+  selected one: dilution, ultrafiltration, corrected PaO₂ and PaCO₂.
+- Where the formula holds a constant tied to a unit (1.34 ml/g, 0.0031 per
+  mmHg, Davies' factor 3 for g/dl, the constants of HCO₃⁻, SO₂ and f), the
+  published formula stays as it is. A line in front converts the entry
+  ("Hb in g/dl = Hb in mmol/l ÷ 0.6206"), for the minimum Hb one behind
+  converts the result. Converting the constants instead was rejected: nobody
+  would find 2.16 ml/mmol in Hüfner's paper.
+- SVR and PVR in Wood units are (MAP − CVP) ÷ CO without the factor 80, that
+  is what the unit means. The source line, which stands for the 80, is left
+  out there.
+- With the base units selected nothing changed, except that the formulas with
+  such a constant now all name their unit, and the resistances end in the unit
+  as the card writes it (dyn·s/cm⁵).
+
+**2. Limits rounded into the range.** They were converted and rounded to the
+nearest hundredth. An Hb of 22 g/dl was fine in g/dl and carried a warning in
+mmol/l (13.6532 > 13.65), likewise PaO₂ 20 and 600 mmHg, PaCO₂ 100 mmHg and an
+Hb rise of 8 g/dl. `DisplayUnit.limits()` rounds outward, to a whole number in
+g/l and one decimal in mmol/l and kPa:
+
+| Field | Base unit | Shown as |
+|---|---|---|
+| Hb | 4–22 g/dl | 40–220 g/l · 2.4–13.7 mmol/l |
+| Hb rise | 0.5–8 g/dl | 5–80 g/l · 0.3–5 mmol/l |
+| PaO₂ | 20–600 mmHg | 2.6–80 kPa |
+| PvO₂ | 10–80 mmHg | 1.3–10.7 kPa |
+| PaCO₂ | 10–100 mmHg | 1.3–13.4 kPa |
+
+The ranges in the base unit are untouched. The price: a value in the last
+tenth, such as 2.45 mmol/l (3.95 g/dl), warns in g/dl only.
+
+**3. MgSO₄ had two different ranges.** 0.5–3 mmol/ml is 12–74 %, the percent
+field said 10–60 %. Looked up which solutions exist: MgSO₄ heptahydrate comes
+as 10 % (Mg 5-Sulfat, Mg 10 % Inresa), about 20 and 41 % (Cormagnesin 200 and
+400) and 50 % (Mg 5-Sulfat, Inresa; the same in the UK and the US). The BfArM
+has new strength labels under way for all of them, in mmol/ml Mg²⁺: 0.4, 0.83,
+1.66 and 2.0 (AkdÄ Drug Safety Mail 2026-36 of 26 November 2026,
+Arzneiverordnung in der Praxis 53(4)). So **0.4–2.1 mmol/ml and 9–52 %**, the
+span of the ampoules plus room for the rounded labels (0.4 mmol/ml reads
+9.86 %, 50 % is 2.029 mmol/ml). The tooltip names the ampoules. KCl stays at
+0.5–3 mmol/ml and 3.5–22.5 %, both cover 7.45, 14.9 and 22.35 %.
+
+A "%" on a magnesium ampoule needs care: Cormagnesin 200 contains 2.05 g of
+the heptahydrate or 1 g of anhydrous MgSO₄ in 10 ml. The field means the
+heptahydrate, as before.
+
+Tests 431 → 450, among them every result in every unit against an independent
+calculation, and the line break walk in mmol/l, kPa and WU. A deliberately
+wrong factor for each of the three quantities was caught. Version 0.4.55+77.
+Verified with Flutter 3.50.2: `flutter analyze` without findings, all tests
+green, consistency check 20/20, web build looked at in German, dark theme. No
+Android build.

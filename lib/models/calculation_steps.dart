@@ -13,6 +13,16 @@
 //
 // Numbers use a decimal point in both languages, like every calculated
 // result in the app.
+//
+// UNITS (v0.4.55): a working starts with the numbers the user typed and ends
+// with the one on the card, both in the selected unit. Two kinds of formula:
+//   - The unit cancels out or passes through (dilution, ultrafiltration,
+//     the temperature corrections, Wood units): worked out in the selected
+//     unit throughout.
+//   - The formula holds a constant tied to a unit (1.34 ml/g, 0.0031 per
+//     mmHg, Davies' factor 3 for g/dl): published form and constants stay,
+//     a line in front converts the entry, a line behind converts the result.
+// With the base units selected nothing is added.
 
 import 'dart:math';
 
@@ -20,6 +30,7 @@ import '../i18n/app_strings.dart';
 import 'bga_model.dart';
 import 'calafiore_syringe.dart';
 import 'patient_data.dart';
+import 'unit_settings.dart';
 
 /// One line of a worked calculation.
 class CalcStep {
@@ -57,6 +68,45 @@ String _equals(String expression, double result, String unit, {int? decimals}) {
   final sign = (read - result).abs() <= tolerance ? '=' : '≈';
   // The temperature-corrected pH and the correction factor carry no unit.
   return unit.isEmpty ? '$expression $sign $shown' : '$expression $sign $shown $unit';
+}
+
+// ── Selected units ──────────────────────────────────────────────────────────
+
+DisplayUnit _unit(UnitKind kind) => UnitSettings.instance.of(kind);
+
+/// A conversion factor as the app uses it: 10, 0.6206, 0.133322. calcNumber
+/// alone would cut the last one to 0.1333.
+String _factor(double v) => v == v.roundToDouble() ? calcNumber(v) : v.toString();
+
+/// "Hb in g/dl = Hb in mmol/l ÷ 0.6206", in front of a formula whose
+/// constants belong to the base unit. Empty while that unit is selected.
+/// [value] is in the base unit, null while the inputs are incomplete.
+List<CalcStep> _entryInBaseUnit(UnitKind kind, String name, double? value) {
+  final u = _unit(kind);
+  if (u == kind.base) return const [];
+  return [
+    CalcStep(
+        '$name in ${kind.base.symbol} = $name in ${u.symbol} ÷ ${_factor(u.factor)}',
+        value == null
+            ? null
+            : _equals('${_arg(u.fromBase(value))} ÷ ${_factor(u.factor)}', value,
+                kind.base.symbol)),
+  ];
+}
+
+/// The way back: "Hb in mmol/l = Hb in g/dl × 0.6206", the last line then
+/// being the number on the card.
+List<CalcStep> _resultInSelectedUnit(UnitKind kind, String name, double? value) {
+  final u = _unit(kind);
+  if (u == kind.base) return const [];
+  return [
+    CalcStep(
+        '$name in ${u.symbol} = $name in ${kind.base.symbol} × ${_factor(u.factor)}',
+        value == null
+            ? null
+            : _equals('${_arg(value)} × ${_factor(u.factor)}', u.fromBase(value),
+                u.symbol, decimals: u.decimals)),
+  ];
 }
 
 // ── Electrolytes ────────────────────────────────────────────────────────────
@@ -154,15 +204,18 @@ List<CalcStep> trisSteps(PatientData pd) =>
 
 // ── Pediatric transfusion (Davies 2007) ─────────────────────────────────────
 
-/// Hb in g/dl, whatever unit the field shows: the formula is written in it.
-/// The card says so when another unit is selected.
+/// The factor 3 belongs to an Hb rise in g/dl, so another unit is converted
+/// first.
 List<CalcStep> transfusionSteps(PatientData pd, double hematocritPercent) {
   final weight = pd.pediatricWeight;
   final rise = pd.desiredHbIncrease;
+  final complete = weight != null && rise != null;
   return [
+    ..._entryInBaseUnit(
+        UnitKind.hemoglobin, t('calc_hb_rise'), complete ? rise : null),
     CalcStep(
         t('calc_transfusion'),
-        weight == null || rise == null
+        !complete
             ? null
             : _equals(
                 '${calcNumber(weight)} × ${_arg(rise)} × 3 ÷ '
@@ -474,13 +527,16 @@ List<CalcStep> expectedHbSteps(PatientData pd, {required bool male}) {
   final prime = pd.primingVolume;
   final hb = pd.currentHb;
   final complete = bv > 0 && prime != null && hb != null;
+  // Dilution scales the Hb, whatever unit it is given in.
+  final u = _unit(UnitKind.hemoglobin);
   return [
     CalcStep(
         t('calc_expected_hb'),
         complete
-            ? _equals('${_arg(hb)} × ${calcNumber(bv)} ÷ (${calcNumber(bv)} + '
+            ? _equals('${_arg(u.fromBase(hb))} × ${calcNumber(bv)} ÷ (${calcNumber(bv)} + '
                 '${calcNumber(prime)})',
-                male ? pd.expectedHbMale : pd.expectedHbFemale, 'g/dl', decimals: 2)
+                u.fromBase(male ? pd.expectedHbMale : pd.expectedHbFemale),
+                u.symbol, decimals: u.decimals ?? 2)
             : null),
   ];
 }
@@ -502,9 +558,9 @@ List<CalcStep> expectedHctSteps(PatientData pd, {required bool male}) {
 }
 
 // ── Oxygen delivery tab ──────────────────────────────────────────────────
-// Every formula here holds the base units: Hb in g/dl, partial pressures in
-// mmHg, flows in l/min. The cards may display other units; the working
-// names the base unit so the numbers can be followed.
+// The constants belong to the base units: 1.34 ml per gram of Hb, 0.0031 per
+// mmHg. Entries in another unit are converted in a line of their own, so the
+// formula stays the published one.
 
 List<CalcStep> contentSteps(PatientData pd, {required bool arterial}) {
   final hb = arterial ? pd.artHb : pd.venHb;
@@ -513,6 +569,9 @@ List<CalcStep> contentSteps(PatientData pd, {required bool arterial}) {
   final value = arterial ? pd.caO2 : pd.cvO2;
   final complete = hb != null && sat != null && po2 != null;
   return [
+    ..._entryInBaseUnit(UnitKind.hemoglobin, 'Hb', complete ? hb : null),
+    ..._entryInBaseUnit(UnitKind.gasPressure,
+        arterial ? 'PaO\u2082' : 'PvO\u2082', complete ? po2 : null),
     CalcStep(
         t(arterial ? 'calc_cao2' : 'calc_cvo2'),
         complete
@@ -578,7 +637,10 @@ List<CalcStep> minCardiacOutputSteps(PatientData pd) {
 List<CalcStep> minHbSteps(PatientData pd) {
   final complete = pd.minHb > 0;
   final co = pd.cardiacOutputEffective;
+  // Two decimals only where this line is the last one.
+  final last = _unit(UnitKind.hemoglobin) == UnitKind.hemoglobin.base;
   return [
+    ..._entryInBaseUnit(UnitKind.gasPressure, 'PaO\u2082', complete ? pd.paO2 : null),
     CalcStep(
         t('calc_min_hb'),
         complete
@@ -587,14 +649,19 @@ List<CalcStep> minHbSteps(PatientData pd) {
                 '${calcNumber(co)} × ${PatientData.kO2SolubilityPerMmHg} × '
                 '${_arg(pd.paO2!)}) ÷ (10 × ${calcNumber(co)} × '
                 '${PatientData.kHufnerMlPerG} × ${_arg(pd.saO2!)} ÷ 100)',
-                pd.minHb, 'g/dl', decimals: 2)
+                pd.minHb, 'g/dl', decimals: last ? 2 : null)
             : null),
+    ..._resultInSelectedUnit(UnitKind.hemoglobin, 'Hb', complete ? pd.minHb : null),
   ];
 }
 
 // ── Hypothermia tab ──────────────────────────────────────────────────────
 // Severinghaus' temperature correction. The factor of the first step is the
 // one the PaO₂ correction uses, taken from the MEASURED 37 °C value.
+//
+// The corrections themselves multiply a pressure by a number without a unit
+// and are worked out in the selected one. The factor, HCO₃⁻ and SO₂ hold
+// constants in mmHg.
 
 List<CalcStep> bgaPaO2Steps(BgaModel m) {
   final p = m.paO2;
@@ -602,7 +669,9 @@ List<CalcStep> bgaPaO2Steps(BgaModel m) {
   final f = m.fTPercent;
   final corr = m.corrPaO2;
   final done = p != null && tC != null && f != null && corr != null;
+  final u = _unit(UnitKind.gasPressure);
   return [
+    ..._entryInBaseUnit(UnitKind.gasPressure, 'PaO\u2082', done ? p : null),
     // Five decimals, not the usual four: the factor is multiplied by the
     // temperature difference and then raised, so a rounded factor would
     // drift away from the corrected value on the next line.
@@ -616,8 +685,8 @@ List<CalcStep> bgaPaO2Steps(BgaModel m) {
         t('calc_bga_pao2'),
         done
             ? _equals(
-                '${_arg(p)} × e^(${(f / 100).toStringAsFixed(5)} × (${_arg(tC)} − 37))',
-                corr, 'mmHg', decimals: 1)
+                '${_arg(u.fromBase(p))} × e^(${(f / 100).toStringAsFixed(5)} × (${_arg(tC)} − 37))',
+                u.fromBase(corr), u.symbol, decimals: u.decimals ?? 1)
             : null),
   ];
 }
@@ -627,12 +696,13 @@ List<CalcStep> bgaPaCO2Steps(BgaModel m) {
   final tC = m.temp;
   final corr = m.corrPaCO2;
   final done = p != null && tC != null && corr != null;
+  final u = _unit(UnitKind.gasPressure);
   return [
     CalcStep(
         t('calc_bga_paco2'),
         done
-            ? _equals('${_arg(p)} × 10^(0.0185 × (${_arg(tC)} − 37))', corr, 'mmHg',
-                decimals: 1)
+            ? _equals('${_arg(u.fromBase(p))} × 10^(0.0185 × (${_arg(tC)} − 37))',
+                u.fromBase(corr), u.symbol, decimals: u.decimals ?? 1)
             : null),
   ];
 }
@@ -657,6 +727,7 @@ List<CalcStep> bgaHco3Steps(BgaModel m) {
   final value = m.hco3;
   final done = co2 != null && ph != null && value != null;
   return [
+    ..._entryInBaseUnit(UnitKind.gasPressure, 'PaCO\u2082', done ? co2 : null),
     CalcStep(
         t('calc_bga_hco3'),
         done
@@ -671,6 +742,7 @@ List<CalcStep> bgaSatSteps(BgaModel m) {
   final value = m.satFromPaO2;
   final done = p != null && value != null;
   return [
+    ..._entryInBaseUnit(UnitKind.gasPressure, 'PaO\u2082', done ? p : null),
     CalcStep(
         t('calc_bga_sat'),
         done
@@ -742,6 +814,7 @@ List<CalcStep> fullFlowSteps(PatientData pd, double minMlPerKgMin,
 }
 
 // ── Resistances tab ──────────────────────────────────────────────────────
+// A Wood unit is mmHg·min/l, so the factor 80 only belongs to dyn·s/cm⁵.
 
 List<CalcStep> resistanceSteps(PatientData pd, {required bool systemic}) {
   final high = systemic ? pd.map : pd.pap;
@@ -749,12 +822,15 @@ List<CalcStep> resistanceSteps(PatientData pd, {required bool systemic}) {
   final co = pd.hzvRes;
   final value = systemic ? pd.svr : pd.pvr;
   final complete = high != null && low != null && co != null && co > 0;
+  final u = _unit(UnitKind.resistance);
+  final wood = u != UnitKind.resistance.base;
   return [
     CalcStep(
-        t(systemic ? 'calc_svr' : 'calc_pvr'),
+        t('${systemic ? 'calc_svr' : 'calc_pvr'}${wood ? '_wu' : ''}'),
         complete
-            ? _equals('(${_arg(high)} − ${_arg(low)}) ÷ ${calcNumber(co)} × 80', value,
-                'dyn·s·cm⁻⁵', decimals: 0)
+            ? _equals(
+                '(${_arg(high)} − ${_arg(low)}) ÷ ${calcNumber(co)}${wood ? '' : ' × 80'}',
+                u.fromBase(value), u.symbol, decimals: u.decimals ?? 0)
             : null),
   ];
 }
@@ -777,8 +853,11 @@ List<CalcStep> tubeVolumeSteps(PatientData pd, double mlPerCm, double value) {
 
 List<CalcStep> ufSteps(PatientData pd, {required bool removed}) {
   final v = pd.ufCurrentVolume;
-  final m1 = pd.ufCurrentHct ?? pd.ufCurrentHb;
-  final m2 = pd.ufTargetHct ?? pd.ufTargetHb;
+  // Hct in percent, or Hb in the selected unit: only the ratio counts.
+  final u = _unit(UnitKind.hemoglobin);
+  double? shown(double? hb) => hb == null ? null : u.fromBase(hb);
+  final m1 = pd.ufCurrentHct ?? shown(pd.ufCurrentHb);
+  final m2 = pd.ufTargetHct ?? shown(pd.ufTargetHb);
   final complete =
       v != null && v > 0 && m1 != null && m2 != null && m1 > 0 && m2 > m1;
   if (removed) {

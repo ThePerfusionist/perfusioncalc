@@ -361,8 +361,8 @@ void main() {
 
     test('Resistances, tube volumes, ultrafiltration and Charrière', () {
       final pd = full();
-      check(resistanceSteps(pd, systemic: true), pd.svr, 'dyn·s·cm⁻⁵', 0);
-      check(resistanceSteps(pd, systemic: false), pd.pvr, 'dyn·s·cm⁻⁵', 0);
+      check(resistanceSteps(pd, systemic: true), pd.svr, 'dyn·s/cm⁵', 0);
+      check(resistanceSteps(pd, systemic: false), pd.pvr, 'dyn·s/cm⁵', 0);
       check(tubeVolumeSteps(pd, PatientData.kTubeMlPerCm12, pd.tubeVol12), pd.tubeVol12, 'ml', 1);
       check(tubeVolumeSteps(pd, PatientData.kTubeMlPerCm38, pd.tubeVol38), pd.tubeVol38, 'ml', 1);
       check(tubeVolumeSteps(pd, PatientData.kTubeMlPerCm14, pd.tubeVol14), pd.tubeVol14, 'ml', 1);
@@ -406,6 +406,129 @@ void main() {
         for (final s in steps) {
           expect(s.formula, isNotEmpty);
           expect(s.worked, isNull, reason: s.formula);
+        }
+      }
+    });
+  });
+
+  group('In the selected unit (v0.4.55)', () {
+    final units = UnitSettings.instance;
+
+    test('Oxygen content: Hb and PO₂ are converted first, the formula stays', () async {
+      await units.select(UnitKind.hemoglobin, 'mmol/l');
+      await units.select(UnitKind.gasPressure, 'kPa');
+      final pd = PatientData()..artHb = 7 / 0.6206..saO2 = 99..paO2 = 24 / 0.133322;
+      final steps = contentSteps(pd, arterial: true);
+      expect([for (final s in steps) s.formula], [
+        'Hb in g/dl = Hb in mmol/l ÷ 0.6206',
+        'PaO₂ in mmHg = PaO₂ in kPa ÷ 0.133322',
+        t('calc_cao2'),
+      ]);
+      expect(workedOf(steps), [
+        '7 ÷ 0.6206 ≈ 11.2794 g/dl',
+        '24 ÷ 0.133322 ≈ 180.0153 mmHg',
+        '11.2794 × 1.34 × 99 ÷ 100 + 180.0153 × 0.0031 ≈ 15.52 ml/dl',
+      ]);
+      check(steps, pd.caO2, 'ml/dl', 2);
+    });
+
+    test('Minimum Hb: the last line is the number on the card', () async {
+      final pd = PatientData()..hzv = 4.7..kof = 1.95..saO2 = 99..paO2 = 180;
+      check(minHbSteps(pd), pd.minHb, 'g/dl', 2);
+      expect(minHbSteps(pd), hasLength(1));
+      await units.select(UnitKind.hemoglobin, 'g/l');
+      check(minHbSteps(pd), pd.minHb * 10, 'g/l', 1);
+      await units.select(UnitKind.hemoglobin, 'mmol/l');
+      check(minHbSteps(pd), pd.minHb * 0.6206, 'mmol/l', 2);
+      expect(minHbSteps(pd).last.formula, 'Hb in mmol/l = Hb in g/dl × 0.6206');
+      await units.select(UnitKind.gasPressure, 'kPa');
+      check(minHbSteps(pd), pd.minHb * 0.6206, 'mmol/l', 2);
+      expect(minHbSteps(pd), hasLength(3));
+    });
+
+    test('Dilution and ultrafiltration never leave the selected unit', () async {
+      await units.select(UnitKind.hemoglobin, 'mmol/l');
+      final pd = PatientData()
+        ..height = 175..weight = 80..primingVolume = 1400
+        ..currentHb = 8.5 / 0.6206
+        ..ufCurrentVolume = 4500..ufCurrentHb = 4.6 / 0.6206..ufTargetHb = 6.3 / 0.6206;
+      final dilution = expectedHbSteps(pd, male: true);
+      expect(dilution, hasLength(1));
+      expect(dilution.single.worked, startsWith('8.5 × '));
+      check(dilution, pd.expectedHbMale * 0.6206, 'mmol/l', 2);
+      expect(workedOf(ufSteps(pd, removed: true)), ['4500 × (1 − 4.6 ÷ 6.3) ≈ 1214 ml']);
+      check(ufSteps(pd, removed: false), pd.ufFinalVolume, 'ml', 0);
+    });
+
+    test('Ultrafiltration by haematocrit ignores the Hb unit', () async {
+      await units.select(UnitKind.hemoglobin, 'mmol/l');
+      final pd = PatientData()..ufCurrentVolume = 3000..ufCurrentHct = 22..ufTargetHct = 28;
+      expect(workedOf(ufSteps(pd, removed: true)), ['3000 × (1 − 22 ÷ 28) ≈ 643 ml']);
+    });
+
+    test('Transfusion: Davies stays in g/dl, a line in front converts', () async {
+      await units.select(UnitKind.hemoglobin, 'g/l');
+      final pd = PatientData()..pediatricWeight = 20..desiredHbIncrease = 2;
+      expect(transfusionSteps(pd, 60).first.formula, 'Hb-Anstieg in g/dl = Hb-Anstieg in g/l ÷ 10');
+      expect(workedOf(transfusionSteps(pd, 60)), ['20 ÷ 10 = 2 g/dl', '20 × 2 × 3 ÷ 0.6 = 200 ml']);
+    });
+
+    test('Blood gases in kPa: entry and result in kPa, constants in mmHg', () async {
+      await units.select(UnitKind.gasPressure, 'kPa');
+      const f = 0.133322;
+      final m = BgaModel()..paO2 = 24 / f..paCO2 = 5.3 / f..pH = 7.4..temp = 28;
+      expect(bgaPaO2Steps(m), hasLength(3));
+      expect(bgaPaO2Steps(m).first.worked, startsWith('24 ÷ 0.133322'));
+      expect(bgaPaO2Steps(m).last.worked, startsWith('24 × e^('));
+      check(bgaPaO2Steps(m), m.corrPaO2! * f, 'kPa', 2);
+      expect(workedOf(bgaPaCO2Steps(m)), ['5.3 × 10^(0.0185 × (28 − 37)) ≈ 3.61 kPa']);
+      check(bgaHco3Steps(m), m.hco3!, 'mmol/l', 1);
+      expect(bgaHco3Steps(m).first.formula, 'PaCO₂ in mmHg = PaCO₂ in kPa ÷ 0.133322');
+      check(bgaSatSteps(m), m.satFromPaO2!, '%', 1);
+      expect(bgaSatSteps(m), hasLength(2));
+    });
+
+    test('Wood units need no factor 80', () async {
+      await units.select(UnitKind.resistance, 'WU');
+      final pd = PatientData()..map = 70..cvp = 10..pap = 25..lap = 10..hzvRes = 5;
+      expect(workedOf(resistanceSteps(pd, systemic: true)), ['(70 − 10) ÷ 5 = 12.0 WU']);
+      expect(workedOf(resistanceSteps(pd, systemic: false)), ['(25 − 10) ÷ 5 = 3.0 WU']);
+      expect(resistanceSteps(pd, systemic: true).single.formula, isNot(contains('80')));
+    });
+
+    test('Nothing entered: the conversions are there without numbers', () async {
+      await units.select(UnitKind.hemoglobin, 'mmol/l');
+      await units.select(UnitKind.gasPressure, 'kPa');
+      await units.select(UnitKind.resistance, 'WU');
+      final pd = PatientData();
+      final m = BgaModel();
+      for (final (steps, count) in [
+        (contentSteps(pd, arterial: true), 3), (contentSteps(pd, arterial: false), 3),
+        (minHbSteps(pd), 3), (transfusionSteps(pd, 55), 2),
+        (expectedHbSteps(pd, male: true), 1), (ufSteps(pd, removed: true), 1),
+        (bgaPaO2Steps(m), 3), (bgaPaCO2Steps(m), 1), (bgaHco3Steps(m), 2),
+        (bgaSatSteps(m), 2), (resistanceSteps(pd, systemic: true), 1),
+      ]) {
+        expect(steps, hasLength(count));
+        for (final s in steps) {
+          expect(s.formula, isNotEmpty);
+          expect(s.worked, isNull, reason: s.formula);
+        }
+      }
+    });
+
+    test('A formula with a constant tied to a unit names that unit', () {
+      for (final (key, needed) in [
+        ('calc_cao2', ['g/dl', 'mmHg']), ('calc_cvo2', ['g/dl', 'mmHg']),
+        ('calc_min_hb', ['g/dl', 'mmHg']), ('calc_transfusion', ['g/dl']),
+        ('calc_bga_factor', ['mmHg']), ('calc_bga_hco3', ['mmHg']), ('calc_bga_sat', ['mmHg']),
+        ('calc_svr', ['mmHg']), ('calc_pvr', ['mmHg']),
+        ('calc_svr_wu', ['mmHg', 'l/min']), ('calc_pvr_wu', ['mmHg', 'l/min']),
+      ]) {
+        for (final text in Strings.all[key]!.values) {
+          for (final unit in needed) {
+            expect(text, contains(unit), reason: key);
+          }
         }
       }
     });

@@ -29,6 +29,9 @@ class _ResistancesScreenState extends State<ResistancesScreen>
     List<String> missing(List<({Object? v, String label})> fields) =>
         fields.where((f) => f.v == null).map((f) => f.label).toList();
 
+    // The source stands for the factor 80, which a Wood unit does not need.
+    final factor80 = UnitSettings.instance.of(UnitKind.resistance) == UnitKind.resistance.base;
+
     // One cardiac output feeds both results, so it comes first.
     final hCo  = (v: patientData.hzvRes, label: t('res_co'));
     final hMap = (v: patientData.map,    label: 'MAP');
@@ -67,7 +70,7 @@ class _ResistancesScreenState extends State<ResistancesScreen>
             rangeHint: unitRangeHint(UnitKind.resistance, 900, 1200), decimals: 0,
             missingInputs: missing([hCo, hMap, hCvp]),
             steps: resistanceSteps(patientData, systemic: true),
-            stepSources: const [AppSources.barrettBoyes]),
+            stepSources: factor80 ? const [AppSources.barrettBoyes] : const []),
         if (svrImpossible) _impossibleWarning(t('res_warning_svr')),
         // ── Pulmonary ── a small gap sets the second block apart.
         const SizedBox(height: 20),
@@ -81,7 +84,7 @@ class _ResistancesScreenState extends State<ResistancesScreen>
             rangeHint: unitRangeHint(UnitKind.resistance, 150, 300), decimals: 0,
             missingInputs: missing([hCo, hPap, hLap]),
             steps: resistanceSteps(patientData, systemic: false),
-            stepSources: const [AppSources.barrettBoyes]),
+            stepSources: factor80 ? const [AppSources.barrettBoyes] : const []),
         if (pvrImpossible) _impossibleWarning(t('res_warning_pvr')),
         const SizedBox(height: 8),
         PdfExportButton(

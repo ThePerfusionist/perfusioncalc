@@ -150,9 +150,18 @@ class Ranges {
       noteKey: 'range_note_cardioplegia_calafiore_kcl_conc');
   static const cardioplegiaCalafioreKclConcPercent = Range(3.5, 22.5, '%',
       noteKey: 'range_note_cardioplegia_calafiore_kcl_conc_percent');
-  static const cardioplegiaCalafioreMgConc = Range(0.5, 3, 'mmol/ml',
+  /// MgSO₄ heptahydrate, the ampoules that exist: 10 to 50 % (w/v), labelled
+  /// 0.4 to 2.0 mmol/ml. Exactly that is 0.406 to 2.029, and a label of 0.4
+  /// reads 9.86 %, so each limit leaves room for the rounding and both fields
+  /// judge every ampoule the same way. Up to v0.4.54 it was 0.5-3 mmol/ml
+  /// against 10-60 %: a 10 % ampoule carried a warning in mmol/ml, and 2.6
+  /// mmol/ml, which nobody sells, only in percent.
+  /// Sources: BfArM, new strength labels for parenteral magnesium,
+  /// Arzneiverordnung in der Praxis 53(4), Dec 2026 (AkdÄ Drug Safety Mail
+  /// 2026-36); product information Mg 10 % and Magnesiumsulfat 50 % Inresa.
+  static const cardioplegiaCalafioreMgConc = Range(0.4, 2.1, 'mmol/ml',
       noteKey: 'range_note_cardioplegia_calafiore_mg_conc');
-  static const cardioplegiaCalafioreMgConcPercent = Range(10, 60, '%',
+  static const cardioplegiaCalafioreMgConcPercent = Range(9, 52, '%',
       noteKey: 'range_note_cardioplegia_calafiore_mg_conc_percent');
 
   // ── Bretschneider (HTK/Custodiol) ────────────────────────────────────────

@@ -443,8 +443,6 @@ class ResultCard extends StatelessWidget {
   /// arithmetic, and where no source has been confirmed.
   final List<SourceRef> stepSources;
 
-  /// A remark on the steps, e.g. the unit they are calculated in.
-
   const ResultCard({
     super.key,
     required this.label,

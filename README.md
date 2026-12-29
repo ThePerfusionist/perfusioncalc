@@ -4,13 +4,13 @@
 
 **An evidence-based learning app for cardiopulmonary bypass calculations**
 
-[![Version](https://img.shields.io/badge/version-0.4.54-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.55-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.47-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-431%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-450%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -90,7 +90,10 @@ Every calculated result in the app shows how it comes about: the formula in
 words, the same formula with the entered numbers, step by step where there is
 more than one, and the source where a formula or constant is taken from a
 paper. The formulas are visible before anything is entered, so a result can be
-worked out by hand first and compared afterwards. A unit test evaluates every
+worked out by hand first and compared afterwards. The working starts with the
+numbers as they were typed and ends in the unit on the card; where a formula
+holds a constant tied to another unit, the conversion is a line of its own. A
+unit test evaluates every
 printed line like a pocket calculator and compares it with the number on the
 card.
 
@@ -140,7 +143,9 @@ The warning tooltip is fully translated (EN/DE).
 The switch sits on the card itself. The choice applies to that quantity on every
 tab and in the PDF, and it persists across sessions. Only the display is
 converted: stored values and formulas keep the first unit listed, so switching
-never changes a result. Blood pressures stay in mmHg.
+never changes a result. The plausibility limits are converted, too, and rounded
+outward to what one would write down in that unit: 4–22 g/dl, 40–220 g/l,
+2.4–13.7 mmol/l. Blood pressures stay in mmHg.
 
 ### 🌓 Light / Dark / System Theme
 
@@ -204,7 +209,7 @@ Drawing is slower, the calculations are unaffected.
 
 ### 🧪 Tests and Verification
 
-**431 tests** across 21 files. Most verify the formulas against published
+**450 tests** across 21 files. Most verify the formulas against published
 reference values:
 - BSA (DuBois), CO, blood volume (Nadler, Lemmens in obesity)
 - CaO₂/CvO₂/DO₂i/VO₂/O₂-ER (Hüfner/Ranucci) with goal-directed perfusion threshold,
@@ -220,6 +225,8 @@ reference values:
 - Persisted settings: clamping, restoration after restart, listener behaviour
 - PDF generation: real documents are built and checked, including the empty case
   and a forced page break
+- Selectable units: every result in every unit against a calculation done in that
+  unit from the start, and the limits in all of them
 - Line breaks: the whole app at several widths and text sizes, no split words, units
   or ranges
 - NaN/Infinity input safety, plausibility ranges, full i18n key coverage
@@ -658,7 +665,7 @@ lib/
 │   ├── favourite_tabs.dart         # Persisted favourites, tab order
 │   ├── intro_state.dart            # "Short guide shown" flag
 │   ├── ranges.dart                 # Plausibility ranges for input validation
-│   └── unit_settings.dart          # Selectable display units (kPa, g/l, mg/dl, WU …)
+│   └── unit_settings.dart          # Selectable display units (kPa, g/l, mmol/l, WU), limits
 ├── theme/
 │   └── app_theme.dart              # ThemeNotifier (Light/Dark/System) + ThemeData
 ├── screens/

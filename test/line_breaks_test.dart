@@ -23,6 +23,7 @@ import 'package:perfusion_calc/models/cardioplegia_settings.dart';
 import 'package:perfusion_calc/models/example_case.dart';
 import 'package:perfusion_calc/models/favourite_tabs.dart';
 import 'package:perfusion_calc/models/intro_state.dart';
+import 'package:perfusion_calc/models/unit_settings.dart';
 import 'package:perfusion_calc/screens/hypothermia_screen.dart';
 import 'package:perfusion_calc/utils/line_breaks.dart';
 import 'package:perfusion_calc/widgets/common.dart' show SourceButton;
@@ -99,8 +100,16 @@ void _collect(WidgetTester tester, String where, Set<String> faults) {
 /// Walks through the whole app: guide, disclaimer, info, menu, abbreviations,
 /// then every tab empty, with the example patient, with its help and its
 /// sources.
-Future<void> _walk(WidgetTester tester, AppLocale loc, double width, double scale) async {
-  SharedPreferences.setMockInitialValues({'app_locale': loc.name});
+///
+/// [otherUnits]: mmol/l, kPa and Wood units, where the working has more lines.
+Future<void> _walk(WidgetTester tester, AppLocale loc, double width, double scale,
+    {bool otherUnits = false}) async {
+  SharedPreferences.setMockInitialValues({
+    'app_locale': loc.name,
+    if (otherUnits)
+      for (final kind in UnitKind.values) kind.prefsKey: kind.units.last.symbol,
+  });
+  await UnitSettings.instance.load();
   await LocaleNotifier.instance.load();
   await FavouriteTabs.instance.load();
   await IntroState.instance.load();
@@ -298,5 +307,9 @@ void main() {
         (tester) => _walk(tester, AppLocale.en, 360, 1.15));
     testWidgets('English, 320 dp, text 130 %',
         (tester) => _walk(tester, AppLocale.en, 320, 1.3));
+    testWidgets('German, 320 dp, text 130 %, other units',
+        (tester) => _walk(tester, AppLocale.de, 320, 1.3, otherUnits: true));
+    testWidgets('English, 360 dp, text 115 %, other units',
+        (tester) => _walk(tester, AppLocale.en, 360, 1.15, otherUnits: true));
   });
 }
