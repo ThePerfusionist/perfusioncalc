@@ -52,7 +52,7 @@
 //     fell back to CPU rendering -> slower than without. GPU rendering is the
 //     bigger lever. This version discards the responses cached with COI
 //     headers in v5.
-const BUILD_ID = 'ff9028b2d6e8d3e1e86154b63e4b0f7558f55578';
+const BUILD_ID = '33007b7d80d4f3fe9c8e4b94ae5a4996c4722327';
 const VERSION = `pcalc-${BUILD_ID}`;
 const CACHE_NAME = `perfusioncalc-${VERSION}`;
 
@@ -299,6 +299,13 @@ self.addEventListener('fetch', (event) => {
   // Do not cache cross-origin — see the comment on ORIGIN.
   const url = new URL(request.url);
   if (url.origin !== ORIGIN) return;
+
+  // The update check (v0.4.56) asks which version the SERVER has. Cache-first
+  // would answer with the version that is stored here, forever the same one.
+  // Not handled here means: straight to the network. The precached copy stays
+  // for the app to read, it tells which build is ready for offline use
+  // (lib/utils/update_platform_web.dart).
+  if (url.pathname.endsWith('/version.json')) return;
 
   // Navigation requests (a new tab opening "/") get network-first: when
   // online, fetch fresh HTML; on failure (offline), fall back to the cache.
