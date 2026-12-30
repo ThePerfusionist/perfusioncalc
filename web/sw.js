@@ -258,6 +258,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== ORIGIN) return;
 
+  // The update check (v0.4.56) asks which version the SERVER has. Cache-first
+  // would answer with the version that is stored here, forever the same one.
+  // Not handled here means: straight to the network. The precached copy stays
+  // for the app to read, it tells which build is ready for offline use
+  // (lib/utils/update_platform_web.dart).
+  if (url.pathname.endsWith('/version.json')) return;
+
   // Navigation requests (a new tab opening "/") get network-first: when
   // online, fetch fresh HTML; on failure (offline), fall back to the cache.
   // Users therefore see the last cached version offline but receive updates

@@ -68,9 +68,15 @@ probably missed, not ignored.
 
 ## Data handling
 
-The app collects no personal data, has no account system, and the Android
-release build declares no `INTERNET` permission. Details:
-[privacy policy](https://perfusioncalc.de/privacy.html).
+The developer receives no personal data and there is no account system. The APK from
+GitHub declares `INTERNET` for one purpose, a weekly question to GitHub for the latest
+version number, asked only with the consent of the user; the bundle for Google Play declares no permission. Details:
+[privacy policy](https://perfusioncalc.de/privacy.html) and
+[docs/UPDATE_CHECK_PRIVACY.md](docs/UPDATE_CHECK_PRIVACY.md).
+
+The answer to that question is a number and never an address: every link the update
+hint opens is fixed in the code, and Android accepts an update only if it carries the
+same signature.
 
 Values entered are held in memory only. **If you report a bug, do not attach
 real patient data** — construct an equivalent example instead.

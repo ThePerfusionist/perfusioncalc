@@ -9,7 +9,7 @@ description: >-
 
 publish_to: 'none'
 
-version: 0.4.55+77
+version: 0.4.56+78
 
 environment:
   # Dart 3.13 / Flutter 3.47 at least: material_ui and cupertino_ui need it.

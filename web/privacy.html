@@ -42,6 +42,8 @@
 
   h2 { color: #FFA500; font-size: 16px; margin: 28px 0 8px; }
   p  { margin: 8px 0; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 6px 0; }
   a  { color: #FFA500; }
   strong { color: #fff; }
   code {
@@ -70,7 +72,7 @@
     <button data-lang="en">EN</button>
   </div>
 </header>
-<p class="stand" id="stand">Stand: 23.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)</p>
+<p class="stand" id="stand">Stand: 30.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)</p>
 
 <!-- ===================== DEUTSCH ===================== -->
 <div id="content-de">
@@ -87,11 +89,16 @@
 
   <h2>2. Kurzfassung</h2>
   <div class="note">
-    <strong>PerfusionCalc erhebt keine personenbezogenen Daten.</strong> Keine Registrierung,
-    kein Nutzerkonto, keine Analytics, kein Tracking, keine Werbung, keine Werbe-IDs,
-    kein Crash-Reporting, keine Weitergabe an Dritte. Alle Berechnungen laufen
-    ausschließlich auf dem Gerät.
+    <strong>Der Entwickler erhält und speichert keine personenbezogenen Daten.</strong> Es
+    gibt keine Registrierung, kein Nutzerkonto, keine Analytics, kein Tracking, keine
+    Werbung, keine Werbe-IDs und keine Crash-Reporting-Dienste. Alle Berechnungen laufen
+    ausschließlich auf dem Gerät, eingegebene Werte werden nie übertragen.
   </div>
+  <p>
+    Zwei Vorgänge laufen über GitHub. Dabei verarbeitet GitHub technisch bedingt die
+    IP-Adresse: der Abruf der Web-App (Ziffer 6) und die Update-Prüfung der Android-APK
+    (Ziffer 5, nur mit Ihrer Einwilligung oder auf Ihr Antippen).
+  </p>
 
   <h2>3. Eingegebene Messwerte</h2>
   <p>
@@ -119,71 +126,162 @@
     <tr><td>del-Nido-Mischungsverhältnis</td><td>gespeicherte Einstellung für die del-Nido-Mischung</td></tr>
     <tr><td>Zusammensetzung der Calafiore-Perfusorspritze</td><td>gespeicherte Einstellung (KCl- und MgSO₄-Volumen und -Konzentration, Eingabeeinheit), damit die Spritze nicht bei jedem Start neu eingegeben werden muss</td></tr>
     <tr><td>Hkt des Erythrozytenkonzentrats</td><td>gespeicherte Einstellung für die pädiatrische Transfusionsberechnung</td></tr>
-    <tr><td>Gewählte Einheiten (PO₂/PCO₂, Hb, Calcium, Widerstände)</td><td>Anzeige der Werte</td></tr>
+    <tr><td>Gewählte Einheiten (PO₂/PCO₂, Hb, Widerstände)</td><td>Anzeige der Werte</td></tr>
     <tr><td>Favorisierte Reiter</td><td>Reihenfolge der Reiter</td></tr>
     <tr><td>Vermerk, dass die Kurzanleitung gezeigt wurde</td><td>damit sie nur beim ersten Start von selbst erscheint</td></tr>
+    <tr><td>Datum, bis zu dem der Update-Hinweis ruht</td><td>nach Antippen von „Später“</td></tr>
+    <tr><td>Nur Android-APK bei eingeschalteter Prüfung: Zeitpunkt der letzten Prüfung, Nummer einer gefundenen neueren Version</td><td>damit höchstens einmal pro Woche gefragt wird und der Hinweis nach einem Neustart erhalten bleibt</td></tr>
   </table>
   <p>
-    Diese Einträge enthalten keine personenbezogenen Daten und lassen sich durch
-    Deinstallation der App bzw. Löschen der Websitedaten vollständig entfernen. Die
-    Android-App ist zusätzlich ausdrücklich von der Google-Cloud-Sicherung und von der
+    Diese Einträge enthalten keine personenbezogenen Daten und keine Kennung. Sie sind für
+    die jeweils genutzte Funktion erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG), die Einträge zur
+    automatischen Update-Prüfung der Android-APK beruhen auf Ihrer Einwilligung (§ 25 Abs. 1
+    TDDDG). Kein Eintrag verlässt das Gerät. Beim Ausschalten der Update-Prüfung werden alle zugehörigen Einträge bis
+    auf die Wahl selbst gelöscht. Sämtliche Einträge lassen sich durch Deinstallation der
+    App bzw. Löschen der Websitedaten vollständig entfernen. Die Android-App ist zusätzlich ausdrücklich von der Google-Cloud-Sicherung und von der
     Geräte-zu-Gerät-Übertragung ausgenommen (<code>allowBackup="false"</code>,
     <code>data_extraction_rules.xml</code>).
   </p>
 
-  <h2>5. Berechtigungen der Android-App</h2>
+  <h2>5. Android-App: Berechtigungen und Update-Prüfung</h2>
   <p>
-    <strong>Die Android-App verlangt keine Berechtigungen</strong>, insbesondere keine
-    <code>INTERNET</code>-Berechtigung. Sie ist damit technisch außerstande, Daten zu
-    übertragen.
+    <strong>Fassung aus Google Play:</strong> Sie verlangt keine Berechtigungen,
+    insbesondere keine <code>INTERNET</code>-Berechtigung, und ist damit technisch
+    außerstande, Daten zu übertragen. Updates liefert Google Play; dafür gelten die
+    Datenschutzhinweise von Google.
+  </p>
+  <p>
+    <strong>APK von GitHub, ab Version 0.4.56:</strong> Sie verlangt als einzige
+    Berechtigung <code>INTERNET</code> und nutzt sie nur für die Update-Prüfung:
+  </p>
+  <ul>
+    <li>
+      <strong>Was geschieht:</strong> Haben Sie die automatische Prüfung eingeschaltet,
+      fragt die App einmal pro Woche bei github.com, welche Version die neueste ist.
+      Unabhängig davon fragt sie, wenn Sie „Auf Updates prüfen“ antippen. Antwortet GitHub
+      nicht, wiederholt sie die automatische Abfrage bei geöffneter App, bis eine Antwort
+      kommt. Eine geschlossene App fragt nicht.
+    </li>
+    <li>
+      <strong>Welche Daten:</strong> IP-Adresse, Zeitpunkt, abgerufene Adresse und der Name
+      „PerfusionCalc“. Nicht übertragen werden die installierte Version, Gerätemodell,
+      Kennungen und eingegebene Werte. Verglichen wird auf dem Gerät.
+    </li>
+    <li>
+      <strong>Empfänger:</strong> GitHub (Anschriften unter Ziffer 8). Der Entwickler erhält
+      diese Daten nicht.
+    </li>
+    <li>
+      <strong>Zweck:</strong> auf neue Versionen hinzuweisen, damit niemand unbemerkt mit
+      einer fehlerhaften oder veralteten Fassung lernt.
+    </li>
+    <li>
+      <strong>Rechtsgrundlage der automatischen Prüfung:</strong> Ihre Einwilligung (Art. 6
+      Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Die App fragt danach beim ersten Start, nach
+      einem Update von einer älteren Version oberhalb der Reiter. Keine Antwort ist
+      vorausgewählt; solange Sie nichts wählen, geht keine automatische Abfrage an GitHub.
+      Die Einwilligung ist freiwillig, die App ist auch ohne sie voll nutzbar.
+    </li>
+    <li>
+      <strong>Widerruf:</strong> jederzeit im Menü mit dem Schalter „Automatisch“, mit
+      Wirkung für die Zukunft.
+    </li>
+    <li>
+      <strong>Rechtsgrundlage der Prüfung von Hand:</strong> Art. 6 Abs. 1 lit. f DSGVO. Sie
+      fordern die Auskunft selbst an, darin liegt das berechtigte Interesse.
+    </li>
+    <li>
+      <strong>Herunterladen:</strong> Die App lädt nichts selbst. Tippen Sie auf
+      „Herunterladen“, öffnet sich der Browser mit der Datei bei GitHub. Auch dabei erhält
+      GitHub Ihre IP-Adresse. Für die Seiten von GitHub gilt zusätzlich das <a
+      href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub
+      Privacy Statement</a>.
+    </li>
+  </ul>
+  <p>
+    Die Berechtigungen lassen sich im Manifest der veröffentlichten Dateien nachprüfen.
   </p>
 
   <h2>6. Web-App (perfusioncalc.de)</h2>
   <p>
-    Die Web-App wird als statische Seite über GitHub Pages ausgeliefert (GitHub, Inc.,
-    88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Abruf verarbeitet
-    GitHub als Hosting-Dienstleister technisch notwendige Verbindungsdaten – insbesondere
-    IP-Adresse, Zeitpunkt, angeforderte Ressource und User-Agent – in Server-Logfiles.
-    Auf diese Verarbeitung besteht kein Einfluss; sie ist für die Auslieferung jeder
-    Webseite unvermeidbar. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
-    Einzelheiten im
-    <a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub Privacy Statement</a>.
+    Die Web-App wird als statische Seite über GitHub Pages ausgeliefert (GitHub, Inc., 88
+    Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Abruf verarbeitet GitHub
+    als Hosting-Dienstleister technisch notwendige Verbindungsdaten — insbesondere
+    IP-Adresse, Zeitpunkt, angeforderte Ressource und User-Agent — in Server-Logfiles. Auf
+    diese Verarbeitung besteht kein Einfluss; sie ist für die Auslieferung jeder Webseite
+    unvermeidbar. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am
+    technischen Betrieb). Einzelheiten: <a
+    href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub
+    Privacy Statement</a> und <a
+    href="https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub
+    Pages Data Collection</a>.
   </p>
   <p>
     Die Anwendung selbst lädt <strong>keine</strong> externen Ressourcen: keine CDNs, keine
     Schriftarten von Drittanbietern, keine Analyse-Skripte, keine Cookies. Die verwendete
     Schriftart (Roboto, Apache-2.0) ist seit Version 0.4.3 im Programm enthalten und wird
-    nicht von einem Google-Server nachgeladen. Ein Service Worker
-    legt die Programmdateien im Browser-Cache ab, damit die Anwendung offline funktioniert;
-    Eingabedaten werden dabei nicht gespeichert.
+    nicht von einem Google-Server nachgeladen. Ein Service Worker legt die Programmdateien
+    im Browser-Cache ab, damit die Anwendung offline funktioniert; dabei werden keine
+    Eingabedaten gespeichert.
+  </p>
+  <p>
+    <strong>Update-Hinweis:</strong> Beim Start und bei länger geöffneter App einmal pro
+    Woche ruft die Web-App die Datei <code>version.json</code> von perfusioncalc.de ab, um
+    auf eine neue Version hinzuweisen. Dabei fallen dieselben Verbindungsdaten an wie beim
+    Abruf der Seite selbst. Der Hinweis ist im Menü abschaltbar.
   </p>
 
   <h2>7. Offline-Windows-Distribution</h2>
   <p>
     Das Windows-Bundle enthält die Web-App und einen lokalen Webserver (Caddy), der
-    ausschließlich an <code>localhost</code> gebunden ist. Es besteht keine Verbindung nach außen.
+    ausschließlich an <code>localhost</code> gebunden ist. Es besteht keine Verbindung nach
+    außen. Statt einer Update-Prüfung weist das Paket nach sechs Monaten auf sein Alter hin;
+    dafür vergleicht es nur das Datum des Rechners mit dem eigenen. Links öffnen sich erst,
+    wenn Sie sie anklicken.
   </p>
 
   <h2>8. Empfänger, Drittland, automatisierte Entscheidungen</h2>
   <p>
-    Keine Weitergabe an Dritte – ausgenommen die unter Ziffer 6 beschriebene, technisch
-    unvermeidbare Verarbeitung durch den Hosting-Dienstleister. Keine automatisierte
-    Entscheidungsfindung, kein Profiling.
+    Einziger Empfänger ist GitHub, und zwar nur in den unter Ziffer 5 und 6 beschriebenen
+    Fällen:
+  </p>
+  <ul>
+    <li>
+      GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
+    </li>
+    <li>
+      GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande
+    </li>
+  </ul>
+  <p>
+    GitHub verarbeitet Daten auch in den USA. Nach eigenen Angaben ist GitHub unter dem
+    EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss der EU-Kommission
+    vom 10.07.2023, Art. 45 DSGVO) und verwendet für Länder ohne Angemessenheitsbeschluss
+    Standardvertragsklauseln. Einzelheiten: <a
+    href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub
+    Privacy Statement</a>.
+  </p>
+  <p>
+    Es erfolgt keine automatisierte Entscheidungsfindung und kein Profiling.
   </p>
 
   <h2>9. Speicherdauer</h2>
   <p>
-    Da keine Daten erhoben werden, entfällt eine Speicherdauer. Lokale Einstellungen
-    verbleiben bis zur Deinstallation bzw. bis zum Löschen der Websitedaten auf Ihrem Gerät.
+    Beim Entwickler werden keine personenbezogenen Daten gespeichert. Wie lange GitHub
+    Verbindungsdaten aufbewahrt, richtet sich nach dem GitHub Privacy Statement; darauf
+    besteht kein Einfluss. Lokale Einstellungen verbleiben bis zur Deinstallation bzw. bis
+    zum Löschen der Websitedaten auf Ihrem Gerät.
   </p>
 
   <h2>10. Ihre Rechte</h2>
   <p>
     Ihnen stehen die Rechte nach Art. 15–21 DSGVO zu (Auskunft, Berichtigung, Löschung,
     Einschränkung, Datenübertragbarkeit, Widerspruch) sowie das Beschwerderecht bei einer
-    Aufsichtsbehörde nach Art. 77 DSGVO. Da keine personenbezogenen Daten erhoben werden,
-    können Auskunfts- und Löschersuchen mangels vorhandener Daten regelmäßig nur negativ
-    beschieden werden.
+    Aufsichtsbehörde nach Art. 77 DSGVO. Eine Einwilligung in die automatische
+    Update-Prüfung können Sie jederzeit im Menü widerrufen (Art. 7 Abs. 3 DSGVO). Da beim
+    Entwickler keine personenbezogenen Daten vorliegen, können Auskunfts- und Löschersuchen
+    hier regelmäßig nur negativ beschieden werden; für die Verbindungsdaten bei GitHub ist
+    GitHub der richtige Ansprechpartner.
   </p>
 
   <h2>11. Kinder</h2>
@@ -225,10 +323,16 @@
 
   <h2>2. Summary</h2>
   <div class="note">
-    <strong>PerfusionCalc collects no personal data.</strong> No sign-up, no user account,
-    no analytics, no tracking, no advertising, no advertising identifiers, no crash
-    reporting, no sharing with third parties. All calculations run entirely on the device.
+    <strong>The developer receives and stores no personal data.</strong> There is no
+    sign-up, no user account, no analytics, no tracking, no advertising, no advertising
+    identifiers and no crash-reporting service. All calculations run entirely on the device,
+    and entered values are never transmitted.
   </div>
+  <p>
+    Two things go through GitHub, which for technical reasons processes the IP address:
+    loading the web app (section 6) and the update check of the Android APK (section 5, only
+    with your consent or when you tap it).
+  </p>
 
   <h2>3. Measurement values you enter</h2>
   <p>
@@ -255,67 +359,153 @@
     <tr><td>del Nido mixing ratio</td><td>saved setting for the del Nido mixture</td></tr>
     <tr><td>Calafiore Perfusor syringe composition</td><td>saved setting (KCl and MgSO₄ volume and concentration, entry unit), so the syringe does not have to be re-entered on every start</td></tr>
     <tr><td>Hct of the RBC concentrate</td><td>saved setting for the pediatric transfusion calculation</td></tr>
-    <tr><td>Selected units (PO₂/PCO₂, Hb, calcium, resistances)</td><td>how values are displayed</td></tr>
+    <tr><td>Selected units (PO₂/PCO₂, Hb, resistances)</td><td>how values are displayed</td></tr>
     <tr><td>Favourite tabs</td><td>order of the tabs</td></tr>
     <tr><td>Note that the short guide has been shown</td><td>so it opens by itself on the first start only</td></tr>
+    <tr><td>Date until which the update hint stays quiet</td><td>after tapping "Later"</td></tr>
+    <tr><td>Android APK only, with the check turned on: time of the last check, number of a newer version found</td><td>so it asks once a week at most and the hint survives a restart</td></tr>
   </table>
   <p>
-    None of these contain personal data; they are removed completely by uninstalling the app
-    or clearing site data. The Android app is additionally excluded from Google cloud backup
+    None of these contain personal data or an identifier. They are necessary for the function
+    being used (section 25(2) no. 2 of the German TDDDG); those of the automatic update check
+    of the Android APK rest on your consent (section 25(1) TDDDG). No entry leaves the device. Turning
+    the update check off deletes all of its entries except the choice itself. All entries are
+    removed completely by uninstalling the app or clearing site data. The Android app is additionally excluded from Google cloud backup
     and from device-to-device transfer (<code>allowBackup="false"</code>,
     <code>data_extraction_rules.xml</code>).
   </p>
 
-  <h2>5. Android permissions</h2>
+  <h2>5. Android app: permissions and update check</h2>
   <p>
-    <strong>The Android app requests no permissions</strong>, in particular no
+    <strong>Version from Google Play:</strong> it requests no permissions, in particular no
     <code>INTERNET</code> permission, which makes data transmission technically impossible.
+    Google Play delivers the updates; Google's privacy information applies to that.
+  </p>
+  <p>
+    <strong>APK from GitHub, from version 0.4.56:</strong> it requests <code>INTERNET</code>
+    as its only permission and uses it for the update check alone:
+  </p>
+  <ul>
+    <li>
+      <strong>What happens:</strong> if you have turned on the automatic check, the app asks
+      github.com once a week which version is the latest. Independently of that it asks when
+      you tap "Check for updates". If GitHub does not answer, it repeats the automatic
+      request while it is open, until an answer arrives. A closed app asks nobody.
+    </li>
+    <li>
+      <strong>Which data:</strong> IP address, time, requested address and the name
+      "PerfusionCalc". Not transmitted: the installed version, device model, identifiers and
+      entered values. The comparison happens on the device.
+    </li>
+    <li>
+      <strong>Recipient:</strong> GitHub (addresses in section 8). The developer does not
+      receive these data.
+    </li>
+    <li>
+      <strong>Purpose:</strong> pointing out new versions, so that nobody learns with a
+      faulty or outdated one without noticing.
+    </li>
+    <li>
+      <strong>Legal basis of the automatic check:</strong> your consent (Art. 6(1)(a) GDPR,
+      section 25(1) TDDDG). The app asks for it on the first start, or above the tabs after
+      an update from an older version. Neither answer is preselected; as long as you choose
+      nothing, no automatic request goes to GitHub. Consent is voluntary, the app is fully
+      usable without it.
+    </li>
+    <li>
+      <strong>Withdrawal:</strong> at any time in the menu with the switch "Automatic", with
+      effect for the future.
+    </li>
+    <li>
+      <strong>Legal basis of the check by hand:</strong> Art. 6(1)(f) GDPR. You ask for the
+      information yourself, which is the legitimate interest.
+    </li>
+    <li>
+      <strong>Download:</strong> the app downloads nothing itself. Tapping "Download" opens
+      the browser with the file on GitHub. GitHub receives your IP address then as well. On
+      GitHub's pages the <a
+      href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub
+      Privacy Statement</a> applies in addition.
+    </li>
+  </ul>
+  <p>
+    The permissions can be verified in the manifest of the published files.
   </p>
 
   <h2>6. Web app (perfusioncalc.de)</h2>
   <p>
     The web app is served as a static site via GitHub Pages (GitHub, Inc., 88 Colin P. Kelly
     Jr. Street, San Francisco, CA 94107, USA). As hosting provider, GitHub processes
-    technically necessary connection data in server log files – IP address, timestamp,
+    technically necessary connection data in server log files — IP address, timestamp,
     requested resource and user agent. This processing is outside our control and is
-    unavoidable for the delivery of any web page. The legal basis is Art. 6(1)(f) GDPR.
-    Details in the
-    <a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub Privacy Statement</a>.
+    unavoidable for the delivery of any web page. The legal basis is Art. 6(1)(f) GDPR
+    (legitimate interest in technical operation). Details: <a
+    href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub
+    Privacy Statement</a> and <a
+    href="https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub
+    Pages Data Collection</a>.
   </p>
   <p>
     The application itself loads <strong>no</strong> external resources: no CDNs, no
     third-party fonts, no analytics scripts, no cookies. The typeface used (Roboto,
     Apache-2.0) has been bundled with the program since version 0.4.3 and is not fetched
-    from a Google server. A service worker caches the program
-    files so the app works offline; no entered data is cached.
+    from a Google server. A service worker caches the program files in the browser so the
+    app works offline; no entered data is cached.
+  </p>
+  <p>
+    <strong>Update hint:</strong> at start-up, and once a week while it stays open, the web
+    app fetches the file <code>version.json</code> from perfusioncalc.de in order to point
+    out a new version. This involves the same connection data as loading the page itself.
+    The hint can be turned off in the menu.
   </p>
 
   <h2>7. Offline Windows distribution</h2>
   <p>
     The Windows bundle contains the web app and a local web server (Caddy) bound to
-    <code>localhost</code> only. No outbound connection is made.
+    <code>localhost</code> only. No outbound connection is made. Instead of checking for
+    updates, the package points out its age after six months; for that it only compares the
+    date of the computer with its own. Links open only when you click them.
   </p>
 
   <h2>8. Recipients, third countries, automated decisions</h2>
   <p>
-    No data is shared with third parties, except for the technically unavoidable processing
-    by the hosting provider described in section 6. There is no automated decision-making
-    and no profiling.
+    The only recipient is GitHub, and only in the cases described in sections 5 and 6:
+  </p>
+  <ul>
+    <li>
+      GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
+    </li>
+    <li>
+      GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, The Netherlands
+    </li>
+  </ul>
+  <p>
+    GitHub also processes data in the USA. According to its own statement GitHub is
+    certified under the EU-U.S. Data Privacy Framework (adequacy decision of the European
+    Commission of 10 July 2023, Art. 45 GDPR) and uses standard contractual clauses for
+    countries without an adequacy decision. Details: <a
+    href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub
+    Privacy Statement</a>.
+  </p>
+  <p>
+    There is no automated decision-making and no profiling.
   </p>
 
   <h2>9. Retention</h2>
   <p>
-    As no data is collected, no retention period applies. Local settings remain on your
-    device until you uninstall the app or clear site data.
+    The developer stores no personal data. How long GitHub keeps connection data follows
+    from the GitHub Privacy Statement and is outside our control. Local settings remain on
+    your device until you uninstall the app or clear site data.
   </p>
 
   <h2>10. Your rights</h2>
   <p>
     You have the rights set out in Art. 15–21 GDPR (access, rectification, erasure,
     restriction, portability, objection) and the right to lodge a complaint with a
-    supervisory authority under Art. 77 GDPR. Because no personal data is collected, access
-    and erasure requests will normally have to be answered in the negative for want of any
-    data held.
+    supervisory authority under Art. 77 GDPR. You can withdraw consent to the automatic
+    update check at any time in the menu (Art. 7(3) GDPR). Because the developer holds no
+    personal data, access and erasure requests will normally have to be answered in the
+    negative here; for the connection data at GitHub, GitHub is the right contact.
   </p>
 
   <h2>11. Children</h2>
@@ -350,8 +540,8 @@
 <script>
   var TITLES = { de: 'Datenschutzerklärung', en: 'Privacy Policy' };
   var STAND  = {
-    de: 'Stand: 23.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)',
-    en: 'Last updated: 22 Dec 2026 · PerfusionCalc (Android, iOS, web, offline Windows)'
+    de: 'Stand: 30.12.2026 · PerfusionCalc (Android, iOS, Web, Offline-Windows)',
+    en: 'Last updated: 30 Dec 2026 · PerfusionCalc (Android, iOS, web, offline Windows)'
   };
 
   function setLang(lang) {

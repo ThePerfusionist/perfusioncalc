@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   PerfusionCalc – Network Security Configuration
-  The app has NO network access at runtime. This config enforces that by
-  disallowing all cleartext traffic and all trust anchors.
+  No cleartext traffic, and only the certificates that come with Android.
+
+  The build for Google Play has no network access at all. The APK from GitHub
+  makes one request a week, over HTTPS (lib/utils/update_platform_io.dart).
+  Dart's HttpClient does not read this file; that request is safe because its
+  address is fixed in the code and starts with https.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

@@ -79,6 +79,13 @@ void main() {
     expect(opened.map((u) => u.toString()), ['mailto:$_mail']);
   });
 
+  testWidgets('Tap on the privacy policy opens it', (tester) async {
+    await openDialog(tester);
+    await tester.tap(find.text('perfusioncalc.de/privacy.html'));
+    await tester.pumpAndSettle();
+    expect(opened.map((u) => u.toString()), ['https://perfusioncalc.de/privacy.html']);
+  });
+
   testWidgets('A mouse click opens the link too', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
@@ -126,7 +133,8 @@ void main() {
           'License: GNU General Public License v3.0\n'
           'Created: ${t('info_created_value')}\n'
           'GitHub: $_github\n'
-          'Contact: $_mail');
+          'Contact: $_mail\n'
+          'Privacy policy: perfusioncalc.de/privacy.html');
       expect(opened, isEmpty);
     } finally {
       debugDefaultTargetPlatformOverride = null;

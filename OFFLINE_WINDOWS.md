@@ -167,7 +167,10 @@ whole network.
 PerfusionCalc can be set up as a standalone window without an address bar. The
 server still has to be running.
 
-**Updating:** rebuild, replace the `web\` folder, done. If the old version
+**Updating:** the package never asks a server. Six months after it was built, the app
+points out its age and names the download page; the switch for that is in the menu.
+Replace the whole folder with the new package, or, if you build it yourself, rebuild and
+replace the `web\` folder, done. If the old version
 sticks in the browser: Ctrl+Shift+R, or History → Clear browsing data → cached
 files.
 

@@ -118,12 +118,53 @@ jobs:
           echo "key.properties written."
 
       # ── 6. Build the APK (direct install / sideloading) ────────────────
+      # UPDATE_CHANNEL tells the app how it is published, and Gradle whether to
+      # add the INTERNET permission (android/app/build.gradle.kts). The APK
+      # looks for updates on GitHub, the bundle leaves that to Google Play.
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=UPDATE_CHANNEL=apk
 
       # ── 7. Build the AAB (for the Google Play Store) ──────────────────────────
       - name: Build release AAB
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define=UPDATE_CHANNEL=play
+
+      # The privacy policy and the Play data safety form both state which build
+      # may use the network. Verified on the finished files, not on the
+      # sources: a package can bring a permission of its own.
+      - name: Verify permissions
+        run: |
+          set -euo pipefail
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          # One line per requested permission. AndroidX declares one for the app
+          # itself, which grants nothing (docs/PLAY_DATA_SAFETY.md).
+          requested() {
+            "$AAPT2" dump permissions "$1" > "$RUNNER_TEMP/permissions.txt"
+            sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p" "$RUNNER_TEMP/permissions.txt" \
+              | grep -v '^com\.perfusioncalc\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$' || true
+          }
+
+          APK=$(requested build/app/outputs/flutter-apk/app-release.apk)
+          echo "APK requests: ${APK:-nothing}"
+          if [ "$APK" != "android.permission.INTERNET" ]; then
+            echo "::error::The APK should request INTERNET and nothing else."
+            exit 1
+          fi
+
+          # aapt2 cannot open a bundle, but it reads the bundle's manifest once
+          # that sits where an APK has it. A plain text search is no substitute:
+          # it also finds permissions that protect a component (DUMP) and are
+          # not requested at all.
+          BASE="$RUNNER_TEMP/bundle-base"
+          rm -rf "$BASE" && mkdir -p "$BASE"
+          unzip -q -j build/app/outputs/bundle/release/app-release.aab \
+            base/manifest/AndroidManifest.xml base/resources.pb -d "$BASE"
+          (cd "$BASE" && zip -q base.apk AndroidManifest.xml resources.pb)
+          BUNDLE=$(requested "$BASE/base.apk")
+          echo "Bundle for Google Play requests: ${BUNDLE:-nothing}"
+          if [ -n "$BUNDLE" ]; then
+            echo "::error::The bundle for Google Play should request no permission."
+            exit 1
+          fi
 
       # ── 8. Offline web app for Windows PCs without internet ───────────
       # Deliberately in the same job as APK/AAB: a second workflow trying to
@@ -144,10 +185,16 @@ jobs:
           # main.dart.js and canvaskit stay 'pending' because our just-evicted
           # worker never resolves its respondWith promises). Our sw.js handles
           # the caching entirely — Flutter needs no second worker for it.
+          #
+          # UPDATE_CHANNEL=windows: this package never asks a server. It points
+          # out its own age instead, hence the date (of the commit, so that two
+          # builds of the same tag stay identical).
           flutter build web --release \
             --no-web-resources-cdn \
             --base-href / \
-            --pwa-strategy=none
+            --pwa-strategy=none \
+            --dart-define=UPDATE_CHANNEL=windows \
+            --dart-define=BUILD_DATE="$(git log -1 --format=%cs)"
 
       # Two substitutions in the shipped sw.js:
       #

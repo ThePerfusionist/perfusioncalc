@@ -391,6 +391,19 @@ def check_privacy_pair() -> None:
     else:
         ok(f"both versions carry the same date ({d_md.group(1)})")
 
+    # The HTML page carries the date four times: static, and in the script per
+    # language. The English one was forgotten in v0.4.51 and stayed a day old
+    # until v0.4.56.
+    day, month, year = d_md.group(1).split(".")
+    names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    english = f"Last updated: {int(day)} {names[int(month) - 1]} {year}"
+    stale = [d for d in re.findall(r"Stand: ([0-9.]+)", html) if d != d_md.group(1)]
+    if english not in html or stale:
+        fail("Privacy policy", f"web/privacy.html: expected {english!r} and no other "
+                               f"German date, found {stale or 'another English one'}")
+    else:
+        ok("the English date of the page agrees")
+
     n_md = len(re.findall(r"^## \d+\.", md, re.M)) // 2   # DE + EN
     n_html = len(re.findall(r"<h2>\d+\.", html)) // 2
     if n_md != n_html:
@@ -978,6 +991,74 @@ def check_bundled_fonts() -> None:
         ok("the CSP of the app allows no other origin")
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# 21. Update check: permission, build marks and service worker belong together
+#     v0.4.56 gave the APK the INTERNET permission, but not the bundle for
+#     Google Play. The privacy policy, the notice in the app and the Play data safety
+#     form all rest on this split, but it is spread over Gradle, two
+#     manifests and three workflows. And if sw.js answered version.json from
+#     its cache, the web app would never notice a new version.
+# ═══════════════════════════════════════════════════════════════════════════
+def check_update_channels() -> None:
+    section("Update check")
+
+    def permissions(rel: str) -> list[str]:
+        source = re.sub(r"<!--.*?-->", "", read(rel), flags=re.S)
+        return re.findall(r"<uses-permission[^>]*android:name=\"([^\"]+)\"", source)
+
+    problems = []
+    main_manifest = permissions("android/app/src/main/AndroidManifest.xml")
+    if main_manifest:
+        problems.append(f"the main manifest requests {main_manifest}, Google Play would get it")
+    apk_manifest = permissions("android/app/src/apk/AndroidManifest.xml")
+    if apk_manifest != ["android.permission.INTERNET"]:
+        problems.append(f"src/apk/AndroidManifest.xml requests {apk_manifest}")
+    gradle = read("android/app/build.gradle.kts")
+    if not re.search(r'if \(updateChannel != "play"\) \{\s*sourceSets\.getByName\("release"\)'
+                     r'\.manifest\.srcFile\("src/apk/AndroidManifest\.xml"\)', gradle):
+        problems.append("build.gradle.kts no longer keeps src/apk out of UPDATE_CHANNEL=play")
+    if not re.search(r'if \(updateChannel != "play" &&.*?startsWith\("bundle"\).*?'
+                     r'throw GradleException', gradle, re.S):
+        problems.append("build.gradle.kts no longer refuses a bundle without UPDATE_CHANNEL=play")
+
+    def build_commands(rel: str) -> dict[str, str]:
+        """target -> complete command, continuation lines joined, comments dropped"""
+        source = "\n".join(l for l in read(rel).splitlines()
+                           if not l.lstrip().startswith("#"))
+        source = re.sub(r"\\\n\s*", " ", source)
+        return {m.group(1): m.group(0)
+                for m in re.finditer(r"flutter build (\w+)[^\n]*", source)}
+
+    release = build_commands(".github/workflows/release.yml")
+    offline = build_commands(".github/workflows/offline-bundle.yml")
+    deploy = build_commands(".github/workflows/deploy.yml")
+    for where, command, channel in (
+            ("release.yml, APK", release.get("apk", ""), "apk"),
+            ("release.yml, bundle", release.get("appbundle", ""), "play"),
+            ("release.yml, offline package", release.get("web", ""), "windows"),
+            ("offline-bundle.yml", offline.get("web", ""), "windows")):
+        if not re.search(rf"--dart-define=UPDATE_CHANNEL={channel}\b", command):
+            problems.append(f"{where}: UPDATE_CHANNEL={channel} is missing")
+        if channel == "windows" and "--dart-define=BUILD_DATE=" not in command:
+            problems.append(f"{where}: BUILD_DATE is missing, the package would never "
+                            f"point out its age")
+    if "UPDATE_CHANNEL" in deploy.get("web", ""):
+        problems.append("deploy.yml: the web site needs no UPDATE_CHANNEL")
+
+    if "if (url.pathname.endsWith('/version.json')) return;" not in read("web/sw.js"):
+        problems.append("web/sw.js no longer lets version.json through to the server")
+    for wf in ("deploy.yml", "release.yml", "offline-bundle.yml"):
+        if "'version.json'" in read(f".github/workflows/{wf}"):
+            problems.append(f"{wf} takes version.json out of the precache, the app reads "
+                            f"from there which build is stored")
+
+    if problems:
+        fail("Update check", "\n        ".join(problems))
+    else:
+        ok("INTERNET for the APK, not for Google Play, every build is marked, "
+           "sw.js lets version.json through")
+
+
 CHECKS = (check_version, check_test_count, check_i18n,
           check_sw_placeholders, check_sw_syntax, check_combined_report,
           check_defaults_not_in_pdf, check_listeners, check_code_hygiene,
@@ -985,7 +1066,8 @@ CHECKS = (check_version, check_test_count, check_i18n,
           check_unreferenced_web_files, check_sdk_table,
           check_lockfile, check_check_count, check_source_refs,
           check_published_strings, check_workflows,
-          check_intended_purpose, check_bundled_fonts)
+          check_intended_purpose, check_bundled_fonts,
+          check_update_channels)
 
 
 def main() -> int:

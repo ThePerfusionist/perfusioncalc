@@ -27,7 +27,7 @@ Or simply use `py -3`; the launcher is not shadowed by the aliases.
 ### `tool/verify/consistency_check.py`
 
 Cross-language guarantees — Dart against YAML, Dart against JavaScript, code
-against documentation. 20 checks, each standing for a defect documented
+against documentation. 21 checks, each standing for a defect documented
 in `PROJECT_STATE.md` § 7:
 
 | Check | Defect it prevents |

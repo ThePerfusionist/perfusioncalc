@@ -1,5 +1,6 @@
-import java.util.Properties
 import java.io.FileInputStream
+import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -14,8 +15,39 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// How this build is published: --dart-define=UPDATE_CHANNEL=apk|play. Without
+// it an APK counts as "apk", so a local build behaves like the published one.
+// Flutter hands the defines over as a comma-separated list of base64 strings.
+// The same define decides in Dart whether the app looks for updates, so the
+// permission and the code that needs it cannot drift apart.
+val updateChannel = (project.findProperty("dart-defines") as String?).orEmpty()
+    .split(",")
+    .filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it)) }
+    .firstOrNull { it.startsWith("UPDATE_CHANNEL=") }
+    ?.substringAfter("=")
+
+// A bundle goes to Google Play, and Play allows no update check of our own.
+// Nobody notices a forgotten define there before the review does, hence no
+// default but a refusal.
+if (updateChannel != "play" &&
+    gradle.startParameter.taskNames.any { it.substringAfterLast(":").startsWith("bundle") }
+) {
+    throw GradleException(
+        "An app bundle is meant for Google Play. Build it with: " +
+        "flutter build appbundle --release --dart-define=UPDATE_CHANNEL=play"
+    )
+}
+
 android {
     namespace = "com.perfusioncalc"
+
+    // INTERNET for the update check. The version for Google Play requests no
+    // permission at all.
+    if (updateChannel != "play") {
+        sourceSets.getByName("release").manifest.srcFile("src/apk/AndroidManifest.xml")
+    }
+
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

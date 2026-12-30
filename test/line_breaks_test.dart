@@ -24,6 +24,7 @@ import 'package:perfusion_calc/models/example_case.dart';
 import 'package:perfusion_calc/models/favourite_tabs.dart';
 import 'package:perfusion_calc/models/intro_state.dart';
 import 'package:perfusion_calc/models/unit_settings.dart';
+import 'package:perfusion_calc/models/update_check.dart';
 import 'package:perfusion_calc/screens/hypothermia_screen.dart';
 import 'package:perfusion_calc/utils/line_breaks.dart';
 import 'package:perfusion_calc/widgets/common.dart' show SourceButton;
@@ -31,6 +32,7 @@ import 'package:perfusion_calc/widgets/reference_table.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'shown_text.dart';
+import 'update_check_test.dart' show FakePlatform;
 
 /// The lines of [p] as they are drawn. RenderParagraph does not tell, so the
 /// same text is laid out once more with the same settings.
@@ -178,8 +180,63 @@ Future<void> _walk(WidgetTester tester, AppLocale loc, double width, double scal
       await tester.pumpAndSettle();
     }
   }
+  await _walkUpdates(tester, faults);
   expect(tester.takeException(), isNull);
   expect(faults, isEmpty, reason: faults.join('\n'));
+}
+
+/// Hints, dialogs and menu row of the update check, once for every way the
+/// app is published.
+Future<void> _walkUpdates(WidgetTester tester, Set<String> faults) async {
+  final original = UpdateCheck.instance;
+  addTearDown(() => UpdateCheck.instance = original);
+  Future<void> tap(Finder f) async {
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  await IntroState.instance.markSeen();
+  for (final channel in UpdateChannel.values) {
+    if (channel == UpdateChannel.none) continue;
+    await tester.pumpWidget(const SizedBox());
+    final server = FakePlatform('10.12.34');
+    final check = UpdateCheck.instance = UpdateCheck(
+        channel: channel, platform: server, buildDate: '2020-01-01');
+    final where = 'updates, ${channel.name}';
+    await tester.pumpWidget(const PerfusionCalcApp());
+    await tester.pumpAndSettle();
+    await tap(find.text(t('disclaimer_understand')));
+    _collect(tester, '$where, strip', faults);
+    if (channel == UpdateChannel.apk) {
+      await tap(find.text(t('update_yes')));
+      _collect(tester, '$where, switching on', faults);
+      await tap(find.text(t('update_on_confirm')));
+      _collect(tester, '$where, strip', faults);
+      await tap(find.byTooltip(t('a11y_open_menu')));
+      await tap(find.text(t('intro_menu')));
+      _collect(tester, '$where, guide, yes', faults);
+      await tap(find.text(t('update_no')));
+      _collect(tester, '$where, guide, no', faults);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+    await tap(find.byTooltip(t('a11y_open_menu')));
+    _collect(tester, '$where, menu', faults);
+    if (check.hasSwitch) {
+      await tap(find.byType(Switch));
+      _collect(tester, '$where, switching off', faults);
+      await tap(find.text(t('update_off_keep')));
+    }
+    for (final answer in ['10.12.34', kAppVersion, null]) {
+      server.latest = answer;
+      if (find.byType(Drawer).evaluate().isEmpty) {
+        await tap(find.byTooltip(t('a11y_open_menu')));
+      }
+      await tap(find.descendant(of: find.byType(Drawer), matching: find.byIcon(Icons.update)));
+      _collect(tester, '$where, dialog, $answer', faults);
+      await tap(find.text(t('close')));
+    }
+  }
 }
 
 Future<void> _pumpHypothermia(WidgetTester tester, double width, double scale) async {

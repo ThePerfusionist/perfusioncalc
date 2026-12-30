@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, visibleForTesting, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
@@ -24,16 +26,18 @@ import 'models/favourite_tabs.dart';
 import 'models/intro_state.dart';
 import 'models/transfusion_settings.dart';
 import 'models/unit_settings.dart';
+import 'models/update_check.dart';
 import 'widgets/tab_help.dart';
+import 'widgets/update_hint.dart';
 import 'i18n/app_strings.dart';
 import 'i18n/material_labels.dart';
 import 'theme/app_theme.dart';
-import 'utils/external_link.dart';
 import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
-    kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection, DialogTitle, kDialogInset;
+    kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection, DialogTitle, kDialogInset, openLinkOrCopy,
+    privacyPolicyUri;
 
-const kAppVersion = '0.4.55';
+const kAppVersion = '0.4.56';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -46,6 +50,7 @@ void main() async {
   await UnitSettings.instance.load();
   await FavouriteTabs.instance.load();
   await IntroState.instance.load();
+  await UpdateCheck.instance.load();
   runApp(const PerfusionCalcApp());
 }
 
@@ -189,6 +194,7 @@ class _MainScreenState extends State<MainScreen>
     // active highlight in the drawer.
     _tabController.addListener(_onTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
+    UpdateCheck.instance.start();
   }
 
   /// First start: the short guide, language selection included, then the
@@ -237,6 +243,13 @@ class _MainScreenState extends State<MainScreen>
     ThemeNotifier.instance.handlePlatformBrightnessChanged();
   }
 
+  /// Back in the foreground: a check that is due, or found no connection
+  /// earlier, gets its next chance.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(UpdateCheck.instance.checkIfDue());
+  }
+
   int _lastTabIndex = 0;
   void _onTabChanged() {
     final idx = _tabController.index;
@@ -250,6 +263,7 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void dispose() {
+    UpdateCheck.instance.stop();
     ExampleCase.instance.removeListener(_onExampleChanged);
     ExampleCase.instance.detach();
     FavouriteTabs.instance.removeListener(_onFavouritesChanged);
@@ -335,12 +349,15 @@ class _MainScreenState extends State<MainScreen>
           _iRow(Icons.smart_toy_outlined,  t('info_created'), t('info_created_value')),
           const SizedBox(height: 10),
           _iRow(Icons.code,                t('info_github'),  'github.com/ThePerfusionist/perfusioncalc',
-              onTap: () => _openFromInfo(ctx, Uri.https('github.com', '/ThePerfusionist/perfusioncalc'),
-                  'https://github.com/ThePerfusionist/perfusioncalc')),
+              onTap: () => openLinkOrCopy(context, Uri.https('github.com', '/ThePerfusionist/perfusioncalc'),
+                  dialog: ctx)),
           const SizedBox(height: 10),
           _iRow(Icons.mail_outline,        t('info_contact'), 'perfusioncalc@unbox.at',
-              onTap: () => _openFromInfo(ctx, Uri(scheme: 'mailto', path: 'perfusioncalc@unbox.at'),
-                  'perfusioncalc@unbox.at')),
+              onTap: () => openLinkOrCopy(context, Uri(scheme: 'mailto', path: 'perfusioncalc@unbox.at'),
+                  dialog: ctx)),
+          const SizedBox(height: 10),
+          _iRow(Icons.privacy_tip_outlined, t('info_privacy'), 'perfusioncalc.de/privacy.html',
+              onTap: () => openLinkOrCopy(context, privacyPolicyUri, dialog: ctx)),
           ]),
         ))),
         actions: [TextButton(
@@ -348,20 +365,6 @@ class _MainScreenState extends State<MainScreen>
           child: Text(t('close'), style: TextStyle(color: kGold)),
         )],
       ),
-    );
-  }
-
-  /// Opens a link from the info dialog. If nothing on the device can open it
-  /// (no mail program, say), the address goes to the clipboard instead, so
-  /// the tap is never without effect. The dialog closes first in that case:
-  /// a SnackBar would otherwise sit behind its barrier.
-  Future<void> _openFromInfo(BuildContext dialogContext, Uri uri, String address) async {
-    if (await openExternalLink(uri)) return;
-    await Clipboard.setData(ClipboardData(text: address));
-    if (dialogContext.mounted) Navigator.pop(dialogContext);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${t('link_open_failed')}: $address'), duration: const Duration(seconds: 6)),
     );
   }
 
@@ -517,11 +520,11 @@ class _MainScreenState extends State<MainScreen>
               },
             ),
           ),
-          // ── Below the tab list: two rows, no more (v0.4.50) ───────────────
+          // ── Below the tab list: actions, updates, settings (v0.4.50) ──────
           // The menu is for navigating. Everything else used to take half of
-          // it on a phone, so it is kept to one row of actions and one row
-          // of settings. Labels shrink instead of wrapping, which also keeps
-          // the height the same at every system font size.
+          // it on a phone, so it is kept to one row each. Labels shrink
+          // instead of wrapping, which also keeps the height the same at
+          // every system font size. The update row came with v0.4.56.
           Divider(color: kDivider, height: 1),
           Row(children: [
             _drawerAction(Icons.picture_as_pdf_outlined, t('combined_report_short'),
@@ -530,6 +533,13 @@ class _MainScreenState extends State<MainScreen>
             _drawerAction(Icons.abc, t('glossary_title'), () => showGlossary(context)),
           ]),
           Divider(color: kDivider, height: 1),
+          if (UpdateCheck.instance.channel != UpdateChannel.none) ...[
+            UpdateMenuRow(onOpen: () {
+              Navigator.pop(context);
+              unawaited(showUpdateDialog(context));
+            }),
+            Divider(color: kDivider, height: 1),
+          ],
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             child: Row(children: [
@@ -744,23 +754,28 @@ class _MainScreenState extends State<MainScreen>
         ),
       ),
       body: _webResponsiveBody(
-        TabBarView(
-          controller: _tabController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            for (final tab in _tabs)
-              // The banner slot is always there, so the screen below keeps
-              // its State when the example is filled in or removed.
-              Column(key: ValueKey(tab.key), children: [
-                ExampleBanner(tabKey: tab.key),
-                Expanded(child: _screenFor(tab.key)),
-              ]),
-          ],
-        ),
+        Column(children: [
+          UpdateBanner(),
+          Expanded(child: _tabViews()),
+        ]),
       ),
       ),
     );
   }
+
+  Widget _tabViews() => TabBarView(
+        controller: _tabController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          for (final tab in _tabs)
+            // The banner slot is always there, so the screen below keeps
+            // its State when the example is filled in or removed.
+            Column(key: ValueKey(tab.key), children: [
+              ExampleBanner(tabKey: tab.key),
+              Expanded(child: _screenFor(tab.key)),
+            ]),
+        ],
+      );
 
   // ── Responsive wrapper: constrains width on wide screens (web/tablet) ─────
   Widget _webResponsiveBody(Widget child) {

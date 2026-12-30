@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.55+77 · 12 tabs · **450 tests** (21 files, incl. widget tests) · i18n complete
+**State:** v0.4.56+78 · 12 tabs · **492 tests** (22 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -27,7 +27,7 @@ EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 ### Standard verification after every change
 
 ```bash
-python3 tool/verify/consistency_check.py     # 20 cross-language checks
+python3 tool/verify/consistency_check.py     # 21 cross-language checks
 flutter analyze && flutter test              # assistant before delivery, maintainer before the push
 ```
 
@@ -77,6 +77,7 @@ lib/
     example_case.dart                example patient: fill, restore, PDF marking
     favourite_tabs.dart              persisted favourites + tab order
     intro_state.dart                 "short guide shown" flag
+    update_check.dart                when to look for a new version, what to show (§ 7.5ac)
     finck_cannula_tables.dart        Finck 2025 V-A/V-V cannula tables (transcribed)
   i18n/app_strings.dart  EN/DE maps + t() helper + LocaleNotifier
   i18n/glossary.dart     list of abbreviations, EN/DE
@@ -88,11 +89,13 @@ lib/
                          PdfExportButton, SourceButton, AppSources, colour tokens
   widgets/tab_help.dart  "?" help per tab + example patient banner
   widgets/unit_cards.dart  UnitInputCard, UnitResultCard, RebuildOnUnitChange
+  widgets/update_hint.dart  update strip, menu row with switch, dialogs
   utils/                 pdf_export, step_clamp, decimal_input_formatter,
-                         external_link, line_breaks
+                         external_link, line_breaks,
+                         update_platform (interface, _io: GitHub, _web: version.json)
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    21 files, 450 tests
+test/                    22 files, 492 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -259,7 +262,10 @@ its protocol-specific pressure instead.
 | **Nadler instead of the weight-only blood volume approximation** | done in v0.4.54, see § 7.5y. Height is now a mandatory input for the blood volume and the expected Hb/Hct. Open within it: the BMI threshold of 30 for the second card is set, not derived, and the approach over the lean body mass (Boer 1984) was not pursued because the conversion factor could not be verified against the primary text. |
 | **Play Store closed testing** (20 testers / 14 days) | paused by the maintainer until the legal questions are settled (December 2026). Package `com.perfusioncalc`, `versionCode` must increase strictly. |
 | **Play Store listing icon** | open since v0.4.44: upload `assets/branding/play-store-icon-512.png` under *Store listing → App icon*. The launcher icon inside the app bundle does not update the listing. |
-| **Play Data safety form** | fill in using `docs/PLAY_DATA_SAFETY.md`. Category **Education**, not Medical. |
+| **Play Data safety form** | fill in using `docs/PLAY_DATA_SAFETY.md`. Category **Education**, not Medical. Upload the `.aab`, never the `.apk`: only the APK has `INTERNET`. |
+| **Update check: consent** | for the lawyer to look at: wording of the question and the notice, and that the web app needs none. See `docs/UPDATE_CHECK_PRIVACY.md`, section 6. |
+| **Update check on real devices** | the request to GitHub was tested against a stand-in, not against github.com (blocked in the cloud session). To confirm on an emulator or phone, a local build is enough: "Check for updates". The home screen version on an iPhone or iPad is untested as well, Chromium passed. |
+| **Android developer verification** | from 2027 Google wants every app registered by a verified developer, APKs outside Play included, before it can be installed or updated. To check in the Play Console whether `com.perfusioncalc` is registered with the key of the APK. |
 | **RBC unit haematocrit 0.55** | deliberately left as is. Configurable in the pediatric tab since v0.4.4 and printed in the PDF. |
 | **Postal address in the privacy policy** | deliberately omitted by the controller. Art. 13(1)(a) GDPR formally requires it. |
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
@@ -1356,6 +1362,94 @@ and the offline bundle.
 Version 0.4.53+75. Verified with Flutter 3.50.2: `flutter analyze` without
 findings, 391 tests green, consistency check 20/20.
 
+### 7.5ac Update check (v0.4.56)
+
+Request of 30 December 2026: every version should look for updates by itself and
+tell the user, the web app on the home screen included; once a week, and without a
+connection at the next opportunity. Planned first, then decided by the maintainer:
+the APK gets the `INTERNET` permission, the offline package goes by its age, there is
+a switch in the menu, switching it off warns of the consequences, and the menu offers
+a check by hand. At first the check was to be on by default. After trying the first
+delivery he asked for a choice next to the language selection, with a privacy notice
+and links for a yes; that replaces the default for the APK.
+
+**This ends the rule "the release build requests no permission"** (§ 7.5p), for the
+APK alone. The bundle for Google Play still requests none: Play updates
+by itself, and its policy (Device and Network Abuse) forbids any other way. One
+define, `UPDATE_CHANNEL`, decides both in Dart and in Gradle, so code and permission
+cannot drift apart. Check 21 guards the split, the release workflow verifies the
+finished files.
+
+In the first delivery an unmarked build stayed silent, without a row in the menu. The
+maintainer builds the APK himself to try it out, and found nothing there. Now an
+unmarked APK behaves like the published one, and Gradle refuses an app bundle that is
+not marked `play`: the mistake that matters is caught, the harmless one is none.
+
+**Who is asked.** Only the APK contacts somebody new, so only the APK asks: on the first
+page of the short guide, under the language, or in a strip above the tabs for everybody
+who has seen the guide in an older version. Nothing is preselected, a preselected yes
+would be no consent. The web app asks nothing: its browser fetches new versions at
+start-up anyway, a "No" would be a promise it cannot keep.
+
+**How each build finds out**
+
+- *Web:* `version.json`, which `flutter build web` writes anyway, from its own
+  server. `sw.js` lets that one file through; from the cache it would always name
+  the stored version. The copy in the precache is put to use: it tells which build
+  a reload would start.
+- *APK:* a HEAD request to `releases/latest`. GitHub answers with a redirect to
+  `releases/tag/vX.Y.Z`, and that address already is the answer. No API (limited per
+  IP address, a problem behind a hospital network), no extra file in the release.
+  Not the web site: it has a new version as soon as `main` is pushed, the APK exists
+  only after the tag.
+- *Offline package:* `BUILD_DATE`, the date of the commit.
+
+**What the measurement showed.** The switch from 0.4.54 to 0.4.55 was replayed in
+Chromium with the published builds. The web app did update by itself, but the first
+start after a deployment still ran the old version (`main.dart.wasm` comes
+cache-first), and an app left open never looked at all. The hint closes both gaps.
+Reloading everything network-first instead was not considered: it would mix two
+versions while the new one is still being stored.
+
+**A bug only the browser showed.** All unit tests were green, but the hint never
+appeared: the code waited for `controllerchange` and then looked into the cache.
+The event comes when the new worker becomes active, *before* its `activate` handler
+has deleted the old cache, so `caches.match()` still found the old version, and no
+second event followed. It now looks once a second. Same lesson as rule 4 in § 7.6:
+service worker behaviour needs a browser.
+
+**Data protection.** The request transmits the IP address to GitHub, so the sentence
+"technically incapable of transmitting anything" now holds for the bundle only.
+Privacy policy, README, SECURITY.md and the Play notes say so. The German
+supervisory authorities name automatic update functions as a case that can need
+consent, so the automatic check of the APK rests on one. Record of processing, how the
+requirements for consent are met, and open questions: `docs/UPDATE_CHECK_PRIVACY.md`. The info dialog now links the privacy
+policy.
+
+**Rules for changes here**
+
+- Never reload or install without a tap. Entered values live in memory only.
+- The answer is a number. Links are fixed in the code, so that a tampered answer
+  can lead nobody elsewhere.
+- No request before a yes, no preselected answer, and "No" stays one tap.
+- No background job, no system notification: those went in v0.4.51 (§ 7.5p).
+- The hint informs about a version. No wording about safety of use or patients.
+
+Corrected in passing: the English date in `web/privacy.html` was a day behind the
+German one (check 10 now looks at it), and both policies still listed calcium among
+the switchable units.
+
+Tests 450 → 492. Version 0.4.56+78. Verified with Flutter 3.50.2: `flutter analyze`
+without findings, all tests green, consistency check 21/21; web builds of 0.4.56 and
+a pretended 0.4.57 in Chromium (open app, first start after a deployment, offline,
+without WasmGC, coming from the published 0.4.55). A package with an old build
+date showed its age and contacted `localhost` only. APK and bundle were built and the
+workflow step *Verify permissions* run on them: APK `INTERNET`, bundle nothing, and
+a bundle built without the mark is refused by Gradle. The first draft of that step
+searched the bundle for permission names as plain text and would have stopped every
+release: it found `android.permission.DUMP`, which protects a component of AndroidX
+and is not requested. Hence the detour over `aapt2`.
+
 ### 7.6 Rules for future audits
 
 1. **Do not implement a finding that declares a resource "unused" without a
@@ -1405,7 +1499,7 @@ findings, 391 tests green, consistency check 20/20.
 Built in v0.4.13 and extended since, because eleven rounds had checked the
 same invariants by hand.
 
-- **`tool/verify/consistency_check.py`** — 20 checks across language borders.
+- **`tool/verify/consistency_check.py`** — 21 checks across language borders.
   Each stands for a documented defect above. Exceptions are marked at the site
   with `// verify:ok <reason>` rather than weakening the rule.
 - **`tool/verify/coverage_report.py`** — evaluates `coverage/lcov.info`,

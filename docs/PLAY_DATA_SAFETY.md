@@ -1,7 +1,13 @@
 # Play Console — Data safety, cross-checked against the privacy policy
 
-**State:** v0.4.55+77 · checked against `privacy_policy.md`, `web/privacy.html`,
+**State:** v0.4.56+78 · checked against `privacy_policy.md`, `web/privacy.html`,
 `pubspec.yaml` and the release manifest.
+
+**This is about the bundle for Google Play only.** Since v0.4.56 the APK on GitHub is
+built differently: it looks for updates and has the `INTERNET` permission for that
+([UPDATE_CHECK_PRIVACY.md](UPDATE_CHECK_PRIVACY.md)). The bundle has neither the check
+nor the permission. Upload the `.aab` from the release and never the `.apk`, otherwise
+the answers below are false.
 
 A filling aid for *Play Console → App content → Data safety*. Each answer
 records what it rests on — divergence between the form and the privacy policy
@@ -25,8 +31,9 @@ Everything else for PerfusionCalc follows from that:
 | Store language, theme, del Nido ratio, Calafiore syringe composition, RBC haematocrit, selected units, favourite tabs, "short guide shown" flag in `SharedPreferences` | no | **no** |
 | Save a PDF through the system save dialog | no — the user picks the destination and the app never reads the file again | **no** |
 
-The strongest evidence sits in the manifest: **the release build requests no
-permission at all**, `INTERNET` included. (The merged manifest lists one entry,
+The strongest evidence sits in the manifest: **the bundle for Google Play requests no
+permission at all**, `INTERNET` included. The release workflow aborts if that changes
+(step *Verify permissions*). (The merged manifest lists one entry,
 AndroidX's app-internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It grants
 nothing and is never shown to the user.) An app without `INTERNET` is
 technically incapable of transmitting anything.
@@ -39,7 +46,7 @@ technically incapable of transmitting anything.
 
 | Question | Answer | Reason |
 |---|---|---|
-| Does your app collect or share any of the required user data types? | **No** | see above; no `INTERNET` permission in the release build |
+| Does your app collect or share any of the required user data types? | **No** | see above; no `INTERNET` permission in the bundle for Google Play |
 
 With "No" the follow-up questions on data types, purposes, encryption in
 transit and deletion mechanism disappear. The form is **still mandatory** —
@@ -169,8 +176,8 @@ Each line is a statement that has to agree in both documents.
 
 | Statement in the form | Covered in the privacy policy |
 |---|---|
-| No data collection | section 2: "collects no personal data"; section 3: values held in memory only |
-| No sharing with third parties | section 8 |
+| No data collection | section 2: "receives and stores no personal data"; section 3: values held in memory only; section 5: the version from Google Play has no `INTERNET` permission |
+| No sharing with third parties | section 8: GitHub only, and only for the web app and the APK from GitHub |
 | No advertising IDs | section 2 |
 | No account, no login | section 2 ("no sign-up, no user account") |
 | No deletion mechanism needed | sections 9 (no retention) and 10 (access requests answered in the negative for want of data) |

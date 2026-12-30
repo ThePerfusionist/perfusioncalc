@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SelectedContent;
-import 'package:flutter/services.dart' show TextInputFormatter;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, TextInputFormatter;
 
 import '../utils/decimal_input_formatter.dart';
+import '../utils/external_link.dart';
 import '../utils/line_breaks.dart';
 import '../utils/step_clamp.dart';
 import '../models/calculation_steps.dart' show CalcStep;
@@ -611,6 +612,30 @@ class DialogTitle extends StatelessWidget {
 /// both sides leaves a 360 dp phone 232 dp for the text, too little for long
 /// words, addresses and DOIs.
 const kDialogInset = EdgeInsets.symmetric(horizontal: 20, vertical: 24);
+
+/// The privacy policy. On the web the page next to the app: it is in the
+/// offline cache, and the offline package brings its own copy.
+Uri get privacyPolicyUri => kIsWeb
+    ? Uri.base.resolve('privacy.html')
+    : Uri.https('perfusioncalc.de', '/privacy.html');
+
+final Uri githubPrivacyUri = Uri.https('docs.github.com',
+    '/site-policy/privacy-policies/github-privacy-statement');
+
+/// Opens [uri] outside the app. If nothing on the device can open it (no mail
+/// program, say), the address goes to the clipboard instead, so the tap is
+/// never without effect. A [dialog] closes first in that case: the SnackBar
+/// would otherwise sit behind its barrier.
+Future<void> openLinkOrCopy(BuildContext context, Uri uri, {BuildContext? dialog}) async {
+  if (await openExternalLink(uri)) return;
+  final address = uri.scheme == 'mailto' ? uri.path : uri.toString();
+  await Clipboard.setData(ClipboardData(text: address));
+  if (dialog != null && dialog.mounted) Navigator.pop(dialog);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('${t('link_open_failed')}: $address'), duration: const Duration(seconds: 6)),
+  );
+}
 
 class SectionHeader extends StatelessWidget {
   final String title;

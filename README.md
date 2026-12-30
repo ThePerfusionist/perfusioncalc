@@ -4,13 +4,13 @@
 
 **An evidence-based learning app for cardiopulmonary bypass calculations**
 
-[![Version](https://img.shields.io/badge/version-0.4.55-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.4.56-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.47-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-450%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-492%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -187,10 +187,33 @@ The web version is a fully-featured PWA:
 - **Installable:** add to home screen on iOS, install button in Chrome/Edge on desktop
 - **App-like:** runs in standalone window, no browser chrome
 
+### 🔄 Updates
+
+The app points out new versions in a strip above the tabs. It never installs or
+reloads anything by itself, because entered values live in memory only.
+
+| Build | How it finds out |
+|---|---|
+| Web, home screen included | asks perfusioncalc.de at start-up, and weekly while it stays open |
+| Android APK | asks GitHub once a week, if the user said yes on the first start; neither answer is preselected |
+| Offline package for Windows | asks nobody, points out its age after six months |
+| Google Play | asks nobody, Play delivers the updates |
+
+Without a connection the check stays due until it succeeds. The menu has a switch for
+the automatic check and **Check for updates** for a check by hand. What is transmitted
+and on which legal basis: [docs/UPDATE_CHECK_PRIVACY.md](docs/UPDATE_CHECK_PRIVACY.md).
+
+The way a build is published is set at build time with
+`--dart-define=UPDATE_CHANNEL=apk|play|windows` (plus `BUILD_DATE=YYYY-MM-DD` for the
+offline package). An APK built without it behaves like the published one. An app bundle
+is refused without `UPDATE_CHANNEL=play`, because Google Play allows no update check of
+its own.
+
 ### 🔒 Release Build Notes
 
-The release build requests **no Android permission at all** (`INTERNET` included)
-and is excluded from
+The APK requests one Android permission, `INTERNET`, for the update check.
+The bundle for Google Play requests **none at all**. The release workflow verifies both
+on the finished files. Both are excluded from
 Google cloud backup and device-to-device transfer. Release signing is mandatory
 in CI: if the keystore secret is missing, the workflow aborts rather than
 producing debug-signed artifacts under a release name.
@@ -201,15 +224,14 @@ Tested in privacy-focused browsers (Ungoogled Chromium, Brave on Aggressive Shie
 LibreWolf) with WebGL disabled. On the web, images use `Image.network` with
 `webHtmlElementStrategy: prefer` to render via native `<img>` tags in the DOM,
 working in any browser regardless of CanvasKit availability; on Android and iOS the
-same widget loads from the asset bundle directly, since the release build has no
-network permission at all.
+same widget loads from the asset bundle directly and needs no network.
 
 With WebGL unavailable, Flutter falls back to CPU rendering and logs a warning.
 Drawing is slower, the calculations are unaffected.
 
 ### 🧪 Tests and Verification
 
-**450 tests** across 21 files. Most verify the formulas against published
+**492 tests** across 22 files. Most verify the formulas against published
 reference values:
 - BSA (DuBois), CO, blood volume (Nadler, Lemmens in obesity)
 - CaO₂/CvO₂/DO₂i/VO₂/O₂-ER (Hüfner/Ranucci) with goal-directed perfusion threshold,
@@ -240,7 +262,7 @@ span languages — Dart against YAML, Dart against JavaScript, code against
 documentation:
 
 ```bash
-python3 tool/verify/consistency_check.py     # 20 cross-cutting checks
+python3 tool/verify/consistency_check.py     # 21 cross-cutting checks
 python3 tool/verify/coverage_report.py       # untested files first
 ```
 
@@ -505,7 +527,7 @@ Verify with `flutter doctor -v` — the *Android toolchain* section should repor
 | **Debug APK** | `flutter build apk --debug` | Quick test on your own device, includes debug symbols |
 | **Release APK (universal)** | `flutter build apk --release` | One APK for all CPU architectures (~ 60 MB, easiest to share) |
 | **Release APK (split per ABI)** | `flutter build apk --release --split-per-abi` | Three smaller APKs (arm64-v8a / armeabi-v7a / x86_64), pick the one matching your device |
-| **App Bundle** *(Play Store only)* | `flutter build appbundle --release` | `.aab` file for Google Play upload — **do not use for sideloading** |
+| **App Bundle** *(Play Store only)* | `flutter build appbundle --release --dart-define=UPDATE_CHANNEL=play` | `.aab` file for Google Play upload — **do not use for sideloading** |
 
 For most users, the **universal release APK** is the right choice:
 
@@ -665,6 +687,7 @@ lib/
 │   ├── favourite_tabs.dart         # Persisted favourites, tab order
 │   ├── intro_state.dart            # "Short guide shown" flag
 │   ├── ranges.dart                 # Plausibility ranges for input validation
+│   ├── update_check.dart           # When to look for a new version, what to show
 │   └── unit_settings.dart          # Selectable display units (kPa, g/l, mmol/l, WU), limits
 ├── theme/
 │   └── app_theme.dart              # ThemeNotifier (Light/Dark/System) + ThemeData
@@ -688,6 +711,7 @@ lib/
 │   ├── external_link.dart          # Opens browser / mail program (info dialog)
 │   ├── line_breaks.dart            # Keeps number and unit, ranges etc. on one line
 │   ├── step_clamp.dart             # Limits of the ± buttons
+│   ├── update_platform*.dart       # Asks the web server or GitHub for the latest version
 │   ├── pdf_export.dart             # Central PDF generator (Roboto-based)
 │   ├── pdf_download_web.dart       # Browser download via Blob + <a download>
 │   └── pdf_download_stub.dart      # Mobile/desktop save dialog (file_picker)
@@ -695,6 +719,7 @@ lib/
     ├── common.dart                 # InputCard, ResultCard, SourceButton, PdfExportButton,
     │                               #   BrowserSafeImage, AppSources, theme colour tokens
     ├── tab_help.dart               # "?" help per tab + example patient banner
+    ├── update_hint.dart            # Update strip, menu row, dialogs
     ├── unit_cards.dart             # InputCard/ResultCard with unit switch
     ├── reference_table.dart        # Small reference table, columns fitted to their content
     └── frozen_column_table.dart    # Wide reference table with a fixed first column
@@ -711,6 +736,7 @@ test/
 ├── cardioplegia_*_test.dart, transfusion_settings_test.dart, unit_settings_test.dart,
 │   theme_notifier_test.dart        # Persisted settings, unit switches
 ├── decimal_input_formatter_test.dart, input_card_stepper_test.dart, step_clamp_test.dart
+├── update_check_test.dart          # Who asks which server when, hints, switch, dialogs
 ├── onboarding_test.dart, info_dialog_test.dart, source_dialog_test.dart,
 │   resistances_screen_test.dart, tabs_test.dart   # Screens and dialogs
 ├── line_breaks_test.dart           # No split words, units or ranges anywhere in the app
@@ -763,10 +789,11 @@ real patient.
 
 ## 🔒 Privacy
 
-PerfusionCalc collects no personal data: no accounts, no analytics, no tracking,
-no advertising identifiers, no third-party sharing. Values you enter are held in
-memory only and are never persisted or transmitted; the Android release build
-declares no `INTERNET` permission at all.
+The developer receives and stores no personal data: no accounts, no analytics, no
+tracking, no advertising identifiers. Values you enter are held in memory only and are
+never persisted or transmitted. Loading the web app and the weekly update check of the
+Android APK go through GitHub, which processes the IP address. The APK asks for consent
+first, and the version for Google Play has no network permission at all.
 
 Full policy: [privacy_policy.md](privacy_policy.md) ·
 online at [perfusioncalc.de/privacy.html](https://perfusioncalc.de/privacy.html)

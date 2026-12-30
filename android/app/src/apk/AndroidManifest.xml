@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Merged into the release build of the APK, not into the bundle for Google
+  Play (android/app/build.gradle.kts, UPDATE_CHANNEL).
+
+  INTERNET is there for one purpose: asking GitHub once a week which release
+  is the latest, if the user agreed (lib/utils/update_platform_io.dart). The
+  app bundle for Google Play does not get it, Play delivers the updates
+  itself. Reasoning and legal basis: docs/UPDATE_CHECK_PRIVACY.md.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+</manifest>

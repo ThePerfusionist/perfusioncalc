@@ -46,7 +46,11 @@ HINWEISE
       Der Server muss weiterhin laufen.
 
   Aktualisieren
-      Neues Paket herunterladen und den Ordner ersetzen.
+      Neues Paket herunterladen und den Ordner ersetzen:
+      github.com/ThePerfusionist/perfusioncalc/releases
+      Das Programm fragt nie selbst im Internet nach. Es weist nach
+      sechs Monaten darauf hin, dass es aelter ist. Der Hinweis laesst
+      sich unten im Menue abschalten.
 
 
 Nur fuer Ausbildung und Training, nicht fuer die Anwendung am Patienten.

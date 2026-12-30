@@ -65,10 +65,14 @@ jobs:
           # main.dart.js and canvaskit stay 'pending' because our just-evicted
           # worker never resolves its respondWith promises). Our sw.js handles
           # the caching entirely — Flutter needs no second worker for it.
+          #
+          # UPDATE_CHANNEL and BUILD_DATE: see the same step in release.yml.
           flutter build web --release \
             --no-web-resources-cdn \
             --base-href / \
-            --pwa-strategy=none
+            --pwa-strategy=none \
+            --dart-define=UPDATE_CHANNEL=windows \
+            --dart-define=BUILD_DATE="$(git log -1 --format=%cs)"
 
       # Two substitutions in the shipped sw.js:
       #

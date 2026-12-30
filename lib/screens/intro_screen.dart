@@ -5,14 +5,21 @@
 // any time.
 //
 // The language comes first so everything after it, disclaimer included, is
-// already in the chosen language.
+// already in the chosen language. The APK asks one more thing on that page:
+// may it look for updates on GitHub (v0.4.56)? Neither answer is preselected.
+// The other builds have nothing to ask, see models/update_check.dart.
+
+import 'dart:async' show unawaited;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../i18n/app_strings.dart';
+import '../models/intro_state.dart';
+import '../models/update_check.dart';
 import '../theme/app_theme.dart';
 import '../utils/line_breaks.dart';
 import '../widgets/common.dart';
+import '../widgets/update_hint.dart';
 
 /// [animated] is off at start-up: a transition would show the calculator
 /// behind the guide for a moment.
@@ -62,6 +69,17 @@ class _IntroScreenState extends State<IntroScreen> {
   /// 0 = language, 1.._pages.length = the guide.
   int _page = 0;
 
+  /// Whether the first page has a second question.
+  final bool _asksForUpdates = UpdateCheck.instance.channel == UpdateChannel.apk;
+
+  /// The answers on the first page, null while open. Opened from the menu the
+  /// guide shows what is set already.
+  AppLocale? _language = IntroState.instance.seen ? LocaleNotifier.instance.current : null;
+  bool? _updates =
+      UpdateCheck.instance.needsChoice ? null : UpdateCheck.instance.automatic;
+
+  final GlobalKey _updateNote = GlobalKey();
+
   @override
   void dispose() {
     _controller.dispose();
@@ -75,8 +93,38 @@ class _IntroScreenState extends State<IntroScreen> {
 
   Future<void> _choose(AppLocale locale) async {
     await LocaleNotifier.instance.setLocale(locale);
-    if (mounted) _goTo(1);
+    if (!mounted) return;
+    if (_asksForUpdates) {
+      setState(() => _language = locale);
+    } else {
+      _goTo(1);
+    }
   }
+
+  void _chooseUpdates(bool on) {
+    setState(() => _updates = on);
+    // On a small phone the text below would be off screen, and with it what
+    // the answer means.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final note = _updateNote.currentContext;
+      if (note != null && note.mounted) {
+        unawaited(Scrollable.ensureVisible(note,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+            duration: const Duration(milliseconds: 200)));
+      }
+    });
+  }
+
+  /// The answer counts on leaving the first page, not on the first tap: what
+  /// it means has been on screen by then.
+  void _pageChanged(int page) {
+    if (_page == 0 && _asksForUpdates && _updates != null) {
+      unawaited(UpdateCheck.instance.setAutomatic(_updates!));
+    }
+    setState(() => _page = page);
+  }
+
+  bool get _firstPageDone => !_asksForUpdates || (_language != null && _updates != null);
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -96,7 +144,11 @@ class _IntroScreenState extends State<IntroScreen> {
                     Expanded(
                       child: PageView(
                         controller: _controller,
-                        onPageChanged: (p) => setState(() => _page = p),
+                        // Swiping past an open question is no answer.
+                        physics: _page == 0 && !_firstPageDone
+                            ? const NeverScrollableScrollPhysics()
+                            : null,
+                        onPageChanged: _pageChanged,
                         children: [
                           _scrollable(_languagePage()),
                           for (final page in _pages) _scrollable(_guidePage(page)),
@@ -143,27 +195,86 @@ class _IntroScreenState extends State<IntroScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
                 color: kText, fontSize: 21, fontWeight: FontWeight.bold, height: 1.4)),
-        const SizedBox(height: 24),
-        for (final locale in const [AppLocale.de, AppLocale.en])
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: SizedBox(
-              width: 280,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: kText,
-                  backgroundColor: kCardColor,
-                  side: const BorderSide(color: kGold),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                onPressed: () => _choose(locale),
-                child: Text(locale.displayName,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-              ),
+        const SizedBox(height: 20),
+        _options([
+          for (final locale in const [AppLocale.de, AppLocale.en])
+            (
+              label: locale.displayName,
+              selected: _asksForUpdates && _language == locale,
+              onTap: () => unawaited(_choose(locale)),
             ),
+        ]),
+        if (_asksForUpdates && _language != null) ..._updateQuestion(),
+      ];
+
+  /// Second question of the first page, in the language just chosen.
+  List<Widget> _updateQuestion() => [
+        const SizedBox(height: 28),
+        Text(t('update_ask'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kText, fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 14),
+        _options([
+          for (final on in const [true, false])
+            (
+              label: t(on ? 'update_yes' : 'update_no'),
+              selected: _updates == on,
+              onTap: () => _chooseUpdates(on),
+            ),
+        ]),
+        if (_updates case final on?)
+          Container(
+            key: _updateNote,
+            width: double.infinity,
+            constraints: const BoxConstraints(maxWidth: 440),
+            margin: const EdgeInsets.only(top: 14, bottom: 12),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+            decoration: BoxDecoration(
+                color: kCardColor, borderRadius: BorderRadius.circular(10)),
+            child: on
+                ? UpdatePrivacyNotice(
+                    onOpen: (uri) => unawaited(openLinkOrCopy(context, uri)))
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(tidyBreaks(t('update_no_note')),
+                        style: TextStyle(color: kTextSecondary, fontSize: 14, height: 1.4)),
+                  ),
           ),
       ];
+
+  /// Two answers side by side, equal in size and weight.
+  Widget _options(List<({String label, bool selected, VoidCallback onTap})> options) =>
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Row(children: [
+          for (final (i, option) in options.indexed) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(
+              child: MergeSemantics(
+                child: Semantics(
+                  selected: option.selected,
+                  inMutuallyExclusiveGroup: true,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: option.selected ? Colors.black : kText,
+                      backgroundColor: option.selected ? kGold : kCardColor,
+                      side: const BorderSide(color: kGold),
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    onPressed: option.onTap,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(option.label,
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ]),
+      );
 
   List<Widget> _guidePage(_IntroPage page) => [
         if (page == _pages.first) ...[_logo(), const SizedBox(height: 24)],
@@ -210,7 +321,8 @@ class _IntroScreenState extends State<IntroScreen> {
         ]),
       );
 
-  /// The language page has no "Next": tapping a language is the way on.
+  /// With the language as its only question the first page has no "Next":
+  /// tapping a language is the way on.
   Widget _buttons() {
     final last = _page == _pages.length;
     return Padding(
@@ -218,7 +330,7 @@ class _IntroScreenState extends State<IntroScreen> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: _page == 0
-            ? null
+            ? _firstPageButton()
             : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Flexible(child: TextButton(
                   onPressed: last ? () => _goTo(_page - 1) : _close,
@@ -234,6 +346,20 @@ class _IntroScreenState extends State<IntroScreen> {
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                 ),
               ]),
+      ),
+    );
+  }
+
+  Widget? _firstPageButton() {
+    if (!_asksForUpdates || _language == null) return null;
+    return Align(
+      alignment: Alignment.centerRight,
+      heightFactor: 1,
+      child: FilledButton(
+        style: FilledButton.styleFrom(backgroundColor: kGold, foregroundColor: Colors.black),
+        onPressed: _firstPageDone ? () => _goTo(1) : null,
+        child: Text(t('intro_next'),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
       ),
     );
   }
