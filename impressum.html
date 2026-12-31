@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Has to be easy to find from the app and the website, not from a search engine. -->
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Impressum – PerfusionCalc</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=10">
+<style>
+  /*
+    Same frame as privacy.html: readable without Flutter, service worker and
+    JavaScript. Without JavaScript both languages are shown.
+   */
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #2C2C2C;
+    color: #e8e8e8;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    line-height: 1.6;
+  }
+  body { padding: 16px 16px 48px; max-width: 820px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  header h1 { color: #FFA500; font-size: 22px; margin: 0; }
+
+  .lang-toggle { display: inline-flex; gap: 4px; margin-left: auto; }
+  .lang-toggle button {
+    background: #1a1a1a; color: #ccc; border: 1px solid transparent;
+    padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+  .lang-toggle button.active { color: #FFA500; border-color: #FFA500; background: #FFA50022; }
+
+  h2 { color: #FFA500; font-size: 16px; margin: 28px 0 8px; }
+  p  { margin: 8px 0; }
+  a  { color: #FFA500; }
+  footer {
+    margin-top: 40px; padding-top: 16px; border-top: 1px solid #ffffff1a;
+    color: #999; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="page-title">Impressum</h1>
+  <div class="lang-toggle">
+    <button data-lang="de" class="active">DE</button>
+    <button data-lang="en">EN</button>
+  </div>
+</header>
+
+<!--
+  POSTAL ADDRESS: section 18(1) MStV asks for one that writs can be served at,
+  permanently available. "On request" does not meet that. As soon as there is
+  one, replace the sentence marked data-address in BOTH languages by street,
+  postcode and town. The address stands on this page only, the privacy policy
+  links here. tool/verify/consistency_check.py warns as long as it is missing.
+-->
+<div id="content-de">
+  <h2>Anbieter</h2>
+  <p>
+    Nils Röder<br>
+    E-Mail: <a href="mailto:perfusioncalc@unbox.at">perfusioncalc@unbox.at</a>
+  </p>
+  <p data-address>Eine Postanschrift wird auf Anfrage mitgeteilt.</p>
+
+  <h2>Angebot</h2>
+  <p>
+    PerfusionCalc ist eine kostenlose Lern-App für die Kardiotechnik, ohne Werbung und mit
+    offenem Quelltext (GNU General Public License v3.0). Sie ist nur für Aus-, Fort- und
+    Weiterbildung bestimmt und darf nicht an Patienten angewendet werden.
+  </p>
+  <p><a href="privacy.html">Datenschutzerklärung</a></p>
+</div>
+
+<div id="content-en">
+  <h2>Provider</h2>
+  <p>
+    Nils Röder<br>
+    E-mail: <a href="mailto:perfusioncalc@unbox.at">perfusioncalc@unbox.at</a>
+  </p>
+  <p data-address>A postal address is supplied on request.</p>
+
+  <h2>Service</h2>
+  <p>
+    PerfusionCalc is a free learning app for cardiovascular perfusion, without advertising
+    and with open source code (GNU General Public License v3.0). It is intended for education
+    and training only and must not be used on patients.
+  </p>
+  <p><a href="privacy.html">Privacy policy</a></p>
+</div>
+
+<footer>
+  PerfusionCalc · GPL v3 ·
+  <a href="https://github.com/ThePerfusionist/perfusioncalc">github.com/ThePerfusionist/perfusioncalc</a> ·
+  <a href="./">zur App / back to the app</a>
+</footer>
+
+<script>
+  var TITLES = { de: 'Impressum', en: 'Legal notice (Impressum)' };
+
+  function setLang(lang) {
+    document.getElementById('content-de').style.display = (lang === 'de') ? '' : 'none';
+    document.getElementById('content-en').style.display = (lang === 'en') ? '' : 'none';
+    document.getElementById('page-title').textContent = TITLES[lang];
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang] + ' – PerfusionCalc';
+    var btns = document.querySelectorAll('.lang-toggle button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].dataset.lang === lang);
+    }
+    try { localStorage.setItem('pcalc_lang', lang); } catch (e) {}
+  }
+
+  var btns = document.querySelectorAll('.lang-toggle button');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () { setLang(this.dataset.lang); });
+  }
+
+  function initialLang() {
+    var fromUrl = new URLSearchParams(location.search).get('lang');
+    if (fromUrl === 'de' || fromUrl === 'en') return fromUrl;
+    try {
+      var saved = localStorage.getItem('pcalc_lang');
+      if (saved === 'de' || saved === 'en') return saved;
+    } catch (e) {}
+    return (navigator.language || 'de').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+  }
+  setLang(initialLang());
+</script>
+</body>
+</html>

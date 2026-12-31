@@ -52,7 +52,7 @@
 //     fell back to CPU rendering -> slower than without. GPU rendering is the
 //     bigger lever. This version discards the responses cached with COI
 //     headers in v5.
-const BUILD_ID = 'bcbc340d779c394fee403494754faad2254cda08';
+const BUILD_ID = '6a19b1019ee7ad3bcd535e4ad29333552da6c80a';
 const VERSION = `pcalc-${BUILD_ID}`;
 const CACHE_NAME = `perfusioncalc-${VERSION}`;
 
@@ -150,6 +150,7 @@ const BUILD_ASSETS = [
   "./flutter.js",
   "./flutter_bootstrap.js",
   "./flutter_service_worker.js",
+  "./impressum.html",
   "./main.dart.js",
   "./main.dart.mjs",
   "./main.dart.wasm",
@@ -177,6 +178,7 @@ const CORE_SHELL = [
   './anatomy.html',
   './cannulas.html',
   './privacy.html',
+  './impressum.html',
 
   // The images those pages use. Without them the page would be there
   // offline but empty — and the anatomy page consists of nothing else.
