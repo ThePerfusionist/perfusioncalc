@@ -22,7 +22,7 @@ dependencies:
   # Since Flutter 3.47 the Material and Cupertino libraries ship as pub
   # packages; package:flutter/material.dart and cupertino.dart are deprecated
   # (analyzer infos fail CI). Moved in 0.4.43.
-  material_ui: ^1.13.0
+  material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   shared_preferences: ^2.5.6
   # PDF export: builds the PDF documents in Dart, also in the browser.
