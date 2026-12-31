@@ -66,9 +66,16 @@ enum UpdateResult { current, available, loading, failed }
 
 class UpdateCheck extends ChangeNotifier {
   static const _kAuto = 'update_auto';
+  static const _kConsent = 'update_consent';
   static const _kLastCheck = 'update_last_check';
   static const _kFound = 'update_found';
   static const _kQuietUntil = 'update_quiet_until';
+
+  /// Which wording of `update_notice` a yes was given to: 1 up to v0.5.0, 2 names
+  /// the person responsible. If a later one covers more than before (another
+  /// recipient, more data), a yes to an older one no longer counts and the app
+  /// has to ask again.
+  static const noticeVersion = 2;
 
   static const interval = Duration(days: 7);
 
@@ -115,6 +122,11 @@ class UpdateCheck extends ChangeNotifier {
   /// The answer of the user, null as long as there is none.
   bool? _choice;
 
+  /// Day of the yes and wording it was given to, "2026-12-31, notice 2", so that
+  /// the consent can be shown (Art. 7(1) GDPR). It stays on the device. Null
+  /// after a no, and for a yes from before v0.5.1.
+  String? _consent;
+
   /// Without an answer the APK does not ask GitHub. Web and offline package
   /// contact nobody new, so their hint is on until it is switched off.
   bool get automatic => _choice ?? channel != UpdateChannel.apk;
@@ -141,6 +153,7 @@ class UpdateCheck extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       _choice = p.getBool(_kAuto);
+      _consent = p.getString(_kConsent);
       _lastCheck = _time(p.getInt(_kLastCheck));
       _quietUntil = _time(p.getInt(_kQuietUntil));
       final found = p.getString(_kFound);
@@ -287,6 +300,9 @@ class UpdateCheck extends ChangeNotifier {
   Future<void> setAutomatic(bool value) async {
     if (_choice == value) return;
     _choice = value;
+    _consent = value && channel == UpdateChannel.apk
+        ? '${_now().toIso8601String().substring(0, 10)}, notice $noticeVersion'
+        : null;
     _lastCheck = null;
     _lastTry = null;
     _quietUntil = null;
@@ -312,6 +328,7 @@ class UpdateCheck extends ChangeNotifier {
             _ => p.remove(key),
           };
       await put(_kAuto, _choice);
+      await put(_kConsent, _consent);
       await put(_kLastCheck, keep ? _lastCheck?.millisecondsSinceEpoch : null);
       await put(_kFound, keep ? _found : null);
       await put(_kQuietUntil, _quietUntil?.millisecondsSinceEpoch);

@@ -35,9 +35,9 @@ import 'theme/app_theme.dart';
 import 'utils/pdf_export.dart';
 import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
     kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection, DialogTitle, kDialogInset, openLinkOrCopy,
-    privacyPolicyUri;
+    privacyPolicyUri, imprintUri;
 
-const kAppVersion = '0.5.0';
+const kAppVersion = '0.5.1';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,
@@ -358,6 +358,10 @@ class _MainScreenState extends State<MainScreen>
           const SizedBox(height: 10),
           _iRow(Icons.privacy_tip_outlined, t('info_privacy'), 'perfusioncalc.de/privacy.html',
               onTap: () => openLinkOrCopy(context, privacyPolicyUri, dialog: ctx)),
+          const SizedBox(height: 10),
+          // Two taps from every tab: the info button, then this row.
+          _iRow(Icons.badge_outlined,      t('info_imprint'), 'perfusioncalc.de/impressum.html',
+              onTap: () => openLinkOrCopy(context, imprintUri, dialog: ctx)),
           ]),
         ))),
         actions: [TextButton(

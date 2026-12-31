@@ -619,6 +619,11 @@ Uri get privacyPolicyUri => kIsWeb
     ? Uri.base.resolve('privacy.html')
     : Uri.https('perfusioncalc.de', '/privacy.html');
 
+/// Who is behind the app, for the same reasons next to it on the web.
+Uri get imprintUri => kIsWeb
+    ? Uri.base.resolve('impressum.html')
+    : Uri.https('perfusioncalc.de', '/impressum.html');
+
 final Uri githubPrivacyUri = Uri.https('docs.github.com',
     '/site-policy/privacy-policies/github-privacy-statement');
 

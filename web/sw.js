@@ -135,6 +135,7 @@ const CORE_SHELL = [
   './anatomy.html',
   './cannulas.html',
   './privacy.html',
+  './impressum.html',
 
   // The images those pages use. Without them the page would be there
   // offline but empty — and the anatomy page consists of nothing else.

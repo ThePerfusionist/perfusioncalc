@@ -200,7 +200,8 @@ void main() {
       await check.setAutomatic(true);
       await pumpEventQueue();
       expect(server.asked, 1);
-      expect(await stored(), {'update_auto', 'update_last_check', 'update_found'});
+      expect(await stored(),
+          {'update_auto', 'update_consent', 'update_last_check', 'update_found'});
       expect(check.hint, UpdateHint.available);
       expect(check.newVersion, '0.4.57');
     });
@@ -291,6 +292,38 @@ void main() {
       expect(await restarted.checkNow(), UpdateResult.available);
       expect(restarted.hint, UpdateHint.none);
       expect(await stored(), {'update_auto'});
+    });
+
+    test('A yes keeps its day and the wording it was given to', () async {
+      Future<String?> consent() async =>
+          (await SharedPreferences.getInstance()).getString('update_consent');
+      final check = await start(UpdateChannel.apk);
+      await check.setAutomatic(true);
+      await pumpEventQueue();
+      const record = '2026-12-30, notice ${UpdateCheck.noticeVersion}';
+      expect(await consent(), record);
+
+      // Checks on later days do not move the date.
+      now = now.add(const Duration(days: 8));
+      final restarted = await start(UpdateChannel.apk);
+      await restarted.checkIfDue();
+      expect(await consent(), record);
+
+      await restarted.setAutomatic(false);
+      expect(await consent(), isNull);
+      await restarted.setAutomatic(true);
+      await pumpEventQueue();
+      expect(await consent(), startsWith('2027-01-07'));
+    });
+
+    test('A yes from before v0.5.1 still counts, without a made-up date', () async {
+      SharedPreferences.setMockInitialValues({'update_auto': true});
+      final check = await start(UpdateChannel.apk);
+      expect(check.automatic, isTrue);
+      expect(check.hint, UpdateHint.none);
+      await check.checkIfDue();
+      expect(server.asked, 1);
+      expect(await stored(), isNot(contains('update_consent')));
     });
 
     test('A no holds across restarts and is not questioned again', () async {

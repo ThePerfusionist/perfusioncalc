@@ -1,6 +1,6 @@
 # Datenschutzerklärung / Privacy Policy — PerfusionCalc
 
-**Stand / Last updated:** 30.12.2026 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
+**Stand / Last updated:** 31.12.2026 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
 
 Online-Fassung / online version: **https://perfusioncalc.de/privacy.html**
 
@@ -8,16 +8,22 @@ Online-Fassung / online version: **https://perfusioncalc.de/privacy.html**
 
 # Deutsch
 
-## 1. Verantwortlicher
+## 1. Verantwortlicher und Kontakt
 
 Nils Röder
 E-Mail: perfusioncalc@unbox.at
 
-Anfragen zum Datenschutz werden über diese E-Mail-Adresse beantwortet. Eine Postanschrift wird auf Anfrage mitgeteilt.
+Angaben zum Anbieter: [Impressum](https://perfusioncalc.de/impressum.html)
+
+Anfragen zum Datenschutz werden über diese E-Mail-Adresse beantwortet.
+
+**Wenn Sie eine E-Mail schreiben,** werden Ihre Adresse und der Inhalt Ihrer Nachricht verarbeitet, um sie zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt in der Antwort auf Ihre Anfrage. Beteiligt sind zwei Dienste in Deutschland: adminForge (Merkenicher Hauptstr. 206, 50769 Köln) leitet die Nachricht weiter, das Postfach stellt die Heinlein Hosting GmbH (mailbox.org, Schwedter Straße 8/9B, 10119 Berlin). Die Nachricht wird gelöscht, sobald sie nicht mehr gebraucht wird und keine gesetzliche Pflicht zur Aufbewahrung besteht.
+
+**Beiträge auf GitHub** (Issues, Discussions, Pull Requests) sind öffentlich. Dafür gilt das [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
 
 ## 2. Kurzfassung
 
-**Der Entwickler erhält und speichert keine personenbezogenen Daten.** Es gibt keine Registrierung, kein Nutzerkonto, keine Analytics, kein Tracking, keine Werbung, keine Werbe-IDs und keine Crash-Reporting-Dienste. Alle Berechnungen laufen ausschließlich auf dem Gerät, eingegebene Werte werden nie übertragen.
+**Über die App erhält und speichert der Entwickler keine personenbezogenen Daten.** Es gibt keine Registrierung, kein Nutzerkonto, keine Analytics, kein Tracking, keine Werbung, keine Werbe-IDs und keine Crash-Reporting-Dienste. Alle Berechnungen laufen ausschließlich auf dem Gerät, eingegebene Werte werden nie übertragen. Nur wenn Sie selbst Kontakt aufnehmen, erhält der Entwickler, was Sie ihm schreiben (Ziffer 1).
 
 Zwei Vorgänge laufen über GitHub. Dabei verarbeitet GitHub technisch bedingt die IP-Adresse: der Abruf der Web-App (Ziffer 6) und die Update-Prüfung der Android-APK (Ziffer 5, nur mit Ihrer Einwilligung oder auf Ihr Antippen).
 
@@ -41,7 +47,7 @@ In der geräteeigenen Ablage (Android/iOS: `SharedPreferences`; Web: `localStora
 | Gewählte Einheiten (PO₂/PCO₂, Hb, Widerstände) | Anzeige der Werte |
 | Favorisierte Reiter | Reihenfolge der Reiter |
 | Vermerk, dass die Kurzanleitung gezeigt wurde | damit sie nur beim ersten Start von selbst erscheint |
-| Ihre Wahl zur Update-Prüfung (ein oder aus) | damit sie erhalten bleibt |
+| Ihre Wahl zur Update-Prüfung (ein oder aus), bei der Android-APK nach einem Ja auch dessen Datum und die Fassung des Hinweistextes | damit sie erhalten bleibt und sich belegen lässt |
 | Datum, bis zu dem der Update-Hinweis ruht | nach Antippen von „Später“ |
 | Nur Android-APK bei eingeschalteter Prüfung: Zeitpunkt der letzten Prüfung, Nummer einer gefundenen neueren Version | damit höchstens einmal pro Woche gefragt wird und der Hinweis nach einem Neustart erhalten bleibt |
 
@@ -60,7 +66,7 @@ Die Android-App ist ausdrücklich von der Google-Cloud-Sicherung und von der Ger
 - **Empfänger:** GitHub (Anschriften unter Ziffer 8). Der Entwickler erhält diese Daten nicht.
 - **Zweck:** auf neue Versionen hinzuweisen, damit niemand unbemerkt mit einer fehlerhaften oder veralteten Fassung lernt.
 - **Rechtsgrundlage der automatischen Prüfung:** Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Die App fragt danach beim ersten Start, nach einem Update von einer älteren Version oberhalb der Reiter. Keine Antwort ist vorausgewählt; solange Sie nichts wählen, geht keine automatische Abfrage an GitHub. Die Einwilligung ist freiwillig, die App ist auch ohne sie voll nutzbar.
-- **Widerruf:** jederzeit im Menü mit dem Schalter „Automatisch“, mit Wirkung für die Zukunft.
+- **Widerruf:** jederzeit im Menü mit dem Schalter „Automatisch“. Was bis dahin geschah, bleibt rechtmäßig.
 - **Rechtsgrundlage der Prüfung von Hand:** Art. 6 Abs. 1 lit. f DSGVO. Sie fordern die Auskunft selbst an, darin liegt das berechtigte Interesse.
 - **Herunterladen:** Die App lädt nichts selbst. Tippen Sie auf „Herunterladen“, öffnet sich der Browser mit der Datei bei GitHub. Auch dabei erhält GitHub Ihre IP-Adresse. Für die Seiten von GitHub gilt zusätzlich das [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
 
@@ -68,9 +74,9 @@ Die Berechtigungen lassen sich im Manifest der veröffentlichten Dateien nachpr�
 
 ## 6. Web-App (perfusioncalc.de)
 
-Die Web-App wird als statische Seite über GitHub Pages ausgeliefert (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Abruf verarbeitet GitHub als Hosting-Dienstleister technisch notwendige Verbindungsdaten — insbesondere IP-Adresse, Zeitpunkt, angeforderte Ressource und User-Agent — in Server-Logfiles. Auf diese Verarbeitung besteht kein Einfluss; sie ist für die Auslieferung jeder Webseite unvermeidbar. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am technischen Betrieb). Einzelheiten: [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) und [GitHub Pages Data Collection](https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection).
+Die Web-App wird als statische Seite über GitHub Pages ausgeliefert (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Abruf verarbeitet GitHub als Hosting-Dienstleister technisch notwendige Verbindungsdaten — insbesondere IP-Adresse, Zeitpunkt, angeforderte Ressource und User-Agent — in Server-Logfiles. Ohne diese Daten lässt sich keine Webseite ausliefern; der Entwickler hat auf die Logfiles keinen Zugriff. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt darin, die Lern-App bereitzustellen und sicher zu betreiben. Einzelheiten: [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) und [GitHub Pages Data Collection](https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection).
 
-Die Anwendung selbst lädt **keine** externen Ressourcen: keine CDNs, keine Schriftarten von Drittanbietern, keine Analyse-Skripte, keine Cookies. Die verwendete Schriftart (Roboto, Apache-2.0) ist seit Version 0.4.3 im Programm enthalten und wird nicht von einem Google-Server nachgeladen. Ein Service Worker legt die Programmdateien im Browser-Cache ab, damit die Anwendung offline funktioniert; dabei werden keine Eingabedaten gespeichert.
+Die Anwendung selbst lädt **keine** externen Ressourcen: keine CDNs, keine Schriftarten von Drittanbietern, keine Analyse-Skripte, keine Cookies. Die verwendete Schriftart (Roboto, Apache-2.0) ist seit Version 0.4.3 im Programm enthalten und wird nicht von einem Google-Server nachgeladen. Ein Service Worker legt die Programmdateien im Browser-Cache ab, damit die Anwendung offline funktioniert; dafür ist er erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Eingabedaten werden dabei nicht gespeichert.
 
 **Update-Hinweis:** Beim Start und bei länger geöffneter App einmal pro Woche ruft die Web-App die Datei `version.json` von perfusioncalc.de ab, um auf eine neue Version hinzuweisen. Dabei fallen dieselben Verbindungsdaten an wie beim Abruf der Seite selbst. Der Hinweis ist im Menü abschaltbar.
 
@@ -80,7 +86,7 @@ Das Windows-Bundle enthält die Web-App und einen lokalen Webserver (Caddy), der
 
 ## 8. Empfänger, Drittland, automatisierte Entscheidungen
 
-Einziger Empfänger ist GitHub, und zwar nur in den unter Ziffer 5 und 6 beschriebenen Fällen:
+Aus App und Website gehen Daten nur an GitHub, und zwar in den unter Ziffer 5 und 6 beschriebenen Fällen (zu E-Mails siehe Ziffer 1):
 
 - GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
 - GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande
@@ -91,11 +97,13 @@ Es erfolgt keine automatisierte Entscheidungsfindung und kein Profiling.
 
 ## 9. Speicherdauer
 
-Beim Entwickler werden keine personenbezogenen Daten gespeichert. Wie lange GitHub Verbindungsdaten aufbewahrt, richtet sich nach dem GitHub Privacy Statement; darauf besteht kein Einfluss. Lokale Einstellungen verbleiben bis zur Deinstallation bzw. bis zum Löschen der Websitedaten auf Ihrem Gerät.
+Über die App werden beim Entwickler keine personenbezogenen Daten gespeichert; für E-Mails gilt Ziffer 1. Wie lange GitHub Verbindungsdaten aufbewahrt, richtet sich nach dem GitHub Privacy Statement, das dafür keine feste Frist nennt. Lokale Einstellungen verbleiben bis zur Deinstallation bzw. bis zum Löschen der Websitedaten auf Ihrem Gerät.
 
 ## 10. Ihre Rechte
 
-Ihnen stehen die Rechte nach Art. 15–21 DSGVO zu (Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch) sowie das Beschwerderecht bei einer Aufsichtsbehörde nach Art. 77 DSGVO. Eine Einwilligung in die automatische Update-Prüfung können Sie jederzeit im Menü widerrufen (Art. 7 Abs. 3 DSGVO). Da beim Entwickler keine personenbezogenen Daten vorliegen, können Auskunfts- und Löschersuchen hier regelmäßig nur negativ beschieden werden; für die Verbindungsdaten bei GitHub ist GitHub der richtige Ansprechpartner.
+Ihnen stehen die Rechte nach Art. 15–21 DSGVO zu (Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch) sowie das Beschwerderecht bei einer Aufsichtsbehörde nach Art. 77 DSGVO. Eine Einwilligung in die automatische Update-Prüfung können Sie jederzeit im Menü widerrufen (Art. 7 Abs. 3 DSGVO). Wer nur die App nutzt, über den liegen beim Entwickler keine Daten vor; eine Auskunft fällt dann entsprechend aus. Für die Verbindungsdaten bei GitHub ist GitHub der richtige Ansprechpartner.
+
+> **Widerspruchsrecht (Art. 21 DSGVO):** Soweit eine Verarbeitung auf Art. 6 Abs. 1 lit. f DSGVO beruht (Abruf der Website, Prüfung von Hand, E-Mails), können Sie ihr jederzeit aus Gründen widersprechen, die sich aus Ihrer besonderen Situation ergeben. Eine E-Mail an perfusioncalc@unbox.at genügt.
 
 ## 11. Kinder
 
@@ -113,16 +121,22 @@ PerfusionCalc ist ausschließlich für Aus-, Fort- und Weiterbildung bestimmt. D
 
 # English
 
-## 1. Controller
+## 1. Controller and contact
 
 Nils Röder
 E-mail: perfusioncalc@unbox.at
 
-Data protection enquiries are answered at this e-mail address. A postal address is supplied on request.
+About the provider: [Legal notice (Impressum)](https://perfusioncalc.de/impressum.html)
+
+Data protection enquiries are answered at this e-mail address.
+
+**If you write an e-mail,** your address and the content of your message are processed in order to answer it. The legal basis is Art. 6(1)(f) GDPR; the legitimate interest lies in replying to your enquiry. Two services in Germany take part: adminForge (Merkenicher Hauptstr. 206, 50769 Cologne) forwards the message, and Heinlein Hosting GmbH (mailbox.org, Schwedter Straße 8/9B, 10119 Berlin) provides the mailbox. The message is deleted as soon as it is no longer needed and no law requires it to be kept.
+
+**Contributions on GitHub** (issues, discussions, pull requests) are public. The [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) applies to them.
 
 ## 2. Summary
 
-**The developer receives and stores no personal data.** There is no sign-up, no user account, no analytics, no tracking, no advertising, no advertising identifiers and no crash-reporting service. All calculations run entirely on the device, and entered values are never transmitted.
+**Through the app the developer receives and stores no personal data.** There is no sign-up, no user account, no analytics, no tracking, no advertising, no advertising identifiers and no crash-reporting service. All calculations run entirely on the device, and entered values are never transmitted. Only if you get in touch yourself does the developer receive what you write (section 1).
 
 Two things go through GitHub, which for technical reasons processes the IP address: loading the web app (section 6) and the update check of the Android APK (section 5, only with your consent or when you tap it).
 
@@ -146,7 +160,7 @@ Only application settings are written to device storage (Android/iOS: `SharedPre
 | Selected units (PO₂/PCO₂, Hb, resistances) | how values are displayed |
 | Favourite tabs | order of the tabs |
 | Note that the short guide has been shown | so it opens by itself on the first start only |
-| Your choice about the update check (on or off) | so it is kept |
+| Your choice about the update check (on or off); in the Android APK after a yes also its date and the version of the notice | so it is kept and can be shown |
 | Date until which the update hint stays quiet | after tapping "Later" |
 | Android APK only, with the check turned on: time of the last check, number of a newer version found | so it asks once a week at most and the hint survives a restart |
 
@@ -165,7 +179,7 @@ The Android app is explicitly excluded from Google cloud backup and from device-
 - **Recipient:** GitHub (addresses in section 8). The developer does not receive these data.
 - **Purpose:** pointing out new versions, so that nobody learns with a faulty or outdated one without noticing.
 - **Legal basis of the automatic check:** your consent (Art. 6(1)(a) GDPR, section 25(1) TDDDG). The app asks for it on the first start, or above the tabs after an update from an older version. Neither answer is preselected; as long as you choose nothing, no automatic request goes to GitHub. Consent is voluntary, the app is fully usable without it.
-- **Withdrawal:** at any time in the menu with the switch "Automatic", with effect for the future.
+- **Withdrawal:** at any time in the menu with the switch "Automatic". What happened until then remains lawful.
 - **Legal basis of the check by hand:** Art. 6(1)(f) GDPR. You ask for the information yourself, which is the legitimate interest.
 - **Download:** the app downloads nothing itself. Tapping "Download" opens the browser with the file on GitHub. GitHub receives your IP address then as well. On GitHub's pages the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) applies in addition.
 
@@ -173,9 +187,9 @@ The permissions can be verified in the manifest of the published files.
 
 ## 6. Web app (perfusioncalc.de)
 
-The web app is served as a static site via GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). As hosting provider, GitHub processes technically necessary connection data in server log files — IP address, timestamp, requested resource and user agent. This processing is outside our control and is unavoidable for the delivery of any web page. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in technical operation). Details: [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) and [GitHub Pages Data Collection](https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection).
+The web app is served as a static site via GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). As hosting provider, GitHub processes technically necessary connection data in server log files — IP address, timestamp, requested resource and user agent. No web page can be delivered without them; the developer has no access to these log files. The legal basis is Art. 6(1)(f) GDPR; the legitimate interest lies in providing the learning app and running it securely. Details: [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) and [GitHub Pages Data Collection](https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection).
 
-The application itself loads **no** external resources: no CDNs, no third-party fonts, no analytics scripts, no cookies. The typeface used (Roboto, Apache-2.0) has been bundled with the program since version 0.4.3 and is not fetched from a Google server. A service worker caches the program files in the browser so the app works offline; no entered data is cached.
+The application itself loads **no** external resources: no CDNs, no third-party fonts, no analytics scripts, no cookies. The typeface used (Roboto, Apache-2.0) has been bundled with the program since version 0.4.3 and is not fetched from a Google server. A service worker caches the program files in the browser so the app works offline; it is necessary for that (section 25(2) no. 2 TDDDG). No entered data is cached.
 
 **Update hint:** at start-up, and once a week while it stays open, the web app fetches the file `version.json` from perfusioncalc.de in order to point out a new version. This involves the same connection data as loading the page itself. The hint can be turned off in the menu.
 
@@ -185,7 +199,7 @@ The Windows bundle contains the web app and a local web server (Caddy) bound to 
 
 ## 8. Recipients, third countries, automated decisions
 
-The only recipient is GitHub, and only in the cases described in sections 5 and 6:
+App and website send data to GitHub only, in the cases described in sections 5 and 6 (for e-mails see section 1):
 
 - GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
 - GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, The Netherlands
@@ -196,11 +210,13 @@ There is no automated decision-making and no profiling.
 
 ## 9. Retention
 
-The developer stores no personal data. How long GitHub keeps connection data follows from the GitHub Privacy Statement and is outside our control. Local settings remain on your device until you uninstall the app or clear site data.
+Through the app no personal data are stored at the developer; for e-mails see section 1. How long GitHub keeps connection data follows from the GitHub Privacy Statement, which gives no fixed period. Local settings remain on your device until you uninstall the app or clear site data.
 
 ## 10. Your rights
 
-You have the rights set out in Art. 15–21 GDPR (access, rectification, erasure, restriction, portability, objection) and the right to lodge a complaint with a supervisory authority under Art. 77 GDPR. You can withdraw consent to the automatic update check at any time in the menu (Art. 7(3) GDPR). Because the developer holds no personal data, access and erasure requests will normally have to be answered in the negative here; for the connection data at GitHub, GitHub is the right contact.
+You have the rights set out in Art. 15–21 GDPR (access, rectification, erasure, restriction, portability, objection) and the right to lodge a complaint with a supervisory authority under Art. 77 GDPR. You can withdraw consent to the automatic update check at any time in the menu (Art. 7(3) GDPR). The developer holds no data about anybody who only uses the app, and a request for access is answered accordingly. For the connection data at GitHub, GitHub is the right contact.
+
+> **Right to object (Art. 21 GDPR):** where processing rests on Art. 6(1)(f) GDPR (loading the website, the check by hand, e-mails), you can object to it at any time on grounds relating to your particular situation. An e-mail to perfusioncalc@unbox.at is enough.
 
 ## 11. Children
 

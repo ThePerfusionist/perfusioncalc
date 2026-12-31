@@ -338,6 +338,8 @@ class Strings {
                                AppLocale.de: 'Konnte nicht geöffnet werden, Adresse kopiert'},
     'info_privacy':           {AppLocale.en: 'Privacy policy',
                                AppLocale.de: 'Datenschutz'},
+    'info_imprint':           {AppLocale.en: 'Legal notice',
+                               AppLocale.de: 'Impressum'},
     'close':                  {AppLocale.en: 'Close', AppLocale.de: 'Schließen'},
 
     // ── Updates (v0.4.56) ───────────────────────────────────────────────────
@@ -362,8 +364,10 @@ class Strings {
                                AppLocale.de: 'Nein'},
     'update_no_note':         {AppLocale.en: 'The app then does not report new versions, not even those with corrected errors. This can be changed in the menu at any time.',
                                AppLocale.de: 'Die App meldet dann keine neuen Versionen, auch keine mit behobenen Fehlern. Im Menü lässt sich das jederzeit ändern.'},
-    'update_notice':          {AppLocale.en: 'A connection to GitHub is made once a week, and when an update is downloaded. GitHub receives the IP address, in the USA as well, but no entered values. GitHub’s own privacy terms apply in addition. The check can be turned off in the menu at any time.',
-                               AppLocale.de: 'Einmal pro Woche und beim Herunterladen eines Updates wird eine Verbindung zu GitHub aufgebaut. GitHub erhält dabei die IP-Adresse, auch in den USA, aber keine eingegebenen Werte. Zusätzlich gelten die Datenschutzbestimmungen von GitHub. Im Menü lässt sich die Prüfung jederzeit ausschalten.'},
+    // What a yes consents to. A new wording needs a new number in
+    // UpdateCheck.noticeVersion.
+    'update_notice':          {AppLocale.en: 'A connection to GitHub is made once a week, and when an update is downloaded. GitHub receives the IP address, in the USA as well, but no entered values. GitHub’s own privacy terms apply in addition. The check can be turned off in the menu at any time. Responsible for the app: Nils Röder.',
+                               AppLocale.de: 'Einmal pro Woche und beim Herunterladen eines Updates wird eine Verbindung zu GitHub aufgebaut. GitHub erhält dabei die IP-Adresse, auch in den USA, aber keine eingegebenen Werte. Zusätzlich gelten die Datenschutzbestimmungen von GitHub. Im Menü lässt sich die Prüfung jederzeit ausschalten. Verantwortlich für die App ist Nils Röder.'},
     'update_question':        {AppLocale.en: 'Look for updates automatically? The app would connect to GitHub once a week for that.',
                                AppLocale.de: 'Automatisch nach Updates suchen? Dafür verbindet sich die App einmal pro Woche mit GitHub.'},
     'update_on_title':        {AppLocale.en: 'Turn on the update check?',
@@ -420,8 +424,8 @@ class Strings {
                                AppLocale.de: 'Gefundene Fehler in Formeln, Grenzwerten oder Quellen bleiben bestehen.'},
     'update_off_literature':  {AppLocale.en: 'New guidelines and studies are missing.',
                                AppLocale.de: 'Neue Leitlinien und Studien fehlen.'},
-    'update_off_security':    {AppLocale.en: 'Security holes stay open.',
-                               AppLocale.de: 'Sicherheitslücken bleiben offen.'},
+    'update_off_security':    {AppLocale.en: 'Security holes found later stay open.',
+                               AppLocale.de: 'Später gefundene Sicherheitslücken bleiben offen.'},
     'update_off_system':      {AppLocale.en: 'Functions may stop working after an update of the system or the browser.',
                                AppLocale.de: 'Nach einem Update von System oder Browser können Funktionen ausfallen.'},
     'update_off_outro':       {AppLocale.en: '"Check for updates" in the menu still works.',

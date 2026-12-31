@@ -86,6 +86,13 @@ void main() {
     expect(opened.map((u) => u.toString()), ['https://perfusioncalc.de/privacy.html']);
   });
 
+  testWidgets('Tap on the legal notice opens it', (tester) async {
+    await openDialog(tester);
+    await tester.tap(find.text('perfusioncalc.de/impressum.html'));
+    await tester.pumpAndSettle();
+    expect(opened.map((u) => u.toString()), ['https://perfusioncalc.de/impressum.html']);
+  });
+
   testWidgets('A mouse click opens the link too', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
@@ -134,7 +141,8 @@ void main() {
           'Created: ${t('info_created_value')}\n'
           'GitHub: $_github\n'
           'Contact: $_mail\n'
-          'Privacy policy: perfusioncalc.de/privacy.html');
+          'Privacy policy: perfusioncalc.de/privacy.html\n'
+          'Legal notice: perfusioncalc.de/impressum.html');
       expect(opened, isEmpty);
     } finally {
       debugDefaultTargetPlatformOverride = null;

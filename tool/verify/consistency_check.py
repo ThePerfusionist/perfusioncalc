@@ -412,6 +412,22 @@ def check_privacy_pair() -> None:
     else:
         ok(f"both versions have {n_md} sections per language")
 
+    # Up to v0.5.0 the page did not list the choice about the update check,
+    # although the Markdown version did. Sections alone do not show that.
+    rows_md = len(re.findall(r"^\| (?!Gespeichert|Stored)", md, re.M))
+    rows_html = html.count("<tr><td>")
+    if rows_md != rows_html:
+        fail("Privacy policy", f"stored settings: {rows_md} rows in the Markdown version, "
+                               f"{rows_html} in the HTML version (both languages)")
+    else:
+        ok(f"both versions list the same number of stored settings ({rows_md // 2})")
+
+    imprint = read("web/impressum.html")
+    if "data-address" in imprint:
+        warn("Imprint", "web/impressum.html has no postal address yet (section 18(1) MStV)")
+    else:
+        ok("the imprint has an address")
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # 11. Standalone HTML pages carry a CSP

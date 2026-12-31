@@ -1,6 +1,6 @@
 # Play Console — Data safety, cross-checked against the privacy policy
 
-**State:** v0.5.0+79 · checked against `privacy_policy.md`, `web/privacy.html`,
+**State:** v0.5.1+80 · checked against `privacy_policy.md`, `web/privacy.html`,
 `pubspec.yaml` and the release manifest.
 
 **This is about the bundle for Google Play only.** Since v0.4.56 the APK on GitHub is
@@ -176,11 +176,11 @@ Each line is a statement that has to agree in both documents.
 
 | Statement in the form | Covered in the privacy policy |
 |---|---|
-| No data collection | section 2: "receives and stores no personal data"; section 3: values held in memory only; section 5: the version from Google Play has no `INTERNET` permission |
+| No data collection | section 2: "through the app … receives and stores no personal data"; section 3: values held in memory only; section 5: the version from Google Play has no `INTERNET` permission |
 | No sharing with third parties | section 8: GitHub only, and only for the web app and the APK from GitHub |
 | No advertising IDs | section 2 |
 | No account, no login | section 2 ("no sign-up, no user account") |
-| No deletion mechanism needed | sections 9 (no retention) and 10 (access requests answered in the negative for want of data) |
+| No deletion mechanism needed | sections 9 (nothing retained through the app) and 10 (no data about anybody who only uses the app). E-mails to the developer (section 1) are not data collected by the app |
 | Local settings without personal reference | section 4, with the full table |
 | No cloud backup, no device transfer | section 4, evidenced by `allowBackup="false"` and `data_extraction_rules.xml` |
 | Not directed at children | section 11 |

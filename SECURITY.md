@@ -68,7 +68,7 @@ probably missed, not ignored.
 
 ## Data handling
 
-The developer receives no personal data and there is no account system. The APK from
+Through the app the developer receives no personal data, and there is no account system. The APK from
 GitHub declares `INTERNET` for one purpose, a weekly question to GitHub for the latest
 version number, asked only with the consent of the user; the bundle for Google Play declares no permission. Details:
 [privacy policy](https://perfusioncalc.de/privacy.html) and

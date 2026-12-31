@@ -4,13 +4,13 @@
 
 **An evidence-based learning app for cardiopulmonary bypass calculations**
 
-[![Version](https://img.shields.io/badge/version-0.5.0-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
+[![Version](https://img.shields.io/badge/version-0.5.1-orange?style=flat-square)](https://github.com/ThePerfusionist/perfusioncalc/releases)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat-square)](https://perfusioncalc.de/)
 [![License](https://img.shields.io/badge/license-GNU%20GPL%20v3.0-blue?style=flat-square)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-≥%203.47-54C5F8?style=flat-square&logo=flutter)](https://flutter.dev)
 [![WebApp](https://img.shields.io/badge/WebApp-live-success?style=flat-square)](https://perfusioncalc.de/)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%2F%20DE-blueviolet?style=flat-square)](#-internationalization)
-[![Tests](https://img.shields.io/badge/tests-494%20passing-brightgreen?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/tests-497%20passing-brightgreen?style=flat-square)](test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20capable-5A0FC8?style=flat-square)](#-progressive-web-app)
 
 </div>
@@ -231,7 +231,7 @@ Drawing is slower, the calculations are unaffected.
 
 ### 🧪 Tests and Verification
 
-**494 tests** across 22 files. Most verify the formulas against published
+**497 tests** across 22 files. Most verify the formulas against published
 reference values:
 - BSA (DuBois), CO, blood volume (Nadler, Lemmens in obesity)
 - CaO₂/CvO₂/DO₂i/VO₂/O₂-ER (Hüfner/Ranucci) with goal-directed perfusion threshold,
@@ -789,14 +789,15 @@ real patient.
 
 ## 🔒 Privacy
 
-The developer receives and stores no personal data: no accounts, no analytics, no
+Through the app the developer receives and stores no personal data: no accounts, no analytics, no
 tracking, no advertising identifiers. Values you enter are held in memory only and are
 never persisted or transmitted. Loading the web app and the weekly update check of the
 Android APK go through GitHub, which processes the IP address. The APK asks for consent
 first, and the version for Google Play has no network permission at all.
 
 Full policy: [privacy_policy.md](privacy_policy.md) ·
-online at [perfusioncalc.de/privacy.html](https://perfusioncalc.de/privacy.html)
+online at [perfusioncalc.de/privacy.html](https://perfusioncalc.de/privacy.html) ·
+[legal notice (Impressum)](https://perfusioncalc.de/impressum.html)
 
 ---
 

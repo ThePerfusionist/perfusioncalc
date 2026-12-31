@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.5.0+79 · 12 tabs · **494 tests** (22 files, incl. widget tests) · i18n complete
+**State:** v0.5.1+80 · 12 tabs · **497 tests** (22 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -95,7 +95,7 @@ lib/
                          update_platform (interface, _io: GitHub, _web: version.json)
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    22 files, 494 tests
+test/                    22 files, 497 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -263,11 +263,11 @@ its protocol-specific pressure instead.
 | **Play Store closed testing** (20 testers / 14 days) | paused by the maintainer until the legal questions are settled (December 2026). Package `com.perfusioncalc`, `versionCode` must increase strictly. |
 | **Play Store listing icon** | open since v0.4.44: upload `assets/branding/play-store-icon-512.png` under *Store listing → App icon*. The launcher icon inside the app bundle does not update the listing. |
 | **Play Data safety form** | fill in using `docs/PLAY_DATA_SAFETY.md`. Category **Education**, not Medical. Upload the `.aab`, never the `.apk`: only the APK has `INTERNET`. |
-| **Update check: consent** | for the lawyer to look at: wording of the question and the notice, and that the web app needs none. See `docs/UPDATE_CHECK_PRIVACY.md`, section 6. |
-| **Update check on real devices** | the request to GitHub was tested against a stand-in, not against github.com (blocked in the cloud session). To confirm on an emulator or phone, a local build is enough: "Check for updates". The home screen version on an iPhone or iPad is untested as well, Chromium passed. |
+| **Legal review** | done with Claude on 31 December 2026, see § 7.5ae and `docs/UPDATE_CHECK_PRIVACY.md`, section 6. For a real lawyer: hosting on GitHub Pages without a processing agreement, and the medical device question. |
+| **Update check on real devices** | done for the APK on 31 December 2026: update to v0.5.0 on a Samsung phone and on an emulator with Android 17, through the request to github.com. The home screen version on an iPhone or iPad is still untested, Chromium passed. |
 | **Android developer verification** | from 2027 Google wants every app registered by a verified developer, APKs outside Play included, before it can be installed or updated. To check in the Play Console whether `com.perfusioncalc` is registered with the key of the APK. |
 | **RBC unit haematocrit 0.55** | deliberately left as is. Configurable in the pediatric tab since v0.4.4 and printed in the PDF. |
-| **Postal address in the privacy policy** | deliberately omitted by the controller. Art. 13(1)(a) GDPR formally requires it. |
+| **Postal address in the legal notice** | **open, a legal obligation** (section 18(1) MStV). The maintainer does not want to publish his home address. `web/impressum.html` stands ready, the address goes in there and nowhere else. The consistency check warns until then. |
 | **Finck transcription (v0.4.40)** | to confirm by the maintainer: „VAD 12210" at 15–16 kg (V-V) kept verbatim, probably VAK; reading of the merged Avalon cells (23 Fr 17–30 kg, 27 Fr 31–50 kg, 31 Fr from 51 kg). See § 7.5e. |
 | **Source for 0.2 l/kg (Na⁺, K⁺)** | settled in v0.4.54, see § 7.5x: the product information of NaCl 10 % and of KCl states both the factor and the formula. Adrogué/Madias 2000 stays in the tab as background on hyponatraemia, with its note corrected. Calcium no longer has a formula. |
 | **Dose that a potassium formula should aim at** | open, a clinical question for the maintainer. Over the extracellular volume, 16 mmol raise a serum potassium of 3.8 to 4.8 mmol/l in an 80 kg adult; the product information doubles that; Frenkel 2021 measured about 0.25 mmol/l from 20 mmol in critically ill adults. The card keeps the formula of the product information without the factor 2 and says what it does not cover. |
@@ -1482,6 +1482,43 @@ deployed, so a mismatch cannot get there either.
 
 Version 0.5.0+79. Tests 492 → 494. Verified with Flutter 3.50.2: `flutter
 analyze` without findings, all tests green, consistency check 21/21.
+
+### 7.5ae Legal notice, privacy policy, record of consent (v0.5.1)
+
+Outcome of a review of 31 December 2026: is what the app and the website say about data
+protection sufficient? The consent of § 7.5ac is. Three things around it were not.
+
+**Legal notice (Impressum).** There was none. `web/impressum.html` is linked from the info
+dialog (two taps from every tab), the privacy policy and the README, in the precache and
+hidden from search engines. **It still lacks the postal address** that section 18(1) MStV
+asks for. The maintainer does not want to publish his home address and is looking for
+another one. The address belongs on this page only; the privacy policy links to it and no
+longer promises one on request.
+
+**Privacy policy.** "The developer receives and stores no personal data" was wrong as soon
+as somebody wrote an e-mail. It now speaks of the app, and section 1 describes e-mails,
+with both services involved, and contributions on GitHub. The right to object stands on
+its own, as Art. 21(4) GDPR demands. The page on the web lacked a row that the Markdown
+version had, the choice about the update check; the consistency check now compares the
+number of rows.
+
+**Record of the consent.** With a yes the APK stores its day and the number of the wording
+(`update_consent`), on the device only. The notice names the person responsible, which
+makes it wording 2. Nobody is asked again: the consent covers the same as before.
+
+"Security holes stay open" in the dialog for switching off claimed that there are some. It
+now says "found later".
+
+The supervisory authority is not named on purpose. It would give away the federal state,
+and Art. 13 GDPR asks only for the right to complain.
+
+**Release:** v0.5.0 was first published with the contents of v0.4.56. The tag had been set
+eight seconds before the commit. *Verify version* could not stop it, GitHub takes the
+workflow from the tagged commit, and that one did not have the step yet. From v0.5.0 on it
+does. Order: commit, push, green checks, then the tag.
+
+Version 0.5.1+80. Tests 494 → 497. Verified with Flutter 3.50.2: `flutter analyze` without
+findings, all tests green, consistency check 21/21 with one warning, the missing address.
 
 ### 7.6 Rules for future audits
 
