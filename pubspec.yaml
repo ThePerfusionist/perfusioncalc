@@ -40,7 +40,7 @@ dependencies:
   # (call site adapted). The Windows part moved to windows_file_picker, which
   # uses win32 6 - that is the long-deferred win32 5 -> 6 jump; lib/ does not
   # use win32 directly.
-  file_picker: ^13.6.1
+  file_picker: ^13.6.3
   # Info dialog: opens the repository in the browser and the contact address
   # in the mail program. Adds no permission (docs/PLAY_DATA_SAFETY.md).
   url_launcher: ^6.3.3
