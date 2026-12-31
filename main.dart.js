@@ -33414,7 +33414,7 @@ b_r(a){var s=$.a9().a,r=s===A.q,q=B.bgA(a,s),p=r?"Nur zu Ausbildungszwecken. Nic
 return new B.aGJ(q,p,o,n,"Version",m,r?"\xdcBUNG \u2013 nicht f\xfcr echte Patienten":"TRAINING \u2013 not for real patients")},
 b0g(a,b){var s=null,r=t.n_
 return B.ab5(B.aRC(B.b([B.xD(B.b([B.kp("PerfusionCalc",B.qH(s,A.tL,s,s,s,s,s,s,s,A.d4,s,s,18,s,A.dy,s,!0,s,s,s,s),s),new B.jC(s,2,s),B.kp(b,A.bcl,s)],r),A.eL),B.xD(B.b([B.kp(a.r,B.qH(s,A.b1p,s,s,s,s,s,s,s,A.d4,s,s,10,s,A.dy,s,!0,s,s,s,s),s),new B.jC(s,2,s),B.kp(a.d+" "+a.a,A.be3,s)],r),A.x2)],r),A.x2,A.JL),A.Tb,A.Xe,s)},
-b0f(a,b){var s,r,q=null,p=B.kp(b.b,B.qH(q,A.tM,q,q,q,q,q,q,q,A.d4,q,q,7.5,A.eR,q,q,!0,q,q,q,q),q),o=B.kp("PerfusionCalc \xb7 "+b.e+" 0.4.56",A.QK,q),n=a.d.d
+b0f(a,b){var s,r,q=null,p=B.kp(b.b,B.qH(q,A.tM,q,q,q,q,q,q,q,A.d4,q,q,7.5,A.eR,q,q,!0,q,q,q,q),q),o=B.kp("PerfusionCalc \xb7 "+b.e+" 0.5.0",A.QK,q),n=a.d.d
 n===$&&B.a()
 s=a.a
 s.toString
@@ -119432,7 +119432,7 @@ return null},
 $S:0}
 B.aFe.prototype={
 $1(a){var s=null,r=$.as().gU()?A.aS:A.D,q=B.ce(12),p=$.a9(),o=B.f("info_title",p.a),n=this.a,m=t.p
-n=B.aYM(B.eY(new B.pM("\n",B.bx(B.b([n.LL(A.a_9,B.f("info_version",p.a),"v0.4.56"),A.dF,n.LL(A.a_g,B.f("info_license",p.a),"GNU General Public License v3.0"),A.dF,n.LL(A.a_k,B.f("info_created",p.a),B.f("info_created_value",p.a)),A.dF,n.Dt(A.ZT,B.f("info_github",p.a),"github.com/ThePerfusionist/perfusioncalc",new B.aFa(n,a)),A.dF,n.Dt(A.a_1,B.f("info_contact",p.a),"perfusioncalc@unbox.at",new B.aFb(n,a)),A.dF,n.Dt(A.a_j,B.f("info_privacy",p.a),"perfusioncalc.de/privacy.html",new B.aFc(n,a))],m),A.an,s,A.Q,A.bZ),s),s,A.am,s,s,A.aN))
+n=B.aYM(B.eY(new B.pM("\n",B.bx(B.b([n.LL(A.a_9,B.f("info_version",p.a),"v0.5.0"),A.dF,n.LL(A.a_g,B.f("info_license",p.a),"GNU General Public License v3.0"),A.dF,n.LL(A.a_k,B.f("info_created",p.a),B.f("info_created_value",p.a)),A.dF,n.Dt(A.ZT,B.f("info_github",p.a),"github.com/ThePerfusionist/perfusioncalc",new B.aFa(n,a)),A.dF,n.Dt(A.a_1,B.f("info_contact",p.a),"perfusioncalc@unbox.at",new B.aFb(n,a)),A.dF,n.Dt(A.a_j,B.f("info_privacy",p.a),"perfusioncalc.de/privacy.html",new B.aFc(n,a))],m),A.an,s,A.Q,A.bZ),s),s,A.am,s,s,A.aN))
 return B.Cp(B.b([B.fk(B.a5(B.f("close",p.a),s,s,s,s,B.ar(s,s,A.a_,s,s,s,s,s,s,s,s,s,s,s,s,s,s,!0,s,s,s,s,s,s,s,s),s,s),new B.aFd(a),s)],m),r,n,A.ho,new B.cL(q,A.U),new B.nm(o,18,s))},
 $S:72}
 B.aFa.prototype={
@@ -119465,7 +119465,7 @@ $1(a){return a.b!=="\u2014"},
 $S:639}
 B.aEZ.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k,j=null,i=B.cP(B.tr(A.eD,B.a5("PerfusionCalc",j,j,j,j,B.ar(j,j,A.a_,j,j,j,j,j,j,j,j,22,j,j,A.aJ,j,j,!0,j,j,j,j,j,j,j,j),j,j),A.da)),h=$.as(),g=t.p
-i=B.bz(B.b([i,A.cH,B.a5("v0.4.56",j,j,j,j,B.ar(j,j,h.gU()?A.cQ:A.d0,j,j,j,j,j,j,j,j,11,j,j,j,j,j,!0,j,j,j,j,j,j,j,j),j,j)],g),A.fr,A.Q,A.S,0,A.aa)
+i=B.bz(B.b([i,A.cH,B.a5("v0.5.0",j,j,j,j,B.ar(j,j,h.gU()?A.cQ:A.d0,j,j,j,j,j,j,j,j,11,j,j,j,j,j,!0,j,j,j,j,j,j,j,j),j,j)],g),A.fr,A.Q,A.S,0,A.aa)
 s=B.xV(h.gU()?A.d1:A.df,1,j)
 r=this.a
 q=B.cP(new B.dF(new B.aER(r),j))
@@ -120624,7 +120624,7 @@ n.r=j==null?null:new B.fs(B.QT(j,0),0,!1)
 j=B.hS(m.a.h(0,"update_quiet_until"))
 n.x=j==null?null:new B.fs(B.QT(j,0),0,!1)
 l=B.db(m.a.h(0,"update_found"))
-s=l!=null&&B.aZI(l,"0.4.56")?8:10
+s=l!=null&&B.aZI(l,"0.5.0")?8:10
 break
 case 8:n.z=l
 n.Q=!0
@@ -120716,7 +120716,7 @@ break
 case 3:s=2
 break
 case 6:n.r=f.$0()
-i=B.aZI(k,"0.4.56")
+i=B.aZI(k,"0.5.0")
 if(k!=n.z)n.Q=!1
 n.z=i?k:null
 s=8
@@ -123850,13 +123850,13 @@ break}p=new B.aLG(j,s)
 if(f===A.bgf)return new B.a_(B.b([B.lH(B.f("update_play",r.a),!1)],t.p),p.$0())
 if(f===A.fX){o=g.c
 g=r.a
-if(o==null)g=B.f(h,g)+" 0.4.56"
+if(o==null)g=B.f(h,g)+" 0.5.0"
 else{g=B.f(h,g)
 n=""+B.mv(o)
 m=A.v.eg(""+B.vb(o),2,"0")
 l=A.v.eg(""+B.va(o),2,"0")
 f=r.a===A.q?l+"."+m+"."+n:n+"-"+m+"-"+l
-f=g+" 0.4.56, "+f
+f=g+" 0.5.0, "+f
 g=f}return new B.a_(B.b([j.LJ(g),B.lH(B.f("update_windows",r.a),!1),B.aSU("github.com/ThePerfusionist/perfusioncalc/releases",new B.aLI(j))],t.p),p.$0())}k=j.e
 s=k===A.oK
 if(s)if(g.Q)k=A.ve
@@ -123864,7 +123864,7 @@ else k=g.at?A.oL:A.oK
 switch(k){case null:case void 0:g=t.p
 g=new B.a_(B.b([B.bz(B.b([A.PH,A.k5,B.cP(B.lH(B.f("update_asking",r.a),!1))],g),A.a5,A.Q,A.S,0,i)],g),i)
 break
-case A.Rn:g=new B.a_(B.b([j.LJ(B.f("update_current",r.a)),B.lH(B.f(h,r.a)+" 0.4.56",!1)],t.p),i)
+case A.Rn:g=new B.a_(B.b([j.LJ(B.f("update_current",r.a)),B.lH(B.f(h,r.a)+" 0.5.0",!1)],t.p),i)
 break
 case A.oK:g=t.p
 g=new B.a_(B.b([B.bz(B.b([A.PH,A.k5,B.cP(B.lH(B.a87("update_loading"),!1))],g),A.a5,A.Q,A.S,0,i)],g),i)
