@@ -59,6 +59,35 @@ jobs:
         with:
           fetch-depth: 0   # Full history to generate the changelog
 
+      # Installed versions learn about a new one from the TAG, but install the
+      # version from pubspec.yaml. If the two differ, the app offers the same
+      # update for ever; a tag like v1.0 it does not understand at all. Android
+      # goes by the build number alone and refuses a lower one, also when the
+      # version jumps to 1.0.0: it only ever counts up.
+      - name: Verify version
+        run: |
+          read_version() { tr -d '\r' | sed -nE 's/^version: *([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+) *$/\1 \2/p'; }
+          read -r version build <<< "$(read_version < pubspec.yaml)"
+          if [ -z "$build" ]; then
+            echo "::error::pubspec.yaml has no version of the form X.Y.Z+build."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in pubspec.yaml. Raise the version, or delete the tag and set v$version."
+            exit 1
+          fi
+          highest=0
+          for tag in $(git tag -l 'v*'); do
+            if [ "$tag" = "$GITHUB_REF_NAME" ]; then continue; fi
+            read -r _ earlier <<< "$(git show "$tag:pubspec.yaml" 2>/dev/null | read_version)"
+            if [ "${earlier:-0}" -gt "$highest" ]; then highest=$earlier; fi
+          done
+          if [ "$build" -le "$highest" ]; then
+            echo "::error::Build number $build is not higher than $highest, the highest released so far. Android would refuse the update."
+            exit 1
+          fi
+          echo "Tag $GITHUB_REF_NAME, version $version, build number $build."
+
       # ── 2. Java (needed for the Android build) ────────────────────────────
       - name: Setup Java 17
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0

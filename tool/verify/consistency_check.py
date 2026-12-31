@@ -79,9 +79,9 @@ def section(title: str) -> None:
 # ═══════════════════════════════════════════════════════════════════════════
 def check_version() -> None:
     section("Version")
-    pub = re.search(r"^version:\s*([0-9.]+)\+([0-9]+)\s*$", read("pubspec.yaml"), re.M)
+    pub = re.search(r"^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$", read("pubspec.yaml"), re.M)
     if not pub:
-        return fail("Version", "keine 'version:'-Zeile in pubspec.yaml gefunden")
+        return fail("Version", "no version of the form X.Y.Z+build in pubspec.yaml")
     ver, build = pub.group(1), pub.group(2)
 
     app = re.search(r"const kAppVersion = '([^']+)'", read("lib/main.dart"))

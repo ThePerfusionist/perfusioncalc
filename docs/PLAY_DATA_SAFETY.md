@@ -1,6 +1,6 @@
 # Play Console — Data safety, cross-checked against the privacy policy
 
-**State:** v0.4.56+78 · checked against `privacy_policy.md`, `web/privacy.html`,
+**State:** v0.5.0+79 · checked against `privacy_policy.md`, `web/privacy.html`,
 `pubspec.yaml` and the release manifest.
 
 **This is about the bundle for Google Play only.** Since v0.4.56 the APK on GitHub is

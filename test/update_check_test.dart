@@ -111,14 +111,40 @@ void main() {
       expect(UpdateCheck.isNewer('nonsense', '0.4.56'), isFalse);
     });
 
+    test('Jumps to any later version are found, whatever was skipped', () {
+      // Oldest first. Every version has to offer itself to all before it, and
+      // to none after it.
+      const history = [
+        '0.4.56', '0.5.0', '0.5.1', '0.5.9', '0.5.10', '0.9.0', '0.10.0', //
+        '1.0.0', '1.0.3', '1.0.12', '1.2.0', '1.10.0', '2.0.0', '10.0.0',
+      ];
+      for (var i = 0; i < history.length; i++) {
+        for (var j = 0; j < history.length; j++) {
+          expect(UpdateCheck.isNewer(history[j], history[i]), j > i,
+              reason: '${history[i]} installed, ${history[j]} published');
+        }
+      }
+    });
+
+    test('The app carries the version of pubspec.yaml', () {
+      // The website compares kAppVersion with version.json, which Flutter
+      // writes from pubspec.yaml. If they differ, the hint never goes away.
+      final version = RegExp(r'^version: (\d+\.\d+\.\d+)\+\d+\s*$', multiLine: true)
+          .firstMatch(File('pubspec.yaml').readAsStringSync());
+      expect(version?.group(1), kAppVersion);
+      expect(UpdateCheck.isVersion(kAppVersion), isTrue);
+    });
+
     test('GitHub: only a release of this repository counts as an answer', () {
       const base = 'https://github.com/ThePerfusionist/perfusioncalc/releases/tag/';
       expect(GitHubReleases.versionFromRedirect('${base}v0.4.57'), '0.4.57');
+      expect(GitHubReleases.versionFromRedirect('${base}v1.0.3'), '1.0.3');
       for (final wrong in [
         null,
         '',
         'http://wifi.example/login',
         '${base}v0.4.57-beta',
+        '${base}v1.0', // refused by release.yml
         '${base}v0.4.57?x=1',
         'https://github.com/ThePerfusionist/perfusioncalc/releases',
         'https://github.com/someone/perfusioncalc/releases/tag/v0.4.57',

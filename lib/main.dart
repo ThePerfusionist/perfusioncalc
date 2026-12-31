@@ -37,7 +37,7 @@ import 'widgets/common.dart' show kGold, kCardColor, kText, kTextSecondary,
     kTextTertiary, kTextMuted, kTextFaint, kDivider, kSurfaceWash, kLetterbox, kLink, JoinedSelection, DialogTitle, kDialogInset, openLinkOrCopy,
     privacyPolicyUri;
 
-const kAppVersion = '0.4.56';
+const kAppVersion = '0.5.0';
 
 void main() async {
   // Load language + theme from SharedPreferences before the UI is rendered,

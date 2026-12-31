@@ -4,7 +4,7 @@
 > searching the tree — it saves re-deriving structure, conventions and
 > decisions. Keep it up to date with every change.
 
-**State:** v0.4.56+78 · 12 tabs · **492 tests** (22 files, incl. widget tests) · i18n complete
+**State:** v0.5.0+79 · 12 tabs · **494 tests** (22 files, incl. widget tests) · i18n complete
 EN+DE (guarded by a parity test) · contact: perfusioncalc@unbox.at
 
 ---
@@ -95,7 +95,7 @@ lib/
                          update_platform (interface, _io: GitHub, _web: version.json)
   screens/*.dart         one screen per tab, plus intro_screen (short guide)
                          and glossary_screen
-test/                    22 files, 492 tests
+test/                    22 files, 494 tests
 tool/verify/             consistency_check.py, coverage_report.py, verify-all.ps1
 tool/offline/            start.bat, serve.ps1, test-serve.ps1, LIESMICH.txt
 ```
@@ -1449,6 +1449,39 @@ a bundle built without the mark is refused by Gradle. The first draft of that st
 searched the bundle for permission names as plain text and would have stopped every
 release: it found `android.permission.DUMP`, which protects a component of AndroidX
 and is not requested. Hence the detour over `aapt2`.
+
+### 7.5ad Version 0.5.0
+
+Requested by the maintainer on 30 December 2026, right after v0.4.56 was published. No
+change in function: the step to 0.5 marks the state reached with the learning app, the
+worked calculations, switchable units and the update check. At the same time it is the
+first release an installed version can find by itself, and so the first real test of
+§ 7.5ac, with github.com instead of a stand-in.
+
+Two things matter for that test, and for every later one:
+
+- **An update only installs over an APK with the same signature.** A local build
+  without `key.properties` carries the debug key, and Android refuses the release on top
+  of it. Start from the APK of the GitHub release.
+- **The automatic check is due once a week.** To see it at once, switch it off and on
+  in the menu; "Check for updates" asks at any time.
+
+**Any jump is found.** Versions are compared number by number, so 0.5.1 → 1.0.3 works
+like 0.5.0 → 0.5.1, skipped versions included. Tried in Chromium and through the real
+request code of the APK. What can break it lies outside the app: the APK learns the new
+version from the TAG, but installs the one in `pubspec.yaml`. *Verify version*, the first
+step of `release.yml`, stops a release when
+
+- the tag is not exactly `v` + version (`v1.0` for 1.0.0, or the version was not raised):
+  the app would not understand it, or offer the same update for ever;
+- the build number is not higher than every one released before: Android would refuse
+  the update. It only ever counts up, **also at 1.0.0, never start again at 1**.
+
+A test compares `kAppVersion` with `pubspec.yaml`. Tests also run before the website is
+deployed, so a mismatch cannot get there either.
+
+Version 0.5.0+79. Tests 492 → 494. Verified with Flutter 3.50.2: `flutter
+analyze` without findings, all tests green, consistency check 21/21.
 
 ### 7.6 Rules for future audits
 
