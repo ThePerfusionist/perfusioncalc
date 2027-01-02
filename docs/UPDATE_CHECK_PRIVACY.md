@@ -1,6 +1,6 @@
 # Update check — data protection record
 
-**Since:** v0.4.56 · **As of:** 31 December 2026 (v0.5.1) · **Controller:** Nils Röder,
+**Since:** v0.4.56 · **As of:** 2 January 2027 (v0.5.1) · **Controller:** Nils Röder,
 perfusioncalc@unbox.at
 
 What the update check transmits, why that is considered permissible, and what is
@@ -129,8 +129,10 @@ Still for a lawyer, along with the medical device question:
   free account. GitHub calls itself a controller towards visitors, which makes the
   present arrangement defensible, not certain. The clean way is a host in the EU with a
   processing agreement.
-- **Postal address.** Section 18(1) MStV asks for one in the legal notice. As long as
-  `web/impressum.html` has none, that obligation is not met.
+- **Postal address.** Section 18(1) MStV asks for one in the legal notice. Since
+  2 January 2027 `web/impressum.html` gives the c/o address of a service that accepts
+  formal service of documents. No supreme court has decided yet whether such an address is
+  enough.
 - The Data Privacy Framework is under appeal at the Court of Justice (C-703/25 P, no
   judgment as of December 2026). If it falls, section 8 of the privacy policy needs a new
   basis for the USA.

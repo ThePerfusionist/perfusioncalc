@@ -1,6 +1,6 @@
 # Datenschutzerklärung / Privacy Policy — PerfusionCalc
 
-**Stand / Last updated:** 31.12.2026 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
+**Stand / Last updated:** 02.01.2027 · **Gilt für / Applies to:** PerfusionCalc Android-App, iOS-App, Web-App ([perfusioncalc.de](https://perfusioncalc.de)) und die Offline-Windows-Distribution.
 
 Online-Fassung / online version: **https://perfusioncalc.de/privacy.html**
 
@@ -18,6 +18,8 @@ Angaben zum Anbieter: [Impressum](https://perfusioncalc.de/impressum.html)
 Anfragen zum Datenschutz werden über diese E-Mail-Adresse beantwortet.
 
 **Wenn Sie eine E-Mail schreiben,** werden Ihre Adresse und der Inhalt Ihrer Nachricht verarbeitet, um sie zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt in der Antwort auf Ihre Anfrage. Beteiligt sind zwei Dienste in Deutschland: adminForge (Merkenicher Hauptstr. 206, 50769 Köln) leitet die Nachricht weiter, das Postfach stellt die Heinlein Hosting GmbH (mailbox.org, Schwedter Straße 8/9B, 10119 Berlin). Die Nachricht wird gelöscht, sobald sie nicht mehr gebraucht wird und keine gesetzliche Pflicht zur Aufbewahrung besteht.
+
+**Wenn Sie einen Brief schreiben,** gilt dasselbe für Ihre Anschrift und den Inhalt des Briefs. Die Post an die Anschrift im Impressum nimmt die Antavi IT Solutions GmbH entgegen (Blankeneser Chaussee 6a, 22869 Schenefeld). Sie öffnet und scannt die Briefe, stellt sie in einem Online-Postfach bereit und bewahrt die Originale bis zur Weiterleitung auf.
 
 **Beiträge auf GitHub** (Issues, Discussions, Pull Requests) sind öffentlich. Dafür gilt das [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
 
@@ -86,7 +88,7 @@ Das Windows-Bundle enthält die Web-App und einen lokalen Webserver (Caddy), der
 
 ## 8. Empfänger, Drittland, automatisierte Entscheidungen
 
-Aus App und Website gehen Daten nur an GitHub, und zwar in den unter Ziffer 5 und 6 beschriebenen Fällen (zu E-Mails siehe Ziffer 1):
+Aus App und Website gehen Daten nur an GitHub, und zwar in den unter Ziffer 5 und 6 beschriebenen Fällen (zu E-Mails und Briefen siehe Ziffer 1):
 
 - GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
 - GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande
@@ -97,13 +99,13 @@ Es erfolgt keine automatisierte Entscheidungsfindung und kein Profiling.
 
 ## 9. Speicherdauer
 
-Über die App werden beim Entwickler keine personenbezogenen Daten gespeichert; für E-Mails gilt Ziffer 1. Wie lange GitHub Verbindungsdaten aufbewahrt, richtet sich nach dem GitHub Privacy Statement, das dafür keine feste Frist nennt. Lokale Einstellungen verbleiben bis zur Deinstallation bzw. bis zum Löschen der Websitedaten auf Ihrem Gerät.
+Über die App werden beim Entwickler keine personenbezogenen Daten gespeichert; für E-Mails und Briefe gilt Ziffer 1. Wie lange GitHub Verbindungsdaten aufbewahrt, richtet sich nach dem GitHub Privacy Statement, das dafür keine feste Frist nennt. Lokale Einstellungen verbleiben bis zur Deinstallation bzw. bis zum Löschen der Websitedaten auf Ihrem Gerät.
 
 ## 10. Ihre Rechte
 
 Ihnen stehen die Rechte nach Art. 15–21 DSGVO zu (Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch) sowie das Beschwerderecht bei einer Aufsichtsbehörde nach Art. 77 DSGVO. Eine Einwilligung in die automatische Update-Prüfung können Sie jederzeit im Menü widerrufen (Art. 7 Abs. 3 DSGVO). Wer nur die App nutzt, über den liegen beim Entwickler keine Daten vor; eine Auskunft fällt dann entsprechend aus. Für die Verbindungsdaten bei GitHub ist GitHub der richtige Ansprechpartner.
 
-> **Widerspruchsrecht (Art. 21 DSGVO):** Soweit eine Verarbeitung auf Art. 6 Abs. 1 lit. f DSGVO beruht (Abruf der Website, Prüfung von Hand, E-Mails), können Sie ihr jederzeit aus Gründen widersprechen, die sich aus Ihrer besonderen Situation ergeben. Eine E-Mail an perfusioncalc@unbox.at genügt.
+> **Widerspruchsrecht (Art. 21 DSGVO):** Soweit eine Verarbeitung auf Art. 6 Abs. 1 lit. f DSGVO beruht (Abruf der Website, Prüfung von Hand, E-Mails, Briefe), können Sie ihr jederzeit aus Gründen widersprechen, die sich aus Ihrer besonderen Situation ergeben. Eine E-Mail an perfusioncalc@unbox.at genügt.
 
 ## 11. Kinder
 
@@ -131,6 +133,8 @@ About the provider: [Legal notice (Impressum)](https://perfusioncalc.de/impressu
 Data protection enquiries are answered at this e-mail address.
 
 **If you write an e-mail,** your address and the content of your message are processed in order to answer it. The legal basis is Art. 6(1)(f) GDPR; the legitimate interest lies in replying to your enquiry. Two services in Germany take part: adminForge (Merkenicher Hauptstr. 206, 50769 Cologne) forwards the message, and Heinlein Hosting GmbH (mailbox.org, Schwedter Straße 8/9B, 10119 Berlin) provides the mailbox. The message is deleted as soon as it is no longer needed and no law requires it to be kept.
+
+**If you write a letter,** the same applies to your address and the content of the letter. Mail to the address in the legal notice is received by Antavi IT Solutions GmbH (Blankeneser Chaussee 6a, 22869 Schenefeld, Germany). It opens and scans the letters, makes them available in an online mailbox and keeps the originals until it forwards them.
 
 **Contributions on GitHub** (issues, discussions, pull requests) are public. The [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement) applies to them.
 
@@ -199,7 +203,7 @@ The Windows bundle contains the web app and a local web server (Caddy) bound to 
 
 ## 8. Recipients, third countries, automated decisions
 
-App and website send data to GitHub only, in the cases described in sections 5 and 6 (for e-mails see section 1):
+App and website send data to GitHub only, in the cases described in sections 5 and 6 (for e-mails and letters see section 1):
 
 - GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
 - GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, The Netherlands
@@ -210,13 +214,13 @@ There is no automated decision-making and no profiling.
 
 ## 9. Retention
 
-Through the app no personal data are stored at the developer; for e-mails see section 1. How long GitHub keeps connection data follows from the GitHub Privacy Statement, which gives no fixed period. Local settings remain on your device until you uninstall the app or clear site data.
+Through the app no personal data are stored at the developer; for e-mails and letters see section 1. How long GitHub keeps connection data follows from the GitHub Privacy Statement, which gives no fixed period. Local settings remain on your device until you uninstall the app or clear site data.
 
 ## 10. Your rights
 
 You have the rights set out in Art. 15–21 GDPR (access, rectification, erasure, restriction, portability, objection) and the right to lodge a complaint with a supervisory authority under Art. 77 GDPR. You can withdraw consent to the automatic update check at any time in the menu (Art. 7(3) GDPR). The developer holds no data about anybody who only uses the app, and a request for access is answered accordingly. For the connection data at GitHub, GitHub is the right contact.
 
-> **Right to object (Art. 21 GDPR):** where processing rests on Art. 6(1)(f) GDPR (loading the website, the check by hand, e-mails), you can object to it at any time on grounds relating to your particular situation. An e-mail to perfusioncalc@unbox.at is enough.
+> **Right to object (Art. 21 GDPR):** where processing rests on Art. 6(1)(f) GDPR (loading the website, the check by hand, e-mails, letters), you can object to it at any time on grounds relating to your particular situation. An e-mail to perfusioncalc@unbox.at is enough.
 
 ## 11. Children
 

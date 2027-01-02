@@ -1490,10 +1490,9 @@ protection sufficient? The consent of § 7.5ac is. Three things around it were n
 
 **Legal notice (Impressum).** There was none. `web/impressum.html` is linked from the info
 dialog (two taps from every tab), the privacy policy and the README, in the precache and
-hidden from search engines. **It still lacks the postal address** that section 18(1) MStV
-asks for. The maintainer does not want to publish his home address and is looking for
-another one. The address belongs on this page only; the privacy policy links to it and no
-longer promises one on request.
+hidden from search engines. In v0.5.1 it still lacked the postal address that section
+18(1) MStV asks for, see § 7.5af. The address belongs on this page only; the privacy policy
+links to it and no longer promises one on request.
 
 **Privacy policy.** "The developer receives and stores no personal data" was wrong as soon
 as somebody wrote an e-mail. It now speaks of the app, and section 1 describes e-mails,
@@ -1519,6 +1518,23 @@ does. Order: commit, push, green checks, then the tag.
 
 Version 0.5.1+80. Tests 494 → 497. Verified with Flutter 3.50.2: `flutter analyze` without
 findings, all tests green, consistency check 21/21 with one warning, the missing address.
+
+### 7.5af Postal address in the legal notice (after v0.5.1, no new version)
+
+The maintainer does not publish his home address. `web/impressum.html` gives the c/o address
+of impressum-ohne-adresse.de (Antavi IT Solutions GmbH), tariff Basic: no fee, in return for
+a link that can be clicked in the legal notice of every project. The wording of the German
+link is the provider's own. **Do not remove or reword the link, the c/o line or the full
+name**, all three are conditions. When the contract ends, the address has to go at once.
+The provider activated the account on 2 January 2027.
+
+The service opens and scans letters. Section 1 of the privacy policy says so and names the
+company; sections 8, 9 and 10 now mention letters next to e-mails. Another service means a
+change there, too.
+
+Only the website changes. A push to `main` is enough, no tag and no new version: the APK
+opens both pages on perfusioncalc.de. The Windows package of v0.5.1 carries its own copies,
+still without the address. The next release replaces them.
 
 ### 7.6 Rules for future audits
 

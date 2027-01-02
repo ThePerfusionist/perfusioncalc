@@ -180,7 +180,7 @@ Each line is a statement that has to agree in both documents.
 | No sharing with third parties | section 8: GitHub only, and only for the web app and the APK from GitHub |
 | No advertising IDs | section 2 |
 | No account, no login | section 2 ("no sign-up, no user account") |
-| No deletion mechanism needed | sections 9 (nothing retained through the app) and 10 (no data about anybody who only uses the app). E-mails to the developer (section 1) are not data collected by the app |
+| No deletion mechanism needed | sections 9 (nothing retained through the app) and 10 (no data about anybody who only uses the app). E-mails and letters to the developer (section 1) are not data collected by the app |
 | Local settings without personal reference | section 4, with the full table |
 | No cloud backup, no device transfer | section 4, evidenced by `allowBackup="false"` and `data_extraction_rules.xml` |
 | Not directed at children | section 11 |
